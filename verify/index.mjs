@@ -7,6 +7,7 @@ import { unescape } from 'node:querystring'
 import httpServer from 'http-server'
 import { anchorIds, attr, documentInfo, elements, htmlNodes, isLocal, text } from './html.mjs'
 import { filesUnder, routeFor } from './files.mjs'
+import { verifyArticles, verifyCopies } from './publication.mjs'
 
 async function request(url) {
   const response = await new Promise((resolve, reject) => {
@@ -74,6 +75,13 @@ async function inspect(output, files, origin) {
     } catch (err) { errors.add(`${route}: ${err.message}`) }
   }
 
+  for (const path of ['/signals3/', '/fxcalculator/privacyPolicy.html', '/.well-known/atproto-did']) {
+    try {
+      const { status } = await load(path)
+      if (status !== 200) errors.add(`${path}: expected HTTP 200, got ${status}`)
+    } catch (err) { errors.add(`${path}: ${err.message}`) }
+  }
+
   const path = `/blog/missing-${randomUUID()}/`
   const missing = await request(origin + path)
   if (missing.status !== 404) errors.add(`Unknown address: expected HTTP 404, got ${missing.status}`)
@@ -102,7 +110,9 @@ export async function verifySite(root) {
   await once(server, 'listening')
   try {
     const result = await inspect(output, files, `http://127.0.0.1:${server.address().port}`)
-    return { errors: [...result.errors].sort(), summary: `${result.pages.size} pages, ${result.targets} local request targets` }
+    const articles = verifyArticles(root, files, result.pages, result.errors)
+    const copies = verifyCopies(root, output, files, result.errors)
+    return { errors: [...result.errors].sort(), summary: `${result.pages.size} pages, ${result.targets} local request targets, ${articles} published article${articles === 1 ? '' : 's'}, ${copies} expected copied files` }
   } finally {
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
   }

@@ -38,6 +38,46 @@ test('checks local URLs, responsive images and script-free links without crawlin
   assert.ok(errors.includes('/ → https://makingthematrix.github.io/blog/#absent: missing HTML anchor'))
 })
 
+test('checks the listing and article files against selected posts, including order and stale pages', async t => {
+  const { root, write, output } = fixture(t)
+  const items = []
+  for (const [slug, date] of [['newer', '2026-06-02'], ['older', '2026-05-01']]) {
+    write(`_posts/${date}-${slug}.md`, `---\npublished: true\ntitle: ${slug}\n---\nPost.`)
+    items.push(`<li><time datetime="${date}">${date}</time><a href="/blog/${slug}/">${slug}</a></li>`)
+    output(`blog/${slug}/index.html`, `<article><h1>${slug}</h1><time datetime="${date}">${date}</time></article>`)
+  }
+  write('_posts/2026-06-03-draft.md', '---\npublished: false\n---\nNot selected.')
+  const listing = rows => output('blog/index.html', `<h2 id="published-posts">Published articles</h2><ul class="posts">${rows.join('')}</ul>`)
+  listing(items)
+  assert.deepEqual((await verifySite(root)).errors, [])
+  listing([items[1], items[0], items[0]])
+  output('blog/draft/index.html', '<h1>Draft</h1>')
+  rmSync(join(root, '.output/public/blog/newer/index.html'))
+  output('blog/older/index.html', '<article><h1>Wrong</h1></article>')
+  const { errors } = await verifySite(root)
+  for (const issue of ['out of order', 'duplicate article listing', 'Unexpected article file: /blog/draft/index.html', 'Missing published article: /blog/newer/', '/blog/older/: article heading or date differs']) assert.ok(errors.some(error => error.includes(issue)), errors.join('\n'))
+  listing([items[1].replace('>older</a>', '>Wrong title</a>')])
+  const next = await verifySite(root)
+  assert.ok(next.errors.includes('/blog/: missing listing entry for /blog/newer/'))
+  assert.ok(next.errors.includes('/blog/: listing title or date differs from source for /blog/older/'))
+})
+
+test('compares opaque file inventories and bytes, including the policy and DID', async t => {
+  const { root, write, output } = fixture(t)
+  write('signals3/sub/SPEC.md', 'private')
+  write('signals3/.DS_Store', 'excluded')
+  write('signals3/sub/api.bin', Buffer.from([0xff, 0x00]))
+  output('signals3/sub/api.bin', Buffer.from([0xff, 0x00]))
+  assert.deepEqual((await verifySite(root)).errors, [])
+  output('signals3/sub/api.bin', Buffer.from([0xfe, 0x00]))
+  output('signals3/sub/SPEC.md', 'private')
+  output('signals3/old.html', 'stale')
+  output('.well-known/atproto-did', 'did:wrong')
+  rmSync(join(root, '.output/public/fxcalculator/privacyPolicy.html'))
+  const { errors } = await verifySite(root)
+  for (const issue of ['Changed copied file: /signals3/sub/api.bin', 'Changed copied file: /.well-known/atproto-did', 'Missing copied file: /fxcalculator/privacyPolicy.html', 'Unexpected copied file: /signals3/sub/SPEC.md', 'Unexpected copied file: /signals3/old.html']) assert.ok(errors.includes(issue), errors.join('\n'))
+})
+
 test('checks not-found content and resolves its links at the nested missing address', async t => {
   const { root, output } = fixture(t)
   output('404.html', '<h1>Blog</h1>')
