@@ -17,6 +17,19 @@ The homepage uses **Docs** by default. To see another design, stop the local ser
 
 These are [local adaptations of five published designs](app/home/SPEC.md), not five separate websites. Changing the homepage layout doesn’t change your posts, their addresses, or the signals3 documentation.
 
+## Edit the field guide
+
+Edit [`content/field-guide.md`](content/field-guide.md) to change the box shared by the Docs homepage, About, the blog index, and each article. Use one numbered list or one bullet list. Put the **bold label** on its own line, then write one indented description paragraph starting on the next line. The label may be a link or just text:
+
+```markdown
+- **[Read the blog.](/blog/)**
+  Notes for Scala learners.
+- **About this guide.**
+  A short directory of my writing and projects.
+```
+
+Use addresses starting with `/` for pages on this site, or full URLs for other sites. Reorder items by moving their lines together; the box counts and numbers them for you. No blank line, trailing spaces, or `<br>` are needed. Run `./runLocal.sh` to regenerate the site. If an entry is malformed, the build reports its item number and source line.
+
 ## Write a post
 
 Create a file such as `_posts/2026-03-26-Scala-Learning-Roadmap.md`. The date sets its place in the blog; the words after the date give it the address `/blog/scala-learning-roadmap/`. Start with:
