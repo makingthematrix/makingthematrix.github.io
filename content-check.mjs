@@ -7,18 +7,28 @@ function counted(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`
 }
 
+function exactSource(root, file) {
+  let dir = root
+  for (const part of file.split('/')) {
+    if (!readdirSync(dir).includes(part)) return null
+    dir = join(dir, part)
+  }
+  return dir
+}
+
 function inspectCopy(root) {
   return copySources.map(({ file, kind, destination, parse }) => {
     const group = kind === 'intro' ? 'Page introductions' : 'Shared directory'
     try {
-      const source = join(root, file)
+      const source = exactSource(root, file)
+      if (!source) throw new Error('missing required source')
       if (!statSync(source).isFile()) throw new Error('expected a regular file')
       const value = parse(readFileSync(source, 'utf8'), file)
       const detail = kind === 'intro' ? destination : `${counted(value.length, 'entry', 'entries')} on ${destination}`
       return { group, status: 'OK', path: file, detail }
     } catch (error) {
-      const detail = error.code === 'ENOENT' ? `missing required source for ${destination}` : error.code ? `cannot read file (${error.code})` : error.message.replace(`${file}: `, '')
-      return { group, status: 'ERROR', path: file, detail }
+      const issue = error.code ? `cannot read file (${error.code})` : error.message.replace(`${file}: `, '')
+      return { group, status: 'ERROR', path: file, detail: `${issue}; intended for ${destination}` }
     }
   })
 }
