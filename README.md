@@ -14,6 +14,19 @@ Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. F
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
 - **Run the checks:** `npm test` builds a disposable example site, including published and unpublished posts.
 
+## Compare the site before and after a change
+
+With Google Chrome installed, run `npm run visual:check`. It builds a temporary copy of your saved site and captures the Docs homepage, Blog, About and the newest published article (when there is one) at 360 and 1280 pixels wide. For each page you get two full-page PNG files and a gallery to open locally. The check reports horizontal scrolling, a missing heading or a failed page asset; it does not decide which design looks better. It never publishes or replaces your preview build.
+
+For a before-and-after comparison, run these on either side of your edit:
+
+```sh
+npm run visual:check -- --set before
+npm run visual:check -- --set after
+```
+
+Open `.thinkrail/context/visual-check/before/index.html` and `after/index.html` under the same folder. Each set uses the same filenames; an existing set is never overwritten. Without `--set`, each run gets a fresh directory. Add `--all-layouts` to capture the other four homepage designs as well. For a meaningful comparison, use the same computer, browser version and fonts. To use another installed Chromium browser, set `VISUAL_CHROME_PATH` to its executable. No browser is downloaded by the check.
+
 ## Compare homepage layouts
 
 The homepage uses **Docs** by default. To see another design, stop the local server and run, for example, `HOME_LAYOUT=portfolio npm run preview`. Use `docs`, `landing`, `portfolio`, `saas`, or `docus`. The same setting works with `npm run dev` and `npm run generate`. Without it, the next run uses Docs again.

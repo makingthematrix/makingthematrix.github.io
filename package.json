@@ -12,6 +12,7 @@
     "site:verify": "npm run generate && node verify/index.mjs",
     "preview": "npm run generate && http-server .output/public -a 127.0.0.1 -p 4173 -c-1 -d false",
     "test:dev-edits": "node dev-edits.mjs",
+    "visual:check": "node visual-check.mjs",
     "test": "node --test content-check.test.mjs site.test.mjs verify/verify.test.mjs"
   },
   "dependencies": {
@@ -23,6 +24,7 @@
   },
   "devDependencies": {
     "http-server": "^14.1.1",
-    "parse5": "^8.1.1"
+    "parse5": "^8.1.1",
+    "playwright-core": "1.65.2"
   }
 }

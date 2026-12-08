@@ -13,3 +13,4 @@ node_modules
 .data/
 .site/
 .idea/
+/.thinkrail/context/visual-check/
