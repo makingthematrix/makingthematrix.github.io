@@ -41,17 +41,21 @@ export function anchorIds(nodes) {
 export function documentInfo(nodes, route) {
   const address = new URL(route, site)
   const baseHref = attr(nodes.find(n => n.tagName === 'base' && attr(n, 'href') !== undefined), 'href') ?? ''
-  const base = URL.parse(baseHref, address)
-  const links = new Set()
+  const parsed = URL.parse(baseHref, address)
+  const base = ['data:', 'javascript:'].includes(parsed?.protocol) ? null : parsed
+  const navigation = new Set()
+  const resources = new Set()
   for (const n of nodes) {
-    if (['a', 'area', 'link'].includes(n.tagName) && attr(n, 'href') !== undefined) links.add(attr(n, 'href'))
-    if (attr(n, 'src') !== undefined) links.add(attr(n, 'src'))
+    const href = attr(n, 'href')
+    if (href !== undefined && ['a', 'area'].includes(n.tagName)) navigation.add(href)
+    if (href !== undefined && n.tagName === 'link') resources.add(href)
+    if (attr(n, 'src') !== undefined) resources.add(attr(n, 'src'))
     const preload = n.tagName === 'link' && attr(n, 'as')?.toLowerCase() === 'image' && attr(n, 'rel')?.toLowerCase().split(/\s+/).includes('preload')
     if (preload || ['img', 'source'].includes(n.tagName)) {
-      for (const url of srcsetUrls(attr(n, preload ? 'imagesrcset' : 'srcset'))) links.add(url)
+      for (const url of srcsetUrls(attr(n, preload ? 'imagesrcset' : 'srcset'))) resources.add(url)
     }
   }
-  return { nodes, links, address, base: base ?? address, invalidBase: base ? null : baseHref }
+  return { nodes, navigation, resources, address, base: base ?? address, invalidBase: base ? null : baseHref }
 }
 
 export function isLocal(url) {

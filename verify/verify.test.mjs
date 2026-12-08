@@ -198,6 +198,29 @@ test('checks skip links in the received 404 document and accepts equivalent serv
   assert.match(errors.join('\n'), /\/blog\/missing-[^/]+\/ → #main: missing HTML anchor/)
 })
 
+test('requests fragment-only resources even when a navigation link uses the same fragment', async t => {
+  const { root, output } = fixture(t)
+  const links = '<a href="#brand">Brand</a><img src="#brand">'
+  output('404.html', notFound + '<div id="brand"></div>' + links)
+  const { errors } = await verifySite(root)
+  assert.equal(errors.length, 1, errors.join('\n'))
+  assert.match(errors[0], /^\/blog\/missing-[^/]+\/ → #brand: HTTP 404$/)
+  output('404.html', notFound + links)
+  const broken = (await verifySite(root)).errors.join('\n')
+  assert.match(broken, /\/blog\/missing-[^/]+\/ → #brand: missing HTML anchor/)
+  assert.match(broken, /\/blog\/missing-[^/]+\/ → #brand: HTTP 404/)
+})
+
+test('reports disallowed base schemes and checks fragments against the document address', async t => {
+  const { root, output } = fixture(t)
+  for (const base of ['data:,unused', 'JaVaScRiPt:void(0)']) {
+    output('about/index.html', `<base href="${base}"><a href="#missing">Missing</a>`)
+    assert.deepEqual((await verifySite(root)).errors, [
+      '/about/ → #missing: missing HTML anchor', `/about/ → base href ${base}: Invalid URL`,
+    ])
+  }
+})
+
 test('collects a malformed 404 base and a bad URL before a working home link alongside other failures', async t => {
   const { root, output } = fixture(t)
   output('about/index.html', '<a href="/absent.html">Absent</a>')

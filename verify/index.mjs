@@ -49,15 +49,15 @@ async function inspect(root, output, files, origin) {
   async function checkLinks(route, doc) {
     const destinations = new Map()
     if (doc.invalidBase !== null) errors.add(`${route} → base href ${doc.invalidBase}: Invalid URL`)
-    for (const href of doc.links) {
+    async function check(href, isNavigation) {
       try {
         const target = new URL(href, doc.base)
-        if (!isLocal(target)) continue
+        if (!isLocal(target)) return
         const fragment = unescape(target.hash.slice(1).split(':~:')[0])
         const needsAnchor = fragment && fragment.toLowerCase() !== 'top'
         let resolvedRoute = route
         let anchors
-        if (target.href.startsWith(`${doc.address.href}#`)) {
+        if (isNavigation && target.href.startsWith(`${doc.address.href}#`)) {
           if (needsAnchor) anchors = doc.anchors ??= anchorIds(doc.nodes)
         } else {
           const dest = await load(target.pathname + target.search)
@@ -66,9 +66,11 @@ async function inspect(root, output, files, origin) {
           if (needsAnchor && dest.body) anchors = dest.anchors ??= anchorIds(htmlNodes(dest.body.toString()))
         }
         if (anchors && !anchors.has(fragment)) throw new Error('missing HTML anchor')
-        destinations.set(href, resolvedRoute)
+        if (isNavigation) destinations.set(href, resolvedRoute)
       } catch (err) { errors.add(`${route} → ${href}: ${err.message}`) }
     }
+    for (const href of doc.navigation) await check(href, true)
+    for (const href of doc.resources) await check(href, false)
     return destinations
   }
 
