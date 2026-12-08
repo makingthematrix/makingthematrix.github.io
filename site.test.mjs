@@ -9,6 +9,11 @@ import httpServer from 'http-server'
 import { preparePosts } from './site-inputs.mjs'
 import { parseFieldGuide } from './field-guide.mjs'
 
+test('the checked-in field guide is a valid non-empty list', () => {
+  const text = readFileSync(new URL('./content/field-guide.md', import.meta.url), 'utf8')
+  assert.ok(parseFieldGuide(text).length > 0)
+})
+
 test('the field guide accepts ordered or bulleted entries and preserves their order', () => {
   const expected = [
     { label: 'Plain label.', descriptionHtml: 'A wrapped\ndescription.' },
@@ -25,6 +30,8 @@ test('field-guide validation points to the malformed entry', () => {
     ['**Label** trailing text\n  Description.', /alone on the first line/],
     ['**Label**', /description on the next line/],
     ['**Label**\n  - nested', /nested blocks/],
+    ['**Label**\n  First *paragraph\n\n  another* paragraph.', /one description paragraph/],
+    ...['[Blog][missing]', '[Writing] (/blog/)', '[x](javascript:alert)', '[X]()'].map(label => [`**${label}**\n  Text.`, /bold label/]),
     ['', /bold label/],
   ]) {
     assert.throws(() => parseFieldGuide(`- **Good**\n  Description.\n- ${invalid}`), error =>

@@ -11,7 +11,8 @@ parent: site-goal
 Nuxt generates the website locally. GitHub Actions deployment below is the target for publication; no deployment workflow is configured yet.
 
 ```
-_posts/ (markdown content) ─┐
+content/field-guide.md ─────┐
+_posts/ (markdown content) ─┤
                             ├─> Nuxt 4 build ─> static output ─> GitHub Pages
 app code & pages ───────────┘        ▲
 signals3/ (opaque Scaladoc) ────────┤ copied verbatim into the served tree
@@ -24,7 +25,8 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 ## Modules and edges
 
 - **[nuxt-app]** — the Nuxt application: site shell and pages (home, blog listing and posts, About, 404). Consumes blog content from [blog-content]; produces the static output.
-- **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. Using it avoids maintaining a custom Markdown reader. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing.
+- **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. It owns article rendering. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing.
+- **Field guide** — `content/field-guide.md` is structured navigation, not an article or public route. The build uses Markdown-it to validate the list and extract entries so layout code can number them and identify mistakes by item. No Markdown parser runs in the browser for the guide.
 - **[signals3-docs]** — the generated Scaladoc tree under `signals3/`. Deployment copies the upstream files without passing them through the Nuxt renderer.
 - **Verbatim passthrough** — `fxcalculator/privacyPolicy.html` and `.well-known/atproto-did`. Same boundary as [signals3-docs]: byte-exact files the toolchain must not rewrite, so they are specified here rather than per directory.
 
