@@ -1,0 +1,15 @@
+---
+id: site-verifier
+type: module-design
+status: draft
+title: Finished-site verification
+parent: site-architecture
+---
+
+## Responsibility
+
+Verify the files visitors would receive, not merely the inputs or the Nuxt development server. The npm command generates once. The verifier itself reads that artifact, serves it on a temporary loopback port, checks it, and stops the server. A failure identifies the affected route or file and exits nonzero.
+
+## Boundary
+
+Use the build's post selection to identify intended articles. Treat the generated site as a consumer would: check local destinations and HTML fragments from first-party pages, not external sites or browser-executed behavior. Upstream documentation and other passthrough files are checked for fidelity, not edited or recursively link-audited. No publishing, production access, or persistent server.
