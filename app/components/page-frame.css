@@ -1,0 +1,32 @@
+.site:has(> main > :is(.home, .field-guide)) {
+  color-scheme: var(--scheme, light);
+  color: var(--ink);
+  background: var(--page);
+  max-width: none;
+  padding: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.site:has(> main > :is(.field-guide, .home.docus)) {
+  --page: #f8f5ec; --ink: #34382e; --band: #3c4134; --accent: #665132; --rule: #c8b99b;
+}
+.site:has(> main > :is(.home, .field-guide)) > :is(header, footer) {
+  background: var(--band);
+  color: var(--on-band, #effaf3);
+  border: 0;
+  padding-inline: max(clamp(1rem, 4vw, 3rem), calc((100% - 60rem) / 2));
+}
+.site:has(> main > :is(.home, .field-guide)) > header { padding-block: 1rem; }
+.site:has(> main > :is(.home, .field-guide)) > :is(header, footer) a { color: inherit; }
+.site:has(> main > :is(.home, .field-guide)) > header a { text-decoration: none; }
+.site:has(> main > :is(.home, .field-guide)) > header a:hover { text-decoration: underline; }
+.site:has(> main > :is(.home, .field-guide)) > main { flex: 1; padding: 0; }
+.site:has(> main > :is(.home, .field-guide)) a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+:is(.home, .field-guide) { box-sizing: border-box; max-width: 66rem; margin: auto; padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem); }
+.home h1, .guide-lead > h1 { font: 720 clamp(2.4rem, 6.7vw, 5.1rem)/1.01 system-ui, sans-serif; letter-spacing: -.05em; margin: .65rem 0 1.15rem; }
+:is(.home, .guide-lead) .overline { font: 700 .76rem/1.5 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0; }
+:is(.home, .guide-lead) .intro { max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.6; }
+:is(.home, .guide-lead) .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 1.6rem; }
+:is(.home, .guide-lead) .button { padding: .58rem 1rem; color: var(--on-accent, white); background: var(--accent); border-radius: .4rem; text-decoration: none; font-weight: 650; }
+:is(.home, .guide-lead) .quiet { color: inherit; font-weight: 600; text-underline-offset: .22em; }

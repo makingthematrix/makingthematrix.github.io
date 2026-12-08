@@ -1,0 +1,7 @@
+.site:has(> main > .home.landing) {
+  --scheme: dark;
+  --page: #0d1b23; --ink: #ecf8f5; --band: #081319; --on-band: #d7f6eb;
+  --accent: #8be3be; --on-accent: #0a221f;
+}
+.site:has(> main > .home.portfolio) { --page: #fff6eb; --ink: #382b2a; --band: #552a32; --accent: #853f41; }
+.site:has(> main > .home.saas) { --page: #f6f6ff; --ink: #24233f; --band: #292447; --accent: #52419a; }

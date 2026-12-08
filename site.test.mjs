@@ -67,13 +67,34 @@ function siteFixture(t) {
   return dir
 }
 
-function buildSite(dir) {
+function buildSite(dir, homeLayout = '') {
   const run = spawnSync(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), 'generate'], {
-    cwd: dir, encoding: 'utf8', timeout: 90_000, env: { ...process.env, NUXT_TELEMETRY_DISABLED: '1' },
+    cwd: dir, encoding: 'utf8', timeout: 90_000, env: { ...process.env, HOME_LAYOUT: homeLayout, NUXT_TELEMETRY_DISABLED: '1' },
   })
   if (run.error) throw run.error
   return { status: run.status, log: run.stdout + run.stderr }
 }
+
+test('a fresh build serves the selected homepage without replacing existing routes', t => {
+  const dir = siteFixture(t)
+  for (const choice of ['', 'portfolio', 'landing', 'saas', 'docus']) {
+    const { status, log } = buildSite(dir, choice)
+    assert.equal(status, 0, log)
+    const output = join(dir, '.output/public')
+    const html = readFileSync(join(output, 'index.html'), 'utf8')
+    const main = html.match(/<main>([\s\S]*?)<\/main>/)?.[1]
+    assert.ok(main?.includes(`data-layout="${choice || 'docs'}"`), `wrong homepage for ${choice}`)
+    for (const href of ['/blog/', '/signals3/']) assert.ok(main.includes(`href="${href}"`))
+    assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /<aside[^>]*aria-label="Site directory"/)
+    for (const path of ['about/index.html', '404.html']) {
+      assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /<aside[^>]*aria-label="Site directory"|data-layout="/)
+    }
+    assert.equal(readFileSync(join(output, 'signals3/index.html'), 'utf8'), 'API docs')
+  }
+  const invalid = buildSite(dir, 'unknown')
+  assert.notEqual(invalid.status, 0)
+  assert.match(invalid.log, /Unknown HOME_LAYOUT: unknown/)
+})
 
 test('listing and article generation report a failed collection query as 500', t => {
   const dir = siteFixture(t)
@@ -123,7 +144,11 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.match(listing, /href="\/blog\/newer\/"/)
   assert.match(listing, /href="\/blog\/older\/"/)
   assert.match(listing, /Newer article[\s\S]*Older article/)
-  assert.match(readFileSync(join(output, 'blog/newer/index.html'), 'utf8'), /Second published body/)
+  const article = readFileSync(join(output, 'blog/newer/index.html'), 'utf8')
+  assert.match(article, /Second published body/)
+  assert.match(article, /<article[^>]*field-guide/)
+  assert.match(article, /<aside[^>]*aria-label="Site directory"/)
+  assert.match(article, /<time[^>]*datetime="2026-11-01"/)
   for (const path of ['signals3/index.html', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }

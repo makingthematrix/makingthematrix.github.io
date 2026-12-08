@@ -13,7 +13,7 @@ defineProps({ reloadLinks: Boolean })
       </nav>
     </header>
     <main><slot /></main>
-    <footer><a href="/fxcalculator/privacyPolicy.html">Fx Calculator privacy policy</a></footer>
+    <footer>To Be Done</footer>
   </div>
 </template>
 
@@ -29,3 +29,5 @@ h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
 footer { border-top: 1px solid gray; padding: 1rem 0; font-size: .85rem; }
 img { max-width: 100%; } pre { overflow-x: auto; }
 </style>
+
+<style src="./page-frame.css"></style>

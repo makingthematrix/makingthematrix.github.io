@@ -7,9 +7,15 @@ The personal site of makingthematrix. Nuxt 4 turns the pages and published Markd
 Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. From this directory, run `npm ci` once to install the versions in the lockfile.
 
 - **While writing:** `npm run dev` starts a local site. Open the address it prints. Editing a post refreshes the blog; there’s no need to edit TypeScript.
-- **Check the finished website:** `npm run preview` generates it and serves the actual files at <http://127.0.0.1:4173/>. Try a made-up address to see the 404 page. Stop either local server with Ctrl+C.
+- **Check the finished website:** Run `./runLocal.sh`. It prints the browser address (<http://localhost:4173/>), regenerates the site, and serves the finished files using `npm run preview`. Try a made-up address to see the 404 page. Stop either local server with Ctrl+C.
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
 - **Run the checks:** `npm test` builds a disposable example site, including published and unpublished posts.
+
+## Compare homepage layouts
+
+The homepage uses **Docs** by default. To see another design, stop the local server and run, for example, `HOME_LAYOUT=portfolio npm run preview`. Use `docs`, `landing`, `portfolio`, `saas`, or `docus`. The same setting works with `npm run dev` and `npm run generate`. Without it, the next run uses Docs again.
+
+These are [local adaptations of five published designs](app/home/SPEC.md), not five separate websites. Changing the homepage layout doesn’t change your posts, their addresses, or the signals3 documentation.
 
 ## Write a post
 
