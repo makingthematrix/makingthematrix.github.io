@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { LineCounter, parseDocument } from 'yaml'
 
@@ -48,7 +48,9 @@ export function* inspectPosts(root) {
       date = address.date
       const { slug } = address
       if (slug === 'index') throw new Error(`Reserved blog address (index is the listing): ${name}`)
-      const text = readFileSync(join(dir, name), 'utf8')
+      const source = join(dir, name)
+      if (!statSync(source).isFile()) throw new Error(`Expected a regular file: ${name}`)
+      const text = readFileSync(source, 'utf8')
       const { meta, bodyOffset } = metadata(text, name, warnings)
       if (meta?.published !== true) {
         const reason = meta?.published === false ? null : meta?.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'

@@ -1,0 +1,86 @@
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { join } from 'node:path'
+import { copySources } from './copy-sources.mjs'
+import { blogPrefix, inspectPosts } from './post-inputs.mjs'
+
+function counted(n, one, many = `${one}s`) {
+  return `${n} ${n === 1 ? one : many}`
+}
+
+function inspectCopy(root) {
+  return copySources.map(({ file, kind, destination, parse }) => {
+    const group = kind === 'intro' ? 'Page introductions' : 'Shared directory'
+    try {
+      const source = join(root, file)
+      if (!statSync(source).isFile()) throw new Error('expected a regular file')
+      const value = parse(readFileSync(source, 'utf8'), file)
+      const detail = kind === 'intro' ? destination : `${counted(value.length, 'entry', 'entries')} on ${destination}`
+      return { group, status: 'OK', path: file, detail }
+    } catch (error) {
+      const detail = error.code === 'ENOENT' ? `missing required source for ${destination}` : error.code ? `cannot read file (${error.code})` : error.message.replace(`${file}: `, '')
+      return { group, status: 'ERROR', path: file, detail }
+    }
+  })
+}
+
+function unusedMarkdown(root, dir = 'content') {
+  const group = 'Other content'
+  let entries
+  try {
+    entries = readdirSync(join(root, dir), { withFileTypes: true })
+  } catch (error) {
+    return [{ group, status: 'ERROR', path: dir, detail: `cannot inspect directory (${error.code})` }]
+  }
+  return entries.flatMap(entry => {
+    const path = `${dir}/${entry.name}`
+    if (entry.isDirectory()) return ['.git', 'node_modules', '.site', '.nuxt', '.output'].includes(entry.name) ? [] : unusedMarkdown(root, path)
+    if (/\.md$/i.test(entry.name) && entry.name !== 'SPEC.md' && !copySources.some(source => source.file === path)) {
+      return [{ group, status: 'WARN', path, detail: 'no page uses this file' }]
+    }
+    return []
+  }).sort((a, b) => compare(a.path, b.path))
+}
+
+function compare(a, b) {
+  return a < b ? -1 : a > b ? 1 : 0
+}
+
+function postRows(root) {
+  const rows = []
+  const conflicts = new Set()
+  try {
+    for (const post of inspectPosts(root)) {
+      const add = (status, detail) => rows.push({ group: 'Posts', path: post.path, date: post.date ?? '', status, detail })
+      if (post.status === 'selected') add('SELECTED', `${post.route} + listing at ${blogPrefix}/`)
+      else if (post.status === 'unpublished') add(post.reason ? 'SKIPPED' : 'DRAFT', post.reason ? `not selected: ${post.reason}; only published: true selects a post` : 'not published')
+      else {
+        if (post.conflictsWith) conflicts.add(post.conflictsWith)
+        add('ERROR', post.message)
+      }
+      for (const warning of post.warnings) add('WARN', warning)
+    }
+  } catch (error) {
+    rows.push({ group: 'Posts', path: '_posts/', date: '', status: 'ERROR', detail: `cannot inspect posts (${error.code ?? 'read failed'})` })
+  }
+  return rows.filter(row => row.status !== 'SELECTED' || !conflicts.has(row.path))
+    .sort((a, b) => compare(b.date, a.date) || compare(a.path, b.path))
+}
+
+function report(rows) {
+  let previous
+  for (const { group, status, path, detail } of rows) {
+    if (group !== previous) console.log(`${previous ? '\n' : ''}${group}`)
+    console.log(`  ${status.padEnd(8)} ${path} → ${detail}`)
+    previous = group
+  }
+  const count = (status, group) => rows.filter(row => row.status === status && (!group || row.group === group)).length
+  const errors = count('ERROR')
+  const summary = [counted(count('OK', 'Page introductions'), 'introduction'), counted(count('OK', 'Shared directory'), 'directory', 'directories'), `${counted(count('SELECTED'), 'post')} selected`, counted(count('DRAFT'), 'draft')]
+  if (count('SKIPPED')) summary.push(`${count('SKIPPED')} otherwise not selected`)
+  summary.push(counted(count('WARN'), 'warning'), counted(errors, 'error'))
+  console.log(`\n${summary.join(' · ')}`)
+  return errors ? 1 : 0
+}
+
+const root = process.cwd()
+process.exitCode = report([...inspectCopy(root), ...postRows(root), ...unusedMarkdown(root)])

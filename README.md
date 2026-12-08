@@ -6,6 +6,7 @@ The personal site of makingthematrix. Nuxt 4 turns the pages and published Markd
 
 Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. From this directory, run `npm ci` once to install the versions in the lockfile.
 
+- **Check Markdown edits:** `npm run content:check` lists the intended destination for each page introduction, the shared guide, and each selected post. It reads your saved edits without building, writing files, or publishing. `SELECTED` means selected for the next build, not live on the website. Drafts are normal. Warnings (for example, an unused Markdown file under `content/`) do not stop the check; errors give a nonzero exit code. Use `npm run generate` to check rendering: the source check doesn’t render articles or follow links.
 - **While writing:** `npm run dev` starts a local site. Open the address it prints. Editing a post refreshes the blog; there’s no need to edit TypeScript.
 - **Check the finished website:** Run `./runLocal.sh`. It prints the browser address (<http://localhost:4173/>), regenerates the site, and serves the finished files using `npm run preview`. Try a made-up address to see the 404 page. Stop either local server with Ctrl+C.
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
