@@ -21,12 +21,14 @@ function post(root, name, metadata) {
 }
 
 function check(root, status) {
+  const before = snapshot(root)
   const run = spawnSync(process.execPath, [join(import.meta.dirname, 'content-check.mjs')], {
     cwd: root, encoding: 'utf8', timeout: 10_000, env: { ...process.env, HOME_LAYOUT: 'portfolio', LOG_STREAM: '0', LOG_TOKENS: '1' },
   })
   if (run.error) throw run.error
   assert.doesNotMatch(run.stdout + run.stderr, /PRIVATE_FIXTURE/)
   assert.equal(run.status, status, run.stdout + run.stderr)
+  assert.deepEqual(snapshot(root), before)
   return run.stdout
 }
 
@@ -41,9 +43,7 @@ function snapshot(dir) {
 test('checks current Markdown without creating, updating or pruning files', t => {
   const root = fixture(t)
   post(root, '2026-2-1-sample', 'published: false')
-  const initial = snapshot(root)
   const first = check(root, 0)
-  assert.deepEqual(snapshot(root), initial)
   assert.match(first, /home\.md → \/ \(Docs homepage only\)/)
   assert.match(first, /blog\.md → \/blog\/ \(above the article list\)/)
   assert.match(first, /about\.md → \/about\//)
@@ -54,10 +54,11 @@ test('checks current Markdown without creating, updating or pruning files', t =>
     writeFileSync(join(root, dir, 'sentinel.md'), 'unrelated existing data')
   }
   post(root, '2026-2-1-sample', 'published: true\ntitle: New article')
+  post(root, '2026-2-2-next', 'published: false')
   writeFileSync(join(root, 'content/field-guide.md'), '- **First**\n  Text.\n- **Second**\n  Text.')
-  const existing = snapshot(root)
   const second = check(root, 0)
-  assert.deepEqual(snapshot(root), existing)
+  assert.match(second, /DRAFT +_posts\/2026-2-2-next.md → not published/)
+  assert.match(second, /1 post selected · 1 draft · 0 warnings · 0 errors/)
   assert.match(second, /SELECTED +_posts\/2026-2-1-sample.md → \/blog\/sample\/ \+ listing at \/blog\//)
   assert.match(second, /2 entries on/)
   preparePosts(root)
@@ -87,19 +88,29 @@ test('reports unused sources, missing exact paths, guide errors and collisions t
   assert.throws(() => preparePosts(root), /Duplicate blog address \/blog\/test\//)
 })
 
+test('one invalid source fails the check even without any warnings', t => {
+  const root = fixture(t)
+  writeFileSync(join(root, 'content/pages/home.md'), '# Missing intro')
+  const result = check(root, 1)
+  assert.match(result, /ERROR +content\/pages\/home.md.*Docs homepage only/)
+  assert.match(result, /0 warnings · 1 error\n/)
+})
+
 test('agrees with build selection, sorts by calendar date and never prints YAML excerpts', t => {
   const root = fixture(t)
   post(root, '2026-2-1-Same', 'published: false')
   post(root, '2026-11-1-same', 'published: false')
   post(root, '2026-11-1-extra', 'title: PRIVATE_FIXTURE_TITLE')
   post(root, '2026-11-1-quoted', 'published: "true"')
-  post(root, '2026-1-1-tag', 'published: !!bool ture')
+  post(root, '2026-1-1-tag', 'published: !PRIVATE_FIXTURE_WARNING ture')
   const result = check(root, 0)
   assert.match(result, /2 drafts · 3 otherwise not selected · 1 warning · 0 errors/)
   assert.match(result, /2026-11-1-extra.md.*missing published flag/)
   assert.match(result, /2026-11-1-quoted.md.*not a YAML boolean/)
   assert.match(result, /WARN +_posts\/2026-1-1-tag.md.*TAG_RESOLVE_FAILED \(line 2\)/)
-  assert.ok(result.indexOf('11-1-extra') < result.indexOf('11-1-quoted') && result.indexOf('11-1-same') < result.indexOf('2-1-Same'))
+  assert.deepEqual([...result.matchAll(/^  (?:SKIPPED|DRAFT|WARN) +_posts\/(\S+) →/gm)].map(match => match[1]), [
+    '2026-11-1-extra.md', '2026-11-1-quoted.md', '2026-11-1-same.md', '2026-2-1-Same.md', '2026-1-1-tag.md', '2026-1-1-tag.md',
+  ])
   preparePosts(root)
   assert.deepEqual(readdirSync(join(root, '.site/posts')), [])
   post(root, '2026-02-30-bad', 'published: false')
