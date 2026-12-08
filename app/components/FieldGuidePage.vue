@@ -1,4 +1,8 @@
 <script setup>
+import entries from '../../content/field-guide.md'
+
+const number = value => String(value).padStart(2, '0')
+
 defineProps({
   as: { type: String, default: 'section' },
   writingTo: { type: String, default: '/blog/' },
@@ -13,9 +17,17 @@ defineProps({
         <div v-if="$slots.body" class="guide-body"><slot name="body" /></div>
       </div>
       <aside class="notebook" aria-label="Site directory">
-        <div class="spine">Field guide <span>01 / 02</span></div>
-        <div class="directory"><span>01</span><NuxtLink :to="writingTo">Writing</NuxtLink><small>Notes for Scala learners.</small></div>
-        <div class="directory"><span>02</span><a href="/signals3/">signals3 docs</a><small>Types, methods, and signatures.</small></div>
+        <div class="spine">Field guide <span>01 / {{ number(entries.length) }}</span></div>
+        <ol class="entries" role="list">
+          <li v-for="(entry, index) in entries" :key="index" class="directory">
+            <span aria-hidden="true">{{ number(index + 1) }}</span>
+            <strong class="label">
+              <a v-if="entry.href" :href="entry.href === '/blog/' ? writingTo : entry.href">{{ entry.label }}</a>
+              <template v-else>{{ entry.label }}</template>
+            </strong>
+            <small v-html="entry.descriptionHtml" />
+          </li>
+        </ol>
       </aside>
     </div>
   </component>
@@ -29,10 +41,12 @@ defineProps({
 .guide-body :deep(a) { color: var(--accent); text-underline-offset: .16em; }
 .notebook { min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: .6rem; box-shadow: 8px 8px 0 var(--rule); overflow: hidden; transform: rotate(1deg); }
 .spine { background: var(--band); color: var(--on-band, #effaf3); display: flex; justify-content: space-between; padding: .8rem 1.2rem; font: .78rem ui-monospace, monospace; }
+.entries { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }
 .directory { margin: 0 1.2rem; padding: 1.2rem 0; display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; }
 .directory + .directory { border-top: 1px dashed var(--rule); }
 .directory span { font: italic .8rem var(--display-font); }
-.directory a { font-family: var(--display-font); font-size: 1.2rem; font-weight: var(--display-weight); color: inherit; }
+.label { font-family: var(--display-font); font-size: 1.2rem; }
+.directory :deep(a) { color: inherit; }
 .directory small { grid-column: 2; }
 @media (max-width: 680px) {
   .spread, .reading .spread { grid-template-columns: minmax(0, 1fr); }
