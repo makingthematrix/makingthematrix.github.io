@@ -6,7 +6,10 @@ const source = 'content/field-guide.md'
 function readLabel(line, env) {
   const nodes = markdown.parseInline(line.trim(), env)[0].children.filter(node => node.type !== 'text' || node.content !== '')
   const types = nodes.map(node => node.type).join(' ')
-  if (types === 'strong_open text strong_close' && !/\[[^\]]*\]\s*[[(]/.test(line)) return { label: nodes[1].content.trim() }
+  if (types === 'strong_open text strong_close') {
+    const label = nodes[1].content.trim()
+    if (!/^\[.*\]$/.test(label) && !/\[[^\]]*\]\s*[[(]/.test(line)) return { label }
+  }
   if (types === 'strong_open link_open text link_close strong_close' || types === 'link_open strong_open text strong_close link_close') {
     const href = nodes.find(node => node.type === 'link_open').attrGet('href')
     if (href?.trim()) return { label: nodes[2].content.trim(), href }

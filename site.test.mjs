@@ -24,6 +24,12 @@ test('the field guide accepts ordered or bulleted entries and preserves their or
   }
 })
 
+test('a defined shortcut reference is still a linked guide label', () => {
+  assert.deepEqual(parseFieldGuide('- **[Blog]**\n  Text.\n\n[Blog]: /blog/'), [
+    { label: 'Blog', href: '/blog/', descriptionHtml: 'Text.' },
+  ])
+})
+
 test('field-guide validation points to the malformed entry', () => {
   for (const [invalid, reason] of [
     ['Label\n  Description.', /bold label/],
@@ -31,7 +37,7 @@ test('field-guide validation points to the malformed entry', () => {
     ['**Label**', /description on the next line/],
     ['**Label**\n  - nested', /nested blocks/],
     ['**Label**\n  First *paragraph\n\n  another* paragraph.', /one description paragraph/],
-    ...['[Blog][missing]', '[Writing] (/blog/)', '[x](javascript:alert)', '[X]()'].map(label => [`**${label}**\n  Text.`, /bold label/]),
+    ...['[Blog]', '[Blog][missing]', '[Writing] (/blog/)', '[x](javascript:alert)', '[X]()'].map(label => [`**${label}**\n  Text.`, /bold label/]),
     ['', /bold label/],
   ]) {
     assert.throws(() => parseFieldGuide(`- **Good**\n  Description.\n- ${invalid}`), error =>
