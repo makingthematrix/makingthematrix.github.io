@@ -53,6 +53,17 @@ test('standalone verifier checks the same artifact and exits nonzero without rep
   assert.match(malformed.stderr, /ERROR +\/404\.html → https:\/\/: Invalid URL/)
   assert.match(malformed.stderr, /ERROR +\/blog\/missing-[^/]+\/ → https:\/\/: Invalid URL/)
   assert.match(malformed.stderr, /ERROR +Changed copied file: \/\.well-known\/atproto-did/)
+
+  output('404.html', '<base href="https://">' + notFound + '<a href="about/">About</a>')
+  const invalidBase = run()
+  assert.equal(invalidBase.status, 1, invalidBase.stdout + invalidBase.stderr)
+  assert.match(invalidBase.stderr, /ERROR +\/404\.html → base href https:\/\/: Invalid URL/)
+  assert.match(invalidBase.stderr, /ERROR +\/blog\/missing-[^/]+\/ → base href https:\/\/: Invalid URL/)
+  assert.doesNotMatch(invalidBase.stderr, /\/404\.html → about\//)
+  assert.match(invalidBase.stderr, /ERROR +\/blog\/missing-[^/]+\/ → about\/: HTTP 404/)
+  assert.match(invalidBase.stderr, /ERROR +\/about\/ → \/lost\.html: HTTP 404/)
+  assert.match(invalidBase.stderr, /ERROR +Changed copied file: \/\.well-known\/atproto-did/)
+  assert.match(invalidBase.stdout, /5 errors\./)
 })
 
 test('checks local URLs, responsive images and script-free links without crawling opaque HTML', async t => {
