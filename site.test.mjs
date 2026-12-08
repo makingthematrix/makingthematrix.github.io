@@ -115,6 +115,28 @@ function buildSite(dir, homeLayout = '') {
   return { status: run.status, log: run.stdout + run.stderr }
 }
 
+test('page Markdown edits change the corresponding introductions without creating posts', t => {
+  const dir = siteFixture(t)
+  const routes = { home: 'index.html', blog: 'blog/index.html', about: 'about/index.html' }
+  for (const page of Object.keys(routes)) {
+    writeFileSync(join(dir, `content/pages/${page}.md`), `# Revised *${page}* title\n\nThe **${page}** introduction.\n`)
+  }
+  const result = buildSite(dir)
+  assert.equal(result.status, 0, result.log)
+  for (const [page, route] of Object.entries(routes)) {
+    const html = readFileSync(join(dir, '.output/public', route), 'utf8')
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, route)
+    assert.equal((html.match(/<p class="intro"/g) ?? []).length, 1, route)
+    assert.ok(html.includes(`<h1>Revised <em>${page}</em> title</h1>`), route)
+    assert.ok(html.includes(`<p class="intro">The <strong>${page}</strong> introduction.</p>`), route)
+    if (page === 'blog') assert.match(html, /No posts published yet\./)
+  }
+  writeFileSync(join(dir, 'content/pages/about.md'), '# Missing introduction\n')
+  const invalid = buildSite(dir)
+  assert.notEqual(invalid.status, 0)
+  assert.match(invalid.log, /content\/pages\/about\.md: expected one level-one heading followed by one introduction paragraph/)
+})
+
 test('editing the guide updates every directory and invalid entries stop generation', t => {
   const dir = siteFixture(t)
   const file = join(dir, 'content/field-guide.md')
