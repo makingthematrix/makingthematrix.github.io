@@ -8,6 +8,7 @@ export function preparePosts(root, dev = false) {
   mkdirSync(target, { recursive: true })
   const posts = new Map()
   for (const post of inspectPosts(root)) {
+    for (const warning of post.warnings) console.warn(`${post.path}: ${warning}`)
     if (post.status === 'error') {
       if (!dev) throw new Error(post.message)
       console.warn(`Skipping ${post.path}: ${post.message}`)

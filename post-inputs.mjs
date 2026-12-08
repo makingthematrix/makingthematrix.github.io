@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
-import { parse } from 'yaml'
+import { LineCounter, parseDocument } from 'yaml'
 
 export const blogPrefix = '/blog'
 
@@ -14,14 +14,24 @@ function postAddress(name) {
   return { date, slug: slug.toLowerCase() }
 }
 
-function metadata(text, name) {
+function metadata(text, name, warnings) {
   const parts = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
   if (!parts) throw new Error(`Missing post metadata: ${name}`)
+  const { LOG_STREAM, LOG_TOKENS } = process.env
+  const lines = new LineCounter()
+  const location = issue => issue?.pos ? ` (line ${lines.linePos(issue.pos[0]).line + 1})` : ''
   try {
-    return { meta: parse(parts[1], { logLevel: 'error' }), bodyOffset: parts[0].length }
+    delete process.env.LOG_STREAM
+    delete process.env.LOG_TOKENS
+    const doc = parseDocument(parts[1], { logLevel: 'error', prettyErrors: false, lineCounter: lines })
+    for (const issue of doc.warnings) warnings.push(`YAML ${issue.code}${location(issue)}`)
+    if (doc.errors.length) throw doc.errors[0]
+    return { meta: doc.toJS(), bodyOffset: parts[0].length }
   } catch (error) {
-    const line = error.linePos?.[0]?.line
-    throw new Error(`Invalid YAML metadata${line ? ` (line ${line + 1})` : ''}: ${name}`)
+    throw new Error(`Invalid YAML metadata${location(error)}: ${name}`)
+  } finally {
+    if (LOG_STREAM !== undefined) process.env.LOG_STREAM = LOG_STREAM
+    if (LOG_TOKENS !== undefined) process.env.LOG_TOKENS = LOG_TOKENS
   }
 }
 
@@ -32,29 +42,30 @@ export function* inspectPosts(root) {
     if (name === 'SPEC.md' || !name.endsWith('.md')) continue
     const path = `_posts/${name}`
     let date
+    const warnings = []
     try {
       const address = postAddress(name)
       date = address.date
       const { slug } = address
       if (slug === 'index') throw new Error(`Reserved blog address (index is the listing): ${name}`)
       const text = readFileSync(join(dir, name), 'utf8')
-      const { meta, bodyOffset } = metadata(text, name)
+      const { meta, bodyOffset } = metadata(text, name, warnings)
       if (meta?.published !== true) {
         const reason = meta?.published === false ? null : meta?.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'
-        yield { path, date, status: 'unpublished', reason }
+        yield { path, date, warnings, status: 'unpublished', reason }
         continue
       }
       if (typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`Missing post title: ${name}`)
       const route = `${blogPrefix}/${slug}/`
       if (owners.has(route)) {
         const first = owners.get(route)
-        yield { path, date, status: 'error', conflictsWith: first, message: `Duplicate blog address ${route}: ${first} and ${path}` }
+        yield { path, date, warnings, status: 'error', conflictsWith: first, message: `Duplicate blog address ${route}: ${first} and ${path}` }
         continue
       }
       owners.set(route, path)
-      yield { path, date, route, slug, status: 'selected', title: meta.title, body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, body: text.slice(bodyOffset) }
     } catch (error) {
-      yield { path, date, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
+      yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }
   }
 }
