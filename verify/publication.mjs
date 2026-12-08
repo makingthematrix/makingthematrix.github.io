@@ -7,14 +7,29 @@ import { attr, elements, isLocal, text } from './html.mjs'
 const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ | $/g, '')
 const siteRoutes = ['/', '/about/', `${blogPrefix}/`]
 
+function inListing(node) {
+  if (node.tagName === 'nav') return attr(node, 'aria-labelledby')?.split(/[\t\n\f\r ]+/).includes('published-posts') ?? false
+  return node.tagName !== 'aside' && node.tagName !== 'footer'
+}
+
 function listingSection(page, errors) {
   const headings = page.nodes.filter(n => n.tagName === 'h2' && attr(n, 'id') === 'published-posts')
   if (headings.length !== 1) errors.add('/blog/: expected one published-posts heading')
   if (!headings.length) return []
   const heading = headings[0]
-  let region = heading.parentNode
-  while (region.parentNode && !['section', 'article', 'main', 'body'].includes(region.tagName)) region = region.parentNode
-  const nodes = elements(region, n => !['aside', 'nav', 'footer'].includes(n.tagName))
+  let region
+  for (let parent = heading.parentNode; parent; parent = parent.parentNode) {
+    if (!inListing(parent)) {
+      errors.add('/blog/: misplaced published-posts heading')
+      return []
+    }
+    if (!region && ['section', 'article', 'main', 'body'].includes(parent.tagName)) region = parent
+  }
+  if (!region) {
+    errors.add('/blog/: misplaced published-posts heading')
+    return []
+  }
+  const nodes = elements(region, inListing)
   const after = nodes.slice(nodes.indexOf(heading) + 1)
   const end = after.findIndex(n => /^h[12]$/.test(n.tagName))
   return end < 0 ? after : after.slice(0, end)
@@ -58,10 +73,11 @@ export async function verifyArticles(root, files, pages, errors, load) {
   const page = pages.get(index)
   if (!page) return posts.size
   const section = listingSection(page, errors)
+  const retained = new Set(section)
   const seen = new Set()
   let lastDate
   for (const row of section.filter(n => n.tagName === 'li')) {
-    const nodes = elements(row)
+    const nodes = elements(row, node => retained.has(node))
     const links = nodes.filter(n => n.tagName === 'a')
     const href = attr(links[0], 'href')
     const target = href ? URL.parse(href, page.base) : null

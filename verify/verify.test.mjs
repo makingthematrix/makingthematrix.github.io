@@ -169,6 +169,25 @@ test('reads a wrapped listing in document order and preserves significant title 
   assert.deepEqual(errors, ['/blog/: listing title or date differs from source for /blog/post/', '/blog/post/: article heading or date differs from its source'])
 })
 
+const listingHeading = '<h2 id="published-posts">Published articles</h2>'
+const listingDate = '<time datetime="2026-03-01">2026-03-01</time>'
+const listingEntry = `${listingDate}<a href="/blog/sample/">Sample</a>`
+const listingRow = `<ul><li>${listingEntry}</li></ul>`
+
+for (const [name, html, expected] of [
+  ['accepts listing-labelled navigation', `${listingHeading}<nav aria-labelledby="other published-posts">${listingRow}</nav><nav aria-labelledby="published-posts-extra"><ul><li>Directory</li></ul></nav>`, []],
+  ['rejects a misplaced listing heading', `${listingRow}<aside>${listingHeading}</aside>`, ['misplaced published-posts heading', 'missing listing entry for /blog/sample/']],
+  ['ignores entries beyond a row’s nested heading', `${listingHeading}<ul><li><h2>Other entries</h2>${listingEntry}</li></ul>`, ['missing listing entry for /blog/sample/', 'unexpected article listing entry: (missing link)']],
+]) {
+  test(name, async t => {
+    const { root, write, output } = fixture(t)
+    write('_posts/2026-03-01-sample.md', '---\npublished: true\ntitle: Sample\n---\nText.')
+    output('blog/sample/index.html', `<article><h1>Sample</h1>${listingDate}</article>`)
+    output('blog/index.html', `<main>${html}</main>`)
+    assert.deepEqual((await verifySite(root)).errors, expected.map(error => `/blog/: ${error}`))
+  })
+}
+
 test('compares opaque file inventories and bytes, including the policy and DID', async t => {
   const { root, write, output } = fixture(t)
   write('signals3/sub/SPEC.md', 'private')
