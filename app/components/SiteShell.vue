@@ -7,9 +7,7 @@ defineProps({ reloadLinks: Boolean })
     <header>
       <NuxtLink to="/" class="name" :external="reloadLinks">makingthematrix</NuxtLink>
       <nav aria-label="Main">
-        <NuxtLink to="/blog/" :external="reloadLinks">Blog</NuxtLink>
         <NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink>
-        <a href="/signals3/">signals3 docs</a>
       </nav>
     </header>
     <main><slot /></main>

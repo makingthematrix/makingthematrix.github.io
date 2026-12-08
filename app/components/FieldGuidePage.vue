@@ -31,8 +31,8 @@ defineProps({
 .spine { background: var(--band); color: var(--on-band, #effaf3); display: flex; justify-content: space-between; padding: .8rem 1.2rem; font: .78rem ui-monospace, monospace; }
 .directory { margin: 0 1.2rem; padding: 1.2rem 0; display: grid; grid-template-columns: 2rem 1fr; align-items: baseline; }
 .directory + .directory { border-top: 1px dashed var(--rule); }
-.directory span { font: .8rem ui-monospace, monospace; }
-.directory a { font-size: 1.2rem; font-weight: 700; color: inherit; }
+.directory span { font: italic .8rem var(--display-font); }
+.directory a { font-family: var(--display-font); font-size: 1.2rem; font-weight: var(--display-weight); color: inherit; }
 .directory small { grid-column: 2; }
 @media (max-width: 680px) {
   .spread, .reading .spread { grid-template-columns: minmax(0, 1fr); }

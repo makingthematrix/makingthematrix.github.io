@@ -20,7 +20,7 @@ The Nuxt 4 application that renders the site: its shell and layout, and its page
 ## Allowed dependencies
 
 - Blog content from [blog-content], read at build time.
-- Its own app code, components, and assets. The home route renders the single build-selected [homepage layout](app/home/SPEC.md). The Docs homepage, blog index, and articles share the field-guide page: full-width navigation and footer, Docus colors, a heading beside the site directory, and writing first when the columns stack. Blog pages keep this layout regardless of the homepage choice; About and error pages keep the ordinary shell.
+- Its own app code, components, and assets. The home route renders the single build-selected [homepage layout](app/home/SPEC.md). The Docs homepage, About page, blog index, and articles share the field-guide page: full-width navigation and footer, Docus colors and typography (Georgia for titles and directory links, system sans-serif for prose, monospace for small labels), a heading beside the site directory, and writing first when the columns stack. The blog and About keep this layout regardless of the homepage choice; error pages keep the ordinary shell.
 
 ## Forbidden reaches
 

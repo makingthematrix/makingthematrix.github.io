@@ -85,10 +85,12 @@ test('a fresh build serves the selected homepage without replacing existing rout
     const main = html.match(/<main>([\s\S]*?)<\/main>/)?.[1]
     assert.ok(main?.includes(`data-layout="${choice || 'docs'}"`), `wrong homepage for ${choice}`)
     for (const href of ['/blog/', '/signals3/']) assert.ok(main.includes(`href="${href}"`))
-    assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /<aside[^>]*aria-label="Site directory"/)
-    for (const path of ['about/index.html', '404.html']) {
-      assert.doesNotMatch(readFileSync(join(output, path), 'utf8'), /<aside[^>]*aria-label="Site directory"|data-layout="/)
+    for (const path of ['blog/index.html', 'about/index.html']) {
+      const page = readFileSync(join(output, path), 'utf8')
+      assert.match(page, /<aside[^>]*aria-label="Site directory"/)
+      assert.doesNotMatch(page, /data-layout="/)
     }
+    assert.doesNotMatch(readFileSync(join(output, '404.html'), 'utf8'), /<aside[^>]*aria-label="Site directory"|data-layout="/)
     assert.equal(readFileSync(join(output, 'signals3/index.html'), 'utf8'), 'API docs')
   }
   const invalid = buildSite(dir, 'unknown')

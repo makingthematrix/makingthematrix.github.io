@@ -14,7 +14,6 @@ if (error.value) {
     <p class="overline">Makingthematrix / Writing</p>
     <h1>Blog</h1>
     <p class="intro">My articles on Scala, projects, and things I’ve learned along the way.</p>
-    <div v-if="posts?.length" class="actions"><NuxtLink class="button" :to="`${posts[0].path}/`">Read the latest article →</NuxtLink></div>
     <template #body>
       <h2 id="published-posts">Published articles</h2>
       <ul v-if="posts?.length" class="posts">
@@ -32,5 +31,5 @@ if (error.value) {
 .posts { list-style: none; padding: 0; }
 .posts li { padding: .9rem 0; border-bottom: 1px dashed var(--rule); }
 .posts time { display: block; font: .8rem/1.6 ui-monospace, monospace; }
-.posts a { font: 600 1.35rem/1.4 Georgia, serif; }
+.posts a { font: var(--display-weight) 1.35rem/1.4 var(--display-font); }
 </style>
