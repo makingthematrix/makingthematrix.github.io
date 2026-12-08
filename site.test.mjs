@@ -7,6 +7,33 @@ import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import httpServer from 'http-server'
 import { preparePosts } from './site-inputs.mjs'
+import { parseFieldGuide } from './field-guide.mjs'
+
+test('the field guide accepts ordered or bulleted entries and preserves their order', () => {
+  const expected = [
+    { label: 'Plain label.', descriptionHtml: 'A wrapped\ndescription.' },
+    { label: 'Blog.', href: '/blog/', descriptionHtml: 'Read <em>this</em>.' },
+  ]
+  for (const [a, b] of [['1.', '2.'], ['-', '-']]) {
+    assert.deepEqual(parseFieldGuide(`${a} **Plain label.**\r\n   A wrapped\r\n   description.\r\n\r\n${b} **[Blog.](/blog/)**\n   Read *this*.`), expected)
+  }
+})
+
+test('field-guide validation points to the malformed entry', () => {
+  for (const [invalid, reason] of [
+    ['Label\n  Description.', /bold label/],
+    ['**Label** trailing text\n  Description.', /alone on the first line/],
+    ['**Label**', /description on the next line/],
+    ['**Label**\n  - nested', /nested blocks/],
+    ['', /bold label/],
+  ]) {
+    assert.throws(() => parseFieldGuide(`- **Good**\n  Description.\n- ${invalid}`), error =>
+      /content\/field-guide\.md: item 2 \(line 3\)/.test(error.message) && reason.test(error.message))
+  }
+  for (const invalid of ['', 'A paragraph.', '# Heading\n- **Entry**\n  Text.', '- **Entry**\n  Text.\n\n1. **Second list**\n   More.']) {
+    assert.throws(() => parseFieldGuide(invalid), /content\/field-guide\.md: expected/)
+  }
+})
 
 function sandbox(t) {
   const dir = mkdtempSync(join(tmpdir(), 'nuxt-site-'))
