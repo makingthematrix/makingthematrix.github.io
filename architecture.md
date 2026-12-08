@@ -11,7 +11,8 @@ parent: site-goal
 Nuxt generates the website locally. GitHub Actions deployment below is the target for publication; no deployment workflow is configured yet.
 
 ```
-content/field-guide.md ─────┐
+content/pages/*.md ─────────┐
+content/field-guide.md ─────┤
 _posts/ (markdown content) ─┤
                             ├─> Nuxt 4 build ─> static output ─> GitHub Pages
 app code & pages ───────────┘        ▲
@@ -21,6 +22,16 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 
 - **Build & deploy**: for publication, use a GitHub Actions workflow triggered by pushes to `master` that runs the Nuxt 4 static build and deploys the output to GitHub Pages. Deploy the Nuxt output as a Pages artifact rather than committing it. The checked-in Scaladoc is an input to that artifact.
 - **Serving**: Pages serves generated routes alongside static files that retain their public paths (`/signals3/...`, `/fxcalculator/privacyPolicy.html`, `/.well-known/atproto-did`).
+
+## Where Markdown appears on the website
+
+- [`content/pages/home.md`](content/pages/home.md) — Heading and introduction on the default Docs homepage (`/`). The optional alternative layouts keep their own copy.
+- [`content/pages/blog.md`](content/pages/blog.md) — Heading and introduction above the published articles at `/blog/`. This file is not an article.
+- [`content/pages/about.md`](content/pages/about.md) — Heading and introduction on the About page (`/about/`).
+- [`content/field-guide.md`](content/field-guide.md) — Each list item becomes an entry in the **Field guide** box on the default Docs homepage (`/`), the About page (`/about/`), the blog index (`/blog/`), and every published article. Editing this file changes the box everywhere, not the introductions on those pages.
+- [`_posts/`](_posts/) — Each dated `.md` file marked `published: true` supplies a title and date for the **Published articles** list at `/blog/`, newest first. The title and Markdown body appear on the article’s own page. For example, [`2026-03-26-Scala-Learning-Roadmap.md`](_posts/2026-03-26-Scala-Learning-Roadmap.md) appears at `/blog/scala-learning-roadmap/`. Unpublished posts appear nowhere on the site.
+
+Other Markdown files are not website content. `README.md`, `AGENTS.md`, `architecture.md`, `goal-and-requirements.md`, and the `SPEC.md` files are repository documentation. The old `404.md` is unused; the current error page comes from [`app/error.vue`](app/error.vue).
 
 ## Modules and edges
 

@@ -1,4 +1,6 @@
 <script setup>
+import copy from '../../../content/pages/blog.md'
+
 useHead({ title: 'Blog' })
 const { data: posts, error } = await useAsyncData('blog-list', async () => {
   const rows = await queryCollection('posts').select('title', 'path', 'meta').all()
@@ -12,8 +14,7 @@ if (error.value) {
 <template>
   <FieldGuidePage writing-to="#published-posts">
     <p class="overline">Makingthematrix / Writing</p>
-    <h1>Blog</h1>
-    <p class="intro">My articles on Scala, projects, and things I’ve learned along the way.</p>
+    <PageIntro :copy="copy" />
     <template #body>
       <h2 id="published-posts">Published articles</h2>
       <ul v-if="posts?.length" class="posts">

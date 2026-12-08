@@ -22,4 +22,4 @@ These are adaptations of layout patterns, not installed copies of the upstream s
 
 ## Boundary
 
-Each layout supplies the homepage content and its own visual details. Docs uses the shared field-guide page component; the relationship to the blog is documented in [nuxt-app](../../SPEC.md). Switching `HOME_LAYOUT` affects only `/`. No visitor preference, external asset, new content collection, or extra public route is required. The layouts do not read drafts or modify the upstream docs.
+Each layout owns its visual details. Docs reads its introduction from the homepage Markdown source and uses the shared field-guide page component; the alternative layouts retain their own copy. The source map is in [site-architecture](../../architecture.md); the relationship to the blog is documented in [nuxt-app](../../SPEC.md). Switching `HOME_LAYOUT` affects only `/`. No visitor preference, external asset, new content collection, or extra public route is required. The layouts do not read drafts or modify the upstream docs.
