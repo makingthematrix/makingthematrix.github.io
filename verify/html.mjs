@@ -3,10 +3,11 @@ import { parse } from 'parse5'
 export const site = 'https://makingthematrix.github.io'
 const host = new URL(site).host
 
-export function elements(node) {
+export function elements(node, include = () => true) {
   const found = []
   function walk(parent) {
     for (const child of parent.childNodes ?? []) {
+      if (child.tagName && !include(child)) continue
       if (child.tagName) found.push(child)
       walk(child)
     }

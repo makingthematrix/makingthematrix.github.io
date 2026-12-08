@@ -6,7 +6,7 @@ import { join } from 'node:path'
 import { unescape } from 'node:querystring'
 import httpServer from 'http-server'
 import { anchorIds, attr, documentInfo, elements, htmlNodes, isLocal, text } from './html.mjs'
-import { filesUnder, routeFor } from './files.mjs'
+import { filesUnder, isSiteOutput, routeFor } from './files.mjs'
 import { verifyArticles, verifyCopies } from './publication.mjs'
 
 async function request(url) {
@@ -74,7 +74,7 @@ async function inspect(root, output, files, origin) {
 
   const routes = new Set(['/', '/blog/', '/about/', '/404.html'])
   for (const file of files) {
-    if (file.endsWith('.html') && !/^(signals3|fxcalculator|\.well-known|_nuxt)\//.test(file)) routes.add(routeFor(file))
+    if (file.endsWith('.html') && isSiteOutput(file)) routes.add(routeFor(file))
   }
   for (const route of [...routes].sort()) {
     try {

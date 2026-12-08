@@ -1,24 +1,23 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { blogPrefix, inspectPosts } from '../post-inputs.mjs'
-import { filesUnder } from './files.mjs'
+import { filesUnder, isSiteOutput } from './files.mjs'
 import { attr, elements, isLocal, text } from './html.mjs'
 
-const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').trim()
-const reserved = new Set(['about', 'blog', 'signals3', 'fxcalculator', '200', '404'])
+const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ | $/g, '')
+const siteRoutes = ['/', '/about/', `${blogPrefix}/`]
 
 function listingSection(page, errors) {
   const headings = page.nodes.filter(n => n.tagName === 'h2' && attr(n, 'id') === 'published-posts')
   if (headings.length !== 1) errors.add('/blog/: expected one published-posts heading')
   if (!headings.length) return []
   const heading = headings[0]
-  const siblings = heading.parentNode.childNodes
-  const section = []
-  for (const node of siblings.slice(siblings.indexOf(heading) + 1)) {
-    if (/^h[12]$/.test(node.tagName)) break
-    section.push(node, ...elements(node))
-  }
-  return section
+  let region = heading.parentNode
+  while (region.parentNode && !['section', 'article', 'main', 'body'].includes(region.tagName)) region = region.parentNode
+  const nodes = elements(region, n => !['aside', 'nav', 'footer'].includes(n.tagName))
+  const after = nodes.slice(nodes.indexOf(heading) + 1)
+  const end = after.findIndex(n => /^h[12]$/.test(n.tagName))
+  return end < 0 ? after : after.slice(0, end)
 }
 
 export async function verifyArticles(root, files, pages, errors, load) {
@@ -26,19 +25,25 @@ export async function verifyArticles(root, files, pages, errors, load) {
   const retired = new Set()
   for (const post of inspectPosts(root)) {
     if (post.status === 'error') errors.add(`${post.path}: ${post.message}`)
-    if (post.slug && !reserved.has(post.slug)) retired.add(`/${post.slug}/`)
+    if (post.slug && isSiteOutput(`${post.slug}/`) && !siteRoutes.includes(`/${post.slug}/`)) retired.add(`/${post.slug}/`)
     if (post.status === 'selected') posts.set(post.route, { date: post.date, title: post.title })
   }
   for (const route of retired) {
-    const { status } = await load(route)
-    if (status !== 404 || files.has(`${route.slice(1, -1)}.html`)) errors.add(`Retired article address must return 404: ${route}`)
+    try {
+      const { status } = await load(route)
+      if (status !== 404) errors.add(`Retired article address must return 404: ${route}`)
+    } catch (err) { errors.add(`Retired article address ${route}: ${err.message}`) }
   }
   const index = `${blogPrefix}/`
+  const expected = new Set(['200.html', '404.html'])
+  for (const route of [...siteRoutes, ...posts.keys()]) {
+    expected.add(`${route.slice(1)}index.html`)
+    expected.add(`${route.slice(1)}_payload.json`)
+  }
   for (const file of files) {
-    if (!file.startsWith(index.slice(1))) continue
-    if (file.endsWith('/_payload.json') && `/${file}` !== `${index}_payload.json` && !posts.has('/' + file.slice(0, -'_payload.json'.length))) errors.add(`Unexpected article payload: /${file}`)
-    if (!file.toLowerCase().endsWith('.html') || `/${file}` === `${index}index.html`) continue
-    if (!file.endsWith('/index.html') || !posts.has('/' + file.slice(0, -'index.html'.length))) errors.add(`Unexpected article file: /${file}`)
+    if (!isSiteOutput(file) || expected.has(file)) continue
+    if (/(^|\/)_payload\.json$/i.test(file)) errors.add(`Unexpected article payload: /${file}`)
+    if (/\.html$/i.test(file)) errors.add(`Unexpected article file: /${file}`)
   }
   for (const [route, post] of posts) {
     const file = `${route.slice(1)}index.html`

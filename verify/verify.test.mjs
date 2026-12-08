@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { verifySite } from './index.mjs'
+import { verifyArticles } from './publication.mjs'
 
 const notFound = '<header><nav aria-label="Main"><a href="/about/">About</a></nav></header><main><h1>Page not found</h1><a href="/">Home</a></main><footer>Footer</footer>'
 
@@ -111,7 +112,50 @@ test('checks retired routes, orphan article payloads and repeated lists independ
   output('blog/removed/_payload.json', '{"content":"PRIVATE_FIXTURE"}')
   output('blog/index.html', heading + list + list)
   const { errors } = await verifySite(root)
-  assert.deepEqual(errors, ['/blog/: duplicate article listing entry: /blog/sample/', 'Retired article address must return 404: /sample/', 'Unexpected article payload: /blog/removed/_payload.json'])
+  assert.deepEqual(errors, ['/blog/: duplicate article listing entry: /blog/sample/', 'Retired article address must return 404: /sample/', 'Unexpected article file: /sample/index.html', 'Unexpected article payload: /blog/removed/_payload.json'])
+})
+
+test('rejects retired root HTML and payloads even without a current source or with a reserved slug', async t => {
+  const { root, write, output } = fixture(t)
+  write('_posts/2026-01-01-404.md', '---\npublished: false\n---\nDraft.')
+  write('_posts/2026-01-01-hello-world.md', '---\npublished: false\n---\nDraft.')
+  for (const file of ['200.html', '_payload.json', 'about/_payload.json', 'blog/_payload.json']) output(file, '')
+  assert.deepEqual((await verifySite(root)).errors, [])
+  for (const file of ['removed/index.html', 'deleted.html', '404/index.html', 'about.html', 'hello-world/_payload.json', '404/_payload.json']) output(file, 'PRIVATE_FIXTURE')
+  output('.well-known/atproto-did', 'changed')
+  const { errors } = await verifySite(root)
+  for (const file of ['removed/index.html', 'deleted.html', '404/index.html', 'about.html']) assert.ok(errors.includes(`Unexpected article file: /${file}`), errors.join('\n'))
+  for (const file of ['hello-world/_payload.json', '404/_payload.json']) assert.ok(errors.includes(`Unexpected article payload: /${file}`), errors.join('\n'))
+  assert.ok(errors.includes('Changed copied file: /.well-known/atproto-did'))
+  assert.doesNotMatch(errors.join('\n'), /PRIVATE_FIXTURE/)
+})
+
+test('reports a retired-route loader failure and continues probing the remaining routes', async t => {
+  const { root, write } = fixture(t)
+  for (const slug of ['first', 'second']) write(`_posts/2026-01-01-${slug}.md`, '---\npublished: false\n---\nDraft.')
+  const errors = new Set()
+  await verifyArticles(root, new Set(), new Map(), errors, async route => {
+    if (route === '/first/') throw new Error('no matching output file with this spelling')
+    return { status: 200 }
+  })
+  assert.ok(errors.has('Retired article address /first/: no matching output file with this spelling'))
+  assert.ok(errors.has('Retired article address must return 404: /second/'))
+})
+
+test('reads a wrapped listing in document order and preserves significant title spaces', async t => {
+  const { root, write, output } = fixture(t)
+  const date = '2026-02-02'
+  write(`_posts/${date}-post.md`, '---\npublished: true\ntitle: My post\n---\nText.')
+  const time = `<time datetime="${date}">${date}</time>`
+  const listing = title => `<main><section><header><h2 id="published-posts">Published articles</h2></header><div><ul><li>${time}<a href="/blog/post/">${title}</a></li></ul></div><aside><ul><li>Directory</li></ul></aside><div><h2>Other entries</h2><ul><li>Unrelated</li></ul></div></section></main>`
+  const article = title => `<article><h1>${title}</h1>${time}</article>`
+  output('blog/index.html', listing(' My\npost '))
+  output('blog/post/index.html', article('\tMy post\n'))
+  assert.deepEqual((await verifySite(root)).errors, [])
+  output('blog/index.html', listing('My post&nbsp;'))
+  output('blog/post/index.html', article('&emsp;My post'))
+  const { errors } = await verifySite(root)
+  assert.deepEqual(errors, ['/blog/: listing title or date differs from source for /blog/post/', '/blog/post/: article heading or date differs from its source'])
 })
 
 test('compares opaque file inventories and bytes, including the policy and DID', async t => {
