@@ -14,3 +14,4 @@ node_modules
 .site/
 .idea/
 /.thinkrail/context/visual-check/
+/.signals3-refresh/

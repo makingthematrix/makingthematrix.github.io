@@ -14,6 +14,24 @@ Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. F
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
 - **Run the checks:** `npm test` builds a disposable example site, including published and unpublished posts.
 
+## Refresh the signals3 API documentation
+
+Start with a local folder containing the **generated Scaladoc for the intended signals3 release**, not a Git checkout or an archive. Point at the folder containing `index.html` and `scaladoc.version`. First preview the changes:
+
+```sh
+npm run docs:refresh -- "/path/to/generated/api"
+```
+
+This reads both folders and lists the old and incoming **Scaladoc tool versions** and every file to add, change or remove. It does not write anything. Confirm the source folder and review the removals: a matching tool version does not identify a library release or prove the upstream export is complete. If the plan is correct, run:
+
+```sh
+npm run docs:refresh -- "/path/to/generated/api" --apply
+```
+
+The command stages and checks the replacement, swaps whole directories, then checks the installed filenames and bytes before discarding the old tree. Stale pages disappear. The site's `signals3/SPEC.md` is retained byte-for-byte; an upstream `SPEC.md` at the root and `.DS_Store` files are not imported. Overlapping folders, links, special files and other hidden entries are rejected. Nothing is fetched, built, committed or deployed. Use `npm run site:verify` separately to check the finished site.
+
+Do not edit either folder during the refresh. If a run is interrupted and `.signals3-refresh/` remains, the command refuses to start another run. First confirm no refresh is running. If `.signals3-refresh/previous/` exists, it holds the original tree: keep it until you have inspected `signals3/`, and restore it if needed. If `signals3/` is missing, rename `previous/` back to `signals3/` before removing the workspace. Never discard the backup just to clear the warning.
+
 ## Compare the site before and after a change
 
 With Google Chrome installed, run `npm run visual:check`. It builds a temporary copy of your saved site and captures the Docs homepage, Blog, About and the newest published article (when there is one) at 360 and 1280 pixels wide. For each page you get two full-page PNG files and a gallery to open locally. The check reports horizontal scrolling, a missing heading or a failed page asset; it does not decide which design looks better. It never publishes or replaces your preview build.
