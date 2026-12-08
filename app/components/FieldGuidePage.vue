@@ -3,10 +3,16 @@ import entries from '../../content/field-guide.md'
 
 const number = value => String(value).padStart(2, '0')
 
-defineProps({
+const props = defineProps({
   as: { type: String, default: 'section' },
   writingTo: { type: String, default: '/blog/' },
 })
+
+function guideLink(href) {
+  const to = /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(href) ? props.writingTo : href
+  const appRoute = to.startsWith('#') || to === '/' || /^\/(?:about|blog)(?:\/|$)/.test(to)
+  return { to, external: !appRoute }
+}
 </script>
 
 <template>
@@ -22,7 +28,7 @@ defineProps({
           <li v-for="(entry, index) in entries" :key="index" class="directory">
             <span aria-hidden="true">{{ number(index + 1) }}</span>
             <strong class="label">
-              <a v-if="entry.href" :href="entry.href === '/blog/' ? writingTo : entry.href">{{ entry.label }}</a>
+              <NuxtLink v-if="entry.href" v-bind="guideLink(entry.href)">{{ entry.label }}</NuxtLink>
               <template v-else>{{ entry.label }}</template>
             </strong>
             <small v-html="entry.descriptionHtml" />

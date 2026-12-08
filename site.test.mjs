@@ -84,7 +84,7 @@ for (const [name, reason] of [
 
 function siteFixture(t) {
   const dir = sandbox(t)
-  for (const path of ['app', 'content', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'field-guide.mjs', 'tsconfig.json', 'package.json']) {
+  for (const path of ['app', 'content', '.nuxtignore', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'field-guide.mjs', 'tsconfig.json', 'package.json']) {
     cpSync(join(import.meta.dirname, path), join(dir, path), { recursive: true })
   }
   const installed = join(import.meta.dirname, 'node_modules')
@@ -108,6 +108,33 @@ function buildSite(dir, homeLayout = '') {
   if (run.error) throw run.error
   return { status: run.status, log: run.stdout + run.stderr }
 }
+
+test('editing the guide updates every directory and invalid entries stop generation', t => {
+  const dir = siteFixture(t)
+  const file = join(dir, 'content/field-guide.md')
+  post(dir, '2026-3-1-fixture.md', 'Fixture', 'Published body')
+  writeFileSync(file, '- **[Journal](/blog)**\n  First note.\n- **Plain entry**\n  Second note.\n- **[Archive](https://makingthematrix.github.io/blog/)**\n  Third note.\n')
+  const valid = buildSite(dir)
+  assert.equal(valid.status, 0, valid.log)
+  for (const path of ['index.html', 'about/index.html', 'blog/index.html', 'blog/fixture/index.html']) {
+    const directory = readFileSync(join(dir, '.output/public', path), 'utf8').match(/<aside\b[^>]*>[\s\S]*?<\/aside>/)?.[0]
+    assert.ok(directory, path)
+    assert.match(directory, /01 \/ 03/)
+    const texts = tag => [...directory.matchAll(new RegExp(`<${tag}\\b[^>]*>([\\s\\S]*?)</${tag}>`, 'g'))].map(match => match[1].replace(/<[^>]+>/g, '').trim())
+    assert.deepEqual(texts('strong'), ['Journal', 'Plain entry', 'Archive'])
+    assert.deepEqual(texts('small'), ['First note.', 'Second note.', 'Third note.'])
+    const urls = [...directory.matchAll(/href="([^"]+)"/g)].map(match => match[1])
+    assert.equal(urls.length, 2)
+    for (const url of urls) {
+      if (path === 'blog/index.html') assert.match(url, /^(?:\/blog\/?)?#published-posts$/)
+      else assert.equal(url, '/blog/')
+    }
+  }
+  writeFileSync(file, '- **Works**\n  A description.\n- **Missing description**\n')
+  const invalid = buildSite(dir)
+  assert.equal(invalid.status, 1, invalid.log)
+  assert.match(invalid.log, /content\/field-guide\.md: item 2 \(line 3\): add a description/)
+})
 
 test('a fresh build serves the selected homepage without replacing existing routes', t => {
   const dir = siteFixture(t)

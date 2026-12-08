@@ -20,6 +20,7 @@ The Nuxt 4 application that renders the site: its shell and layout, and its page
 ## Allowed dependencies
 
 - Blog content from [blog-content], read at build time.
+- `content/field-guide.md` supplies the ordered entries for every field-guide box. Their labels, optional links and descriptions belong to that file; the heading, numbers and presentation belong to the component. On the blog index, a guide link to the site's blog root jumps to the local published-post list instead of reloading the page.
 - Its own app code, components, and assets. The home route renders the single build-selected [homepage layout](app/home/SPEC.md). The Docs homepage, About page, blog index, and articles share the field-guide page: full-width navigation and footer, Docus colors and typography (Georgia for titles and directory links, system sans-serif for prose, monospace for small labels), a heading beside the site directory, and writing first when the columns stack. The blog and About keep this layout regardless of the homepage choice; error pages keep the ordinary shell.
 
 ## Forbidden reaches
