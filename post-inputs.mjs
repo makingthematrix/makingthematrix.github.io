@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { isAlias, isCollection, isScalar, LineCounter, parseDocument, visit } from 'yaml'
+import { isNode, LineCounter, parseDocument, visit } from 'yaml'
 
 export const blogPrefix = '/blog'
 
@@ -14,18 +14,20 @@ function postAddress(name) {
   return { date, slug: slug.toLowerCase() }
 }
 
-function firstStringifiedKey(doc) {
-  let key
-  visit(doc, { Pair(_, pair, path) {
-    const parentTag = path.at(-1)?.tag
-    if (parentTag === 'tag:yaml.org,2002:set' || parentTag === 'tag:yaml.org,2002:omap') return
-    const target = isAlias(pair.key) ? pair.key.resolve(doc) : pair.key
-    if (isCollection(target) || (isScalar(target) && target.value !== null && typeof target.value === 'object')) {
-      key = pair.key
-      return visit.BREAK
+function toMetadata(doc, onFirstStringifiedKey) {
+  let first = true
+  visit(doc, { Pair(_, { key }) {
+    if (!isNode(key)) return
+    const stringify = key.toString.bind(key)
+    key.toString = (...args) => {
+      if (!first || !args[0]?.inStringifyKey) return stringify(...args)
+      first = false
+      const result = stringify(...args)
+      onFirstStringifiedKey(key)
+      return result
     }
   } })
-  return key
+  return doc.toJS()
 }
 
 function metadata(text, name, warnings) {
@@ -33,19 +35,19 @@ function metadata(text, name, warnings) {
   if (!parts) throw new Error(`Missing post metadata: ${name}`)
   const { LOG_STREAM, LOG_TOKENS } = process.env
   const lines = new LineCounter()
-  const location = issue => issue?.pos ? ` (line ${lines.linePos(issue.pos[0]).line + 1})` : ''
+  const location = range => range ? ` (line ${lines.linePos(range[0]).line + 1})` : ''
   try {
     delete process.env.LOG_STREAM
     delete process.env.LOG_TOKENS
     const doc = parseDocument(parts[1], { logLevel: 'error', prettyErrors: false, lineCounter: lines })
-    for (const issue of doc.warnings) warnings.push(`YAML ${issue.code}${location(issue)}`)
+    for (const issue of doc.warnings) warnings.push(`YAML ${issue.code}${location(issue.pos)}`)
     if (doc.errors.length) throw doc.errors[0]
-    const meta = doc.toJS()
-    const key = firstStringifiedKey(doc)
-    if (key) warnings.push(`YAML key converted to a string (line ${lines.linePos(key.range[0]).line + 1})`)
+    const meta = toMetadata(doc, key => {
+      warnings.push(`YAML key converted to a string${location(key.range)}`)
+    })
     return { meta, bodyOffset: parts[0].length }
   } catch (error) {
-    throw new Error(`Invalid YAML metadata${location(error)}: ${name}`)
+    throw new Error(`Invalid YAML metadata${location(error.pos)}: ${name}`)
   } finally {
     if (LOG_STREAM !== undefined) process.env.LOG_STREAM = LOG_STREAM
     if (LOG_TOKENS !== undefined) process.env.LOG_TOKENS = LOG_TOKENS

@@ -115,6 +115,29 @@ test('reports stringified YAML keys once per post without printing the keys', t 
   assert.deepEqual(readdirSync(join(root, '.site/posts')), ['selected.md'])
 })
 
+test('warns for actual key conversions before alias failures and in fallback mappings', t => {
+  const root = fixture(t)
+  post(root, '2026-1-1-fallback', 'published: true\ntitle: Article\nitems: !!omap { [PRIVATE_FIXTURE_KEY]: value }')
+  post(root, '2026-1-2-late-error', '[PRIVATE_FIXTURE_KEY]: *PRIVATE_FIXTURE_MISSING')
+  post(root, '2026-1-3-early-error', 'first: *PRIVATE_FIXTURE_MISSING\n[PRIVATE_FIXTURE_KEY]: value')
+  post(root, '2026-1-4-ordered', 'published: false\nitems: !!omap [ { [PRIVATE_FIXTURE_KEY]: value } ]')
+  const report = check(root, 1)
+  const warningRows = report.split('\n').filter(line => line.startsWith('  WARN'))
+  assert.deepEqual(warningRows.map(line => line.trim().replace(/^WARN +/, '')), [
+    '_posts/2026-1-2-late-error.md → YAML key converted to a string (line 2)',
+    '_posts/2026-1-1-fallback.md → YAML BAD_COLLECTION_TYPE (line 4)',
+    '_posts/2026-1-1-fallback.md → YAML key converted to a string (line 4)',
+  ])
+  assert.match(report, /1 post selected · 1 draft · 3 warnings · 2 errors/)
+  const warn = t.mock.method(console, 'warn', () => {})
+  assert.throws(() => preparePosts(root), /Invalid YAML metadata: 2026-1-2-late-error.md/)
+  assert.deepEqual(warn.mock.calls.map(call => call.arguments), [
+    ['_posts/2026-1-1-fallback.md: YAML BAD_COLLECTION_TYPE (line 4)'],
+    ['_posts/2026-1-1-fallback.md: YAML key converted to a string (line 4)'],
+    ['_posts/2026-1-2-late-error.md: YAML key converted to a string (line 2)'],
+  ])
+})
+
 test('agrees with build selection, sorts by calendar date and never prints YAML excerpts', t => {
   const root = fixture(t)
   post(root, '2026-2-1-Same', 'published: false')
