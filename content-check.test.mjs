@@ -1,0 +1,112 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { preparePosts } from './site-inputs.mjs'
+
+function fixture(t) {
+  const root = mkdtempSync(join(tmpdir(), 'markdown-check-'))
+  t.after(() => rmSync(root, { recursive: true, force: true }))
+  mkdirSync(join(root, '_posts'))
+  mkdirSync(join(root, 'content/pages'), { recursive: true })
+  for (const page of ['home', 'blog', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
+  writeFileSync(join(root, 'content/field-guide.md'), '- **[Writing](/blog/)**\n  Articles.')
+  return root
+}
+
+function post(root, name, metadata) {
+  writeFileSync(join(root, '_posts', `${name}.md`), `---\n${metadata}\n---\nPRIVATE_FIXTURE_BODY`)
+}
+
+function check(root, status) {
+  const run = spawnSync(process.execPath, [join(import.meta.dirname, 'content-check.mjs')], {
+    cwd: root, encoding: 'utf8', timeout: 10_000, env: { ...process.env, HOME_LAYOUT: 'portfolio', LOG_STREAM: '0', LOG_TOKENS: '1' },
+  })
+  if (run.error) throw run.error
+  assert.doesNotMatch(run.stdout + run.stderr, /PRIVATE_FIXTURE/)
+  assert.equal(run.status, status, run.stdout + run.stderr)
+  return run.stdout
+}
+
+function snapshot(dir) {
+  return readdirSync(dir, { recursive: true }).sort().map(path => {
+    const file = join(dir, path)
+    const stat = statSync(file, { bigint: true })
+    return [path, stat.mtimeNs, stat.isFile() ? readFileSync(file) : null]
+  })
+}
+
+test('checks current Markdown without creating, updating or pruning files', t => {
+  const root = fixture(t)
+  post(root, '2026-2-1-sample', 'published: false')
+  const initial = snapshot(root)
+  const first = check(root, 0)
+  assert.deepEqual(snapshot(root), initial)
+  assert.match(first, /home\.md → \/ \(Docs homepage only\)/)
+  assert.match(first, /blog\.md → \/blog\/ \(above the article list\)/)
+  assert.match(first, /about\.md → \/about\//)
+  assert.match(first, /1 entry on Docs home, About, blog index and articles/)
+  assert.match(first, /0 posts selected · 1 draft · 0 warnings · 0 errors/)
+  for (const dir of ['.site/posts', '.nuxt', '.output/public']) {
+    mkdirSync(join(root, dir), { recursive: true })
+    writeFileSync(join(root, dir, 'sentinel.md'), 'unrelated existing data')
+  }
+  post(root, '2026-2-1-sample', 'published: true\ntitle: New article')
+  writeFileSync(join(root, 'content/field-guide.md'), '- **First**\n  Text.\n- **Second**\n  Text.')
+  const existing = snapshot(root)
+  const second = check(root, 0)
+  assert.deepEqual(snapshot(root), existing)
+  assert.match(second, /SELECTED +_posts\/2026-2-1-sample.md → \/blog\/sample\/ \+ listing at \/blog\//)
+  assert.match(second, /2 entries on/)
+  preparePosts(root)
+  assert.deepEqual(readdirSync(join(root, '.site/posts')), ['sample.md'])
+})
+
+test('reports unused sources, missing exact paths, guide errors and collisions together', t => {
+  const root = fixture(t)
+  mkdirSync(join(root, 'content/unused'))
+  writeFileSync(join(root, 'content/unused/orphan.md'), 'unused')
+  for (const path of ['content/unused/SPEC.md', '_posts/SPEC.md', 'README.md', '404.md']) writeFileSync(join(root, path), 'documentation')
+  const warning = check(root, 0)
+  assert.match(warning, /WARN +content\/unused\/orphan.md/)
+  assert.doesNotMatch(warning, /SPEC\.md|README\.md|404\.md/)
+  assert.match(warning, /1 warning · 0 errors/)
+  renameSync(join(root, 'content/pages/about.md'), join(root, 'content/pages/temp'))
+  renameSync(join(root, 'content/pages/temp'), join(root, 'content/pages/About.md'))
+  writeFileSync(join(root, 'content/field-guide.md'), '- **First**\n  Text.\n- **Second**')
+  for (const name of ['2026-3-1-Test', '2026-3-2-test']) post(root, name, 'published: true\ntitle: Published')
+  const errors = check(root, 1)
+  assert.match(errors, /ERROR +content\/pages\/about.md.*missing required source.*\/about\//)
+  assert.match(errors, /WARN +content\/pages\/About.md/)
+  assert.match(errors, /ERROR +content\/field-guide.md.*item 2 \(line 3\).*Docs home, About, blog index and articles/)
+  assert.match(errors, /Duplicate blog address \/blog\/test\/: _posts\/2026-3-1-Test.md and _posts\/2026-3-2-test.md/)
+  assert.doesNotMatch(errors, /SELECTED/)
+  assert.match(errors, /2 warnings · 3 errors/)
+  assert.throws(() => preparePosts(root), /Duplicate blog address \/blog\/test\//)
+})
+
+test('agrees with build selection, sorts by calendar date and never prints YAML excerpts', t => {
+  const root = fixture(t)
+  post(root, '2026-2-1-Same', 'published: false')
+  post(root, '2026-11-1-same', 'published: false')
+  post(root, '2026-11-1-extra', 'title: PRIVATE_FIXTURE_TITLE')
+  post(root, '2026-11-1-quoted', 'published: "true"')
+  post(root, '2026-1-1-tag', 'published: !!bool ture')
+  const result = check(root, 0)
+  assert.match(result, /2 drafts · 3 otherwise not selected · 1 warning · 0 errors/)
+  assert.match(result, /2026-11-1-extra.md.*missing published flag/)
+  assert.match(result, /2026-11-1-quoted.md.*not a YAML boolean/)
+  assert.match(result, /WARN +_posts\/2026-1-1-tag.md.*TAG_RESOLVE_FAILED \(line 2\)/)
+  assert.ok(result.indexOf('11-1-extra') < result.indexOf('11-1-quoted') && result.indexOf('11-1-same') < result.indexOf('2-1-Same'))
+  preparePosts(root)
+  assert.deepEqual(readdirSync(join(root, '.site/posts')), [])
+  post(root, '2026-02-30-bad', 'published: false')
+  assert.throws(() => preparePosts(root), /Invalid date/)
+  post(root, '2026-1-3-secret', 'published: false\nprivate: [PRIVATE_FIXTURE_METADATA')
+  const errors = check(root, 1)
+  assert.match(errors, /Invalid YAML metadata \(line \d+\)/)
+  assert.match(errors, /Invalid date in post filename/)
+  assert.match(errors, /1 warning · 2 errors/)
+})
