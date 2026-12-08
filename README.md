@@ -17,6 +17,18 @@ The homepage uses **Docs** by default. To see another design, stop the local ser
 
 These are [local adaptations of five published designs](app/home/SPEC.md), not five separate websites. Changing the homepage layout doesn’t change your posts, their addresses, or the signals3 documentation.
 
+## Edit a page introduction
+
+Use [`home.md`](content/pages/home.md) for the default homepage, [`blog.md`](content/pages/blog.md) for the text above the article list, and [`about.md`](content/pages/about.md) for the About page. Write a heading, leave a blank line, then write one paragraph. For example:
+
+```markdown
+# About
+
+I write about Scala and maintain the *signals3* library.
+```
+
+The current homepage uses `===` under its heading instead of `#` at the start. This lets the heading span two source lines: the backslash at the end of the first line puts the next word on a new line on the website. You can replace the whole heading with a single `#` line if you prefer. These files change the text readers see, not the page addresses, browser tab names, or field-guide box.
+
 ## Edit the field guide
 
 Edit [`content/field-guide.md`](content/field-guide.md) to change the box shared by the Docs homepage, About, the blog index, and each article. Use one numbered list or one bullet list. Put the **bold label** on its own line, then write one indented description paragraph starting on the next line. The label may be a link or just text:
