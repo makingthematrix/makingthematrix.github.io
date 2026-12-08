@@ -46,6 +46,12 @@ test('standalone verifier checks the same artifact and exits nonzero without rep
   assert.match(invalid.stdout, /2 errors\./)
   assert.equal(readFileSync(join(root, '.output/public/.well-known/atproto-did'), 'utf8'), 'wrong')
   assert.equal(readFileSync(join(root, '.output/public/about/index.html'), 'utf8'), '<a href="/lost.html">Lost</a>')
+  output('404.html', notFound.replace('href="/"', 'href="https://"'))
+  const malformed = run()
+  assert.equal(malformed.status, 1)
+  assert.match(malformed.stderr, /ERROR +\/404\.html → https:\/\/: Invalid URL/)
+  assert.match(malformed.stderr, /ERROR +\/blog\/missing-[^/]+\/ → https:\/\/: Invalid URL/)
+  assert.match(malformed.stderr, /ERROR +Changed copied file: \/\.well-known\/atproto-did/)
 })
 
 test('checks local URLs, responsive images and script-free links without crawling opaque HTML', async t => {

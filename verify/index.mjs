@@ -92,8 +92,8 @@ async function inspect(root, output, files, origin) {
     const nav = doc.nodes.find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Main')
     const linksTo = (container, route) => container && elements(container).some(n => {
       if (n.tagName !== 'a' || !attr(n, 'href')) return false
-      const url = new URL(attr(n, 'href'), doc.base)
-      return isLocal(url) && url.pathname === route
+      const url = URL.parse(attr(n, 'href'), doc.base)
+      return url !== null && isLocal(url) && url.pathname === route
     })
     if (!main || !elements(main).some(n => n.tagName === 'h1' && text(n).trim() === 'Page not found') || !linksTo(main, '/')) errors.add('404 page must show Page not found and a link home')
     if (!linksTo(nav, '/about/') || !doc.nodes.some(n => n.tagName === 'header') || !doc.nodes.some(n => n.tagName === 'footer')) errors.add('404 page is missing the shared navigation or footer')
