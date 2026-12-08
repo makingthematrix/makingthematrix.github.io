@@ -14,7 +14,8 @@
     "test:dev-edits": "node dev-edits.mjs",
     "visual:check": "node visual-check.mjs",
     "docs:refresh": "node docs-refresh.mjs",
-    "test": "node --test content-check.test.mjs docs-refresh.test.mjs site.test.mjs verify/verify.test.mjs"
+    "post:new": "node post-new.mjs",
+    "test": "node --test content-check.test.mjs docs-refresh.test.mjs post-new.test.mjs site.test.mjs verify/verify.test.mjs"
   },
   "dependencies": {
     "@nuxt/content": "^3.17.0",

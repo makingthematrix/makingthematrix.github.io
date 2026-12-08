@@ -78,7 +78,9 @@ Use addresses starting with `/` for pages on this site, or full URLs for other s
 
 ## Write a post
 
-Create a file such as `_posts/2026-03-26-Scala-Learning-Roadmap.md`. The date sets its place in the blog; the words after the date give it the address `/blog/scala-learning-roadmap/`. Start with:
+Run `npm run post:new -- "Notes on Scala streams"`, substituting your own title. It creates one Markdown draft using today’s local date and prints its filename and the address it would have **if published**. The command will not overwrite a file or reuse a blog address already claimed by a published post, a draft, or an unfinished dated file. It does not build or publish anything.
+
+The filename uses lowercase letters, digits and hyphens. Accents are removed where possible; the title inside the draft keeps its spelling and punctuation. If your title cannot form an ASCII address, create the file by hand with a short ASCII name. For example, `_posts/2026-03-26-Scala-Learning-Roadmap.md` gives the address `/blog/scala-learning-roadmap/`. The file format is:
 
 ```markdown
 ---

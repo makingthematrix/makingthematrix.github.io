@@ -58,6 +58,7 @@ Run these commands from the repository root. None publishes the site or changes 
 | `npm run content:check` | Checks saved Markdown and shows where it appears and which posts are selected, without building or changing files. |
 | `npm run site:verify` | Builds once, then checks the served pages, local links, article listing, 404 response and copied files. |
 | `npm run dev` | Starts a local development server that refreshes as you edit. |
+| `npm run post:new -- "Article title"` | Creates one dated, unpublished Markdown draft and prints its future blog address. |
 | `npm run docs:refresh -- <upstream-folder>` | Previews a local Scaladoc replacement. Only `--apply` installs the verified files and removes stale ones while retaining the local spec. |
 | `npm run visual:check` | Captures mobile and desktop views from a temporary build for human comparison, and flags layout or loading failures. |
 | `npm run test:dev-edits` | Exercises saved Markdown edits, error recovery and post publication changes against one disposable development server. |

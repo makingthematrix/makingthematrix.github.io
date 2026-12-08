@@ -4,14 +4,16 @@ import { isNode, LineCounter, parseDocument, visit } from 'yaml'
 
 export const blogPrefix = '/blog'
 
-function postAddress(name) {
+export function postFilenameParts(name) {
   const match = /^(\d{4})-(\d{1,2})-(\d{1,2})-([a-z\d]+(?:-[a-z\d]+)*)\.md$/i.exec(name)
-  if (!match) throw new Error(`Expected a dated post filename: ${name}`)
+  if (!match) return null
   const [, year, month, day, slug] = match
-  const date = `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`
-  const parsed = new Date(`${date}T00:00:00Z`)
-  if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new Error(`Invalid date in post filename: ${name}`)
-  return { date, slug: slug.toLowerCase() }
+  return { date: `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`, slug: slug.toLowerCase() }
+}
+
+export function postRoute(slug, name) {
+  if (slug === 'index') throw new Error(`Reserved blog address (index is the listing): ${name}`)
+  return `${blogPrefix}/${slug}/`
 }
 
 function toMetadata(doc, onFirstStringifiedKey) {
@@ -63,10 +65,13 @@ export function* inspectPosts(root) {
     let date
     const warnings = []
     try {
-      const address = postAddress(name)
+      const address = postFilenameParts(name)
+      if (!address) throw new Error(`Expected a dated post filename: ${name}`)
+      const parsed = new Date(`${address.date}T00:00:00Z`)
+      if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== address.date) throw new Error(`Invalid date in post filename: ${name}`)
       date = address.date
       const { slug } = address
-      if (slug === 'index') throw new Error(`Reserved blog address (index is the listing): ${name}`)
+      const route = postRoute(slug, name)
       const source = join(dir, name)
       if (!statSync(source).isFile()) throw new Error(`Expected a regular file: ${name}`)
       const text = readFileSync(source, 'utf8')
@@ -77,7 +82,6 @@ export function* inspectPosts(root) {
         continue
       }
       if (typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`Missing post title: ${name}`)
-      const route = `${blogPrefix}/${slug}/`
       if (owners.has(route)) {
         const first = owners.get(route)
         yield { path, date, warnings, status: 'error', conflictsWith: first, message: `Duplicate blog address ${route}: ${first} and ${path}` }
