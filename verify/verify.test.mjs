@@ -65,6 +65,12 @@ test('checks local URLs, responsive images and script-free links without crawlin
   assert.ok(errors.includes('/ → https://makingthematrix.github.io/blog/#absent: missing HTML anchor'))
 })
 
+test('checks responsive image preload candidates without treating other link types as image preloads', async t => {
+  const { root, output } = fixture(t)
+  output('index.html', '<link rel="PRELOAD" as="IMAGE" imagesrcset="data:image/png;base64,AAAA 1x, /missing.png 2x"><link rel="icon" as="image" imagesrcset="/unused.png 2x"><link rel="preload" as="font" imagesrcset="/unused-font.png 2x">')
+  assert.deepEqual((await verifySite(root)).errors, ['/ → /missing.png: HTTP 404'])
+})
+
 test('checks the listing and article files against selected posts, including order and stale pages', async t => {
   const { root, write, output } = fixture(t)
   const items = []
@@ -122,6 +128,33 @@ test('compares opaque file inventories and bytes, including the policy and DID',
   rmSync(join(root, '.output/public/fxcalculator/privacyPolicy.html'))
   const { errors } = await verifySite(root)
   for (const issue of ['Changed copied file: /signals3/sub/api.bin', 'Changed copied file: /.well-known/atproto-did', 'Missing copied file: /fxcalculator/privacyPolicy.html', 'Unexpected copied file: /signals3/sub/SPEC.md', 'Unexpected copied file: /signals3/old.html']) assert.ok(errors.includes(issue), errors.join('\n'))
+})
+
+test('checks skip links in the received 404 document and accepts equivalent served navigation routes', async t => {
+  const { root, output } = fixture(t)
+  const html = notFound.replace('href="/"', 'href="/index.html"').replace('href="/about/"', 'href="/about"')
+    .replace('<main>', '<a href="#main">Skip</a><main id="main">')
+  output('404.html', html)
+  assert.deepEqual((await verifySite(root)).errors, [])
+  output('404.html', html.replace('id="main"', 'id="elsewhere"'))
+  const { errors } = await verifySite(root)
+  assert.equal(errors.length, 2, errors.join('\n'))
+  assert.ok(errors.includes('/404.html → #main: missing HTML anchor'))
+  assert.match(errors.join('\n'), /\/blog\/missing-[^/]+\/ → #main: missing HTML anchor/)
+})
+
+test('collects a malformed 404 base and a bad URL before a working home link alongside other failures', async t => {
+  const { root, output } = fixture(t)
+  output('about/index.html', '<a href="/absent.html">Absent</a>')
+  output('404.html', '<base href="http://[broken-base">' + notFound.replace('<a href="/">', '<a href="http://[">Bad</a><a href="/">'))
+  const { errors } = await verifySite(root)
+  assert.ok(errors.includes('/about/ → /absent.html: HTTP 404'))
+  for (const prefix of ['/404.html', '/blog/missing-']) {
+    for (const url of ['http://[broken-base', '→ http://[:']) {
+      assert.ok(errors.some(e => e.startsWith(prefix) && e.includes(url)), errors.join('\n'))
+    }
+  }
+  assert.ok(!errors.some(e => e.includes('must show Page not found')))
 })
 
 test('checks not-found content and resolves its links at the nested missing address', async t => {

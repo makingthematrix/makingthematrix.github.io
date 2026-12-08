@@ -38,14 +38,19 @@ export function anchorIds(nodes) {
 }
 
 export function documentInfo(nodes, route) {
-  const base = attr(nodes.find(n => n.tagName === 'base' && attr(n, 'href') !== undefined), 'href') ?? ''
+  const address = new URL(route, site)
+  const baseHref = attr(nodes.find(n => n.tagName === 'base' && attr(n, 'href') !== undefined), 'href') ?? ''
+  const base = URL.parse(baseHref, address)
   const links = new Set()
   for (const n of nodes) {
     if (['a', 'area', 'link'].includes(n.tagName) && attr(n, 'href') !== undefined) links.add(attr(n, 'href'))
     if (attr(n, 'src') !== undefined) links.add(attr(n, 'src'))
-    if (['img', 'source'].includes(n.tagName)) for (const url of srcsetUrls(attr(n, 'srcset'))) links.add(url)
+    const preload = n.tagName === 'link' && attr(n, 'as')?.toLowerCase() === 'image' && attr(n, 'rel')?.toLowerCase().split(/\s+/).includes('preload')
+    if (preload || ['img', 'source'].includes(n.tagName)) {
+      for (const url of srcsetUrls(attr(n, preload ? 'imagesrcset' : 'srcset'))) links.add(url)
+    }
   }
-  return { nodes, links, base: new URL(base, new URL(route, site)) }
+  return { nodes, links, address, base: base ?? address, invalidBase: base ? null : baseHref }
 }
 
 export function isLocal(url) {

@@ -36,8 +36,9 @@ async function inspect(root, output, files, origin) {
       }
       if (res.status === 200) {
         const p = decodeURIComponent(url.pathname).slice(1)
-        const exact = p === '' || p.endsWith('/') ? files.has(`${p}index.html`) : files.has(p) || files.has(`${p}.html`)
-        if (!exact) throw new Error('no matching output file with this spelling')
+        const file = !p || p.endsWith('/') ? `${p}index.html` : files.has(p) ? p : `${p}.html`
+        if (!files.has(file)) throw new Error('no matching output file with this spelling')
+        res.route = routeFor(file)
       }
       cache.set(path, res)
       return res
@@ -46,19 +47,29 @@ async function inspect(root, output, files, origin) {
   }
 
   async function checkLinks(route, doc) {
+    const destinations = new Map()
+    if (doc.invalidBase !== null) errors.add(`${route} → base href ${doc.invalidBase}: Invalid URL`)
     for (const href of doc.links) {
       try {
         const target = new URL(href, doc.base)
         if (!isLocal(target)) continue
-        const dest = await load(target.pathname + target.search)
-        if (dest.status !== 200) throw new Error(`HTTP ${dest.status}`)
         const fragment = unescape(target.hash.slice(1).split(':~:')[0])
-        if (fragment && dest.body && fragment.toLowerCase() !== 'top') {
-          dest.anchors ??= anchorIds(htmlNodes(dest.body.toString()))
-          if (!dest.anchors.has(fragment)) throw new Error('missing HTML anchor')
+        const needsAnchor = fragment && fragment.toLowerCase() !== 'top'
+        let resolvedRoute = route
+        let anchors
+        if (target.href.startsWith(`${doc.address.href}#`)) {
+          if (needsAnchor) anchors = doc.anchors ??= anchorIds(doc.nodes)
+        } else {
+          const dest = await load(target.pathname + target.search)
+          if (dest.status !== 200) throw new Error(`HTTP ${dest.status}`)
+          resolvedRoute = dest.route
+          if (needsAnchor && dest.body) anchors = dest.anchors ??= anchorIds(htmlNodes(dest.body.toString()))
         }
+        if (anchors && !anchors.has(fragment)) throw new Error('missing HTML anchor')
+        destinations.set(href, resolvedRoute)
       } catch (err) { errors.add(`${route} → ${href}: ${err.message}`) }
     }
+    return destinations
   }
 
   const routes = new Set(['/', '/blog/', '/about/', '/404.html'])
@@ -82,23 +93,21 @@ async function inspect(root, output, files, origin) {
     } catch (err) { errors.add(`${path}: ${err.message}`) }
   }
 
-  const path = `/blog/missing-${randomUUID()}/`
-  const missing = await request(origin + path)
-  if (missing.status !== 404) errors.add(`Unknown address: expected HTTP 404, got ${missing.status}`)
-  if (!missing.body || !files.has('404.html') || !missing.body.equals(readFileSync(join(output, '404.html')))) errors.add('Unknown address did not serve the generated 404 page')
-  if (missing.body) {
+  async function checkNotFound(path) {
+    const missing = await request(origin + path)
+    if (missing.status !== 404) errors.add(`${path}: expected HTTP 404, got ${missing.status}`)
+    if (!missing.body || !files.has('404.html') || !missing.body.equals(readFileSync(join(output, '404.html')))) errors.add(`${path}: did not serve the generated 404 page`)
+    if (!missing.body) return
     const doc = documentInfo(htmlNodes(missing.body.toString()), path)
     const main = doc.nodes.find(n => n.tagName === 'main')
     const nav = doc.nodes.find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Main')
-    const linksTo = (container, route) => container && elements(container).some(n => {
-      if (n.tagName !== 'a' || !attr(n, 'href')) return false
-      const url = URL.parse(attr(n, 'href'), doc.base)
-      return url !== null && isLocal(url) && url.pathname === route
-    })
-    if (!main || !elements(main).some(n => n.tagName === 'h1' && text(n).trim() === 'Page not found') || !linksTo(main, '/')) errors.add('404 page must show Page not found and a link home')
-    if (!linksTo(nav, '/about/') || !doc.nodes.some(n => n.tagName === 'header') || !doc.nodes.some(n => n.tagName === 'footer')) errors.add('404 page is missing the shared navigation or footer')
-    await checkLinks(path, doc)
+    const destinations = await checkLinks(path, doc)
+    const linksTo = (container, route) => container && elements(container).some(n => n.tagName === 'a' && destinations.get(attr(n, 'href')) === route)
+    if (!main || !elements(main).some(n => n.tagName === 'h1' && text(n).trim() === 'Page not found') || !linksTo(main, '/')) errors.add(`${path}: 404 page must show Page not found and a link home`)
+    if (!linksTo(nav, '/about/') || !doc.nodes.some(n => n.tagName === 'header') || !doc.nodes.some(n => n.tagName === 'footer')) errors.add(`${path}: 404 page is missing the shared navigation or footer`)
   }
+  const missingPath = `/blog/missing-${randomUUID()}/`
+  try { await checkNotFound(missingPath) } catch (err) { errors.add(`${missingPath}: ${err.message}`) }
   const articles = await verifyArticles(root, files, pages, errors, load)
   const copies = verifyCopies(root, output, files, errors)
   return { errors: [...errors].sort(), summary: `${pages.size} pages, ${cache.size} local request targets, ${articles} published article${articles === 1 ? '' : 's'}, ${copies} expected copied files` }
