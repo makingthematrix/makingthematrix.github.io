@@ -4,15 +4,40 @@ import { blogPrefix, inspectPosts } from '../post-inputs.mjs'
 import { filesUnder } from './files.mjs'
 import { attr, elements, isLocal, text } from './html.mjs'
 
-export function verifyArticles(root, files, pages, errors) {
+const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').trim()
+const reserved = new Set(['about', 'blog', 'signals3', 'fxcalculator', '200', '404'])
+
+function listingSection(page, errors) {
+  const headings = page.nodes.filter(n => n.tagName === 'h2' && attr(n, 'id') === 'published-posts')
+  if (headings.length !== 1) errors.add('/blog/: expected one published-posts heading')
+  if (!headings.length) return []
+  const heading = headings[0]
+  const siblings = heading.parentNode.childNodes
+  const section = []
+  for (const node of siblings.slice(siblings.indexOf(heading) + 1)) {
+    if (/^h[12]$/.test(node.tagName)) break
+    section.push(node, ...elements(node))
+  }
+  return section
+}
+
+export async function verifyArticles(root, files, pages, errors, load) {
   const posts = new Map()
+  const retired = new Set()
   for (const post of inspectPosts(root)) {
     if (post.status === 'error') errors.add(`${post.path}: ${post.message}`)
+    if (post.slug && !reserved.has(post.slug)) retired.add(`/${post.slug}/`)
     if (post.status === 'selected') posts.set(post.route, { date: post.date, title: post.title })
+  }
+  for (const route of retired) {
+    const { status } = await load(route)
+    if (status !== 404 || files.has(`${route.slice(1, -1)}.html`)) errors.add(`Retired article address must return 404: ${route}`)
   }
   const index = `${blogPrefix}/`
   for (const file of files) {
-    if (!file.startsWith(index.slice(1)) || !file.toLowerCase().endsWith('.html') || `/${file}` === `${index}index.html`) continue
+    if (!file.startsWith(index.slice(1))) continue
+    if (file.endsWith('/_payload.json') && `/${file}` !== `${index}_payload.json` && !posts.has('/' + file.slice(0, -'_payload.json'.length))) errors.add(`Unexpected article payload: /${file}`)
+    if (!file.toLowerCase().endsWith('.html') || `/${file}` === `${index}index.html`) continue
     if (!file.endsWith('/index.html') || !posts.has('/' + file.slice(0, -'index.html'.length))) errors.add(`Unexpected article file: /${file}`)
   }
   for (const [route, post] of posts) {
@@ -22,15 +47,15 @@ export function verifyArticles(root, files, pages, errors) {
     const nodes = article ? elements(article) : []
     const heading = nodes.find(n => n.tagName === 'h1')
     const time = nodes.find(n => n.tagName === 'time')
-    if (!heading || text(heading) !== post.title || attr(time, 'datetime') !== post.date || text(time ?? {}) !== post.date) errors.add(`${route}: article heading or date differs from its source`)
+    if (!heading || visible(text(heading)) !== visible(post.title) || attr(time, 'datetime') !== post.date || text(time ?? {}) !== post.date) errors.add(`${route}: article heading or date differs from its source`)
   }
 
   const page = pages.get(index)
   if (!page) return posts.size
-  const list = page.nodes.find(n => n.tagName === 'ul' && attr(n, 'class')?.split(/\s+/).includes('posts'))
+  const section = listingSection(page, errors)
   const seen = new Set()
   let lastDate
-  for (const row of list?.childNodes.filter(n => n.tagName === 'li') ?? []) {
+  for (const row of section.filter(n => n.tagName === 'li')) {
     const nodes = elements(row)
     const links = nodes.filter(n => n.tagName === 'a')
     const href = attr(links[0], 'href')
@@ -41,12 +66,12 @@ export function verifyArticles(root, files, pages, errors) {
     if (seen.has(route)) errors.add(`${index}: duplicate article listing entry: ${route}`)
     seen.add(route)
     const time = nodes.find(n => n.tagName === 'time')
-    if (text(links[0]) !== post.title || attr(time, 'datetime') !== post.date || text(time ?? {}) !== post.date) errors.add(`${index}: listing title or date differs from source for ${route}`)
+    if (visible(text(links[0])) !== visible(post.title) || attr(time, 'datetime') !== post.date || text(time ?? {}) !== post.date) errors.add(`${index}: listing title or date differs from source for ${route}`)
     if (lastDate && post.date > lastDate) errors.add(`${index}: ${route} is out of order (expected newest first)`)
     lastDate = post.date
   }
   for (const route of posts.keys()) if (!seen.has(route)) errors.add(`${index}: missing listing entry for ${route}`)
-  const empty = page.nodes.some(n => n.tagName === 'p' && text(n).trim() === 'No posts published yet.')
+  const empty = section.some(n => n.tagName === 'p' && text(n).trim() === 'No posts published yet.')
   if (empty !== (posts.size === 0)) errors.add(`${index}: empty-list message does not match published inputs`)
   return posts.size
 }

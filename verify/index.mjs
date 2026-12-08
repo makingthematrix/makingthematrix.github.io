@@ -19,7 +19,7 @@ async function request(url) {
   return { status: response.statusCode, location: response.headers.location, body: html ? Buffer.concat(chunks) : null }
 }
 
-async function inspect(output, files, origin) {
+async function inspect(root, output, files, origin) {
   const errors = new Set()
   const cache = new Map()
   const pages = new Map()
@@ -99,7 +99,9 @@ async function inspect(output, files, origin) {
     if (!linksTo(nav, '/about/') || !doc.nodes.some(n => n.tagName === 'header') || !doc.nodes.some(n => n.tagName === 'footer')) errors.add('404 page is missing the shared navigation or footer')
     await checkLinks(path, doc)
   }
-  return { errors, pages, targets: cache.size }
+  const articles = await verifyArticles(root, files, pages, errors, load)
+  const copies = verifyCopies(root, output, files, errors)
+  return { errors: [...errors].sort(), summary: `${pages.size} pages, ${cache.size} local request targets, ${articles} published article${articles === 1 ? '' : 's'}, ${copies} expected copied files` }
 }
 
 export async function verifySite(root) {
@@ -109,10 +111,7 @@ export async function verifySite(root) {
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   try {
-    const result = await inspect(output, files, `http://127.0.0.1:${server.address().port}`)
-    const articles = verifyArticles(root, files, result.pages, result.errors)
-    const copies = verifyCopies(root, output, files, result.errors)
-    return { errors: [...result.errors].sort(), summary: `${result.pages.size} pages, ${result.targets} local request targets, ${articles} published article${articles === 1 ? '' : 's'}, ${copies} expected copied files` }
+    return await inspect(root, output, files, `http://127.0.0.1:${server.address().port}`)
   } finally {
     await new Promise(resolve => { server.close(resolve); server.closeAllConnections() })
   }

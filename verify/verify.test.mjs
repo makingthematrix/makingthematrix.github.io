@@ -62,6 +62,25 @@ test('checks the listing and article files against selected posts, including ord
   assert.ok(next.errors.includes('/blog/: listing title or date differs from source for /blog/older/'))
 })
 
+test('checks retired routes, orphan article payloads and repeated lists independently of CSS', async t => {
+  const { root, write, output } = fixture(t)
+  const date = '2026-03-01'
+  write(`_posts/${date}-sample.md`, '---\npublished: true\ntitle: "Two\\rwords"\n---\nPost.')
+  write(`_posts/${date}-about.md`, '---\npublished: false\n---\nDraft whose slug matches a site page.')
+  output('blog/sample/index.html', `<article><h1>Two\nwords</h1><time datetime="${date}">${date}</time></article>`)
+  const heading = '<h2 id="published-posts">Published articles</h2>'
+  const list = `<ul class="new-design"><li><time datetime="${date}">${date}</time><a href="/blog/sample/">Two words</a></li></ul>`
+  output('blog/index.html', heading + list)
+  output('blog/_payload.json', '{}')
+  output('blog/sample/_payload.json', '{}')
+  assert.deepEqual((await verifySite(root)).errors, [])
+  output('sample/index.html', '<article>Retired</article>')
+  output('blog/removed/_payload.json', '{"content":"PRIVATE_FIXTURE"}')
+  output('blog/index.html', heading + list + list)
+  const { errors } = await verifySite(root)
+  assert.deepEqual(errors, ['/blog/: duplicate article listing entry: /blog/sample/', 'Retired article address must return 404: /sample/', 'Unexpected article payload: /blog/removed/_payload.json'])
+})
+
 test('compares opaque file inventories and bytes, including the policy and DID', async t => {
   const { root, write, output } = fixture(t)
   write('signals3/sub/SPEC.md', 'private')

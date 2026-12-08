@@ -73,7 +73,7 @@ export function* inspectPosts(root) {
       const { meta, bodyOffset } = metadata(text, name, warnings)
       if (meta?.published !== true) {
         const reason = meta?.published === false ? null : meta?.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'
-        yield { path, date, warnings, status: 'unpublished', reason }
+        yield { path, date, slug, warnings, status: 'unpublished', reason }
         continue
       }
       if (typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`Missing post title: ${name}`)
