@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { LineCounter, parseDocument } from 'yaml'
+import { isAlias, isCollection, isScalar, LineCounter, parseDocument, visit } from 'yaml'
 
 export const blogPrefix = '/blog'
 
@@ -12,6 +12,20 @@ function postAddress(name) {
   const parsed = new Date(`${date}T00:00:00Z`)
   if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) throw new Error(`Invalid date in post filename: ${name}`)
   return { date, slug: slug.toLowerCase() }
+}
+
+function firstStringifiedKey(doc) {
+  let key
+  visit(doc, { Pair(_, pair, path) {
+    const parentTag = path.at(-1)?.tag
+    if (parentTag === 'tag:yaml.org,2002:set' || parentTag === 'tag:yaml.org,2002:omap') return
+    const target = isAlias(pair.key) ? pair.key.resolve(doc) : pair.key
+    if (isCollection(target) || (isScalar(target) && target.value !== null && typeof target.value === 'object')) {
+      key = pair.key
+      return visit.BREAK
+    }
+  } })
+  return key
 }
 
 function metadata(text, name, warnings) {
@@ -26,7 +40,10 @@ function metadata(text, name, warnings) {
     const doc = parseDocument(parts[1], { logLevel: 'error', prettyErrors: false, lineCounter: lines })
     for (const issue of doc.warnings) warnings.push(`YAML ${issue.code}${location(issue)}`)
     if (doc.errors.length) throw doc.errors[0]
-    return { meta: doc.toJS(), bodyOffset: parts[0].length }
+    const meta = doc.toJS()
+    const key = firstStringifiedKey(doc)
+    if (key) warnings.push(`YAML key converted to a string (line ${lines.linePos(key.range[0]).line + 1})`)
+    return { meta, bodyOffset: parts[0].length }
   } catch (error) {
     throw new Error(`Invalid YAML metadata${location(error)}: ${name}`)
   } finally {

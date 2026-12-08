@@ -96,6 +96,25 @@ test('one invalid source fails the check even without any warnings', t => {
   assert.match(result, /0 warnings · 1 error\n/)
 })
 
+test('reports stringified YAML keys once per post without printing the keys', t => {
+  const root = fixture(t)
+  post(root, '2026-1-1-draft', 'published: false\n[PRIVATE_FIXTURE_KEY]: one\n[second]: two')
+  post(root, '2026-1-2-selected', 'published: true\ntitle: Article\nkey: &key {private: PRIVATE_FIXTURE_KEY}\nnested:\n  *key : three')
+  post(root, '2026-1-3-values', 'published: false\ntags: [PRIVATE_FIXTURE_VALUE]\nlabels: !!set { [one]: null }')
+  const report = check(root, 0)
+  assert.match(report, /1 post selected · 2 drafts · 2 warnings · 0 errors/)
+  const warnings = report.split('\n').filter(line => line.startsWith('  WARN'))
+  assert.match(warnings[0], /selected\.md.*YAML key converted to a string \(line 6\)$/)
+  assert.match(warnings[1], /draft\.md.*YAML key converted to a string \(line 3\)$/)
+  const warn = t.mock.method(console, 'warn', () => {})
+  preparePosts(root)
+  assert.deepEqual(warn.mock.calls.map(call => call.arguments), [
+    ['_posts/2026-1-1-draft.md: YAML key converted to a string (line 3)'],
+    ['_posts/2026-1-2-selected.md: YAML key converted to a string (line 6)'],
+  ])
+  assert.deepEqual(readdirSync(join(root, '.site/posts')), ['selected.md'])
+})
+
 test('agrees with build selection, sorts by calendar date and never prints YAML excerpts', t => {
   const root = fixture(t)
   post(root, '2026-2-1-Same', 'published: false')
