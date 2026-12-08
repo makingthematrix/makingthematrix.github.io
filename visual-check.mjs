@@ -20,7 +20,7 @@ export function reserveSet(parent, name) {
   if (name === undefined) return mkdtempSync(join(parent, 'capture-'))
   const path = join(parent, name)
   try { mkdirSync(path) } catch (err) {
-    if (err.code === 'EEXIST') throw new Error(`Capture set already exists: ${path}. Choose a new --set name; nothing was overwritten.`)
+    if (err.code === 'EEXIST') throw new Error(`Capture set already exists: ${path}. Choose a new --set name; nothing was overwritten.`, { cause: err })
     throw err
   }
   return path
@@ -29,7 +29,7 @@ export function reserveSet(parent, name) {
 export async function openBrowser() {
   const executablePath = process.env.VISUAL_CHROME_PATH
   try { return await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' }) } catch (err) {
-    throw new Error(`Cannot start Chrome. Install Google Chrome or set VISUAL_CHROME_PATH to a Chromium executable.\n${err.message}`)
+    throw new Error(`Cannot start Chrome. Install Google Chrome or set VISUAL_CHROME_PATH to a Chromium executable.\n${err.message}`, { cause: err })
   }
 }
 

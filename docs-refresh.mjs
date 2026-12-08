@@ -28,6 +28,7 @@ function inventory(dir, upstream = false) {
       const name = prefix + entry.name
       if (!entry.isDirectory() && !entry.isFile()) throw new Error(`Refusing link or special file: ${name}`)
       if (entry.name === '.DS_Store' && entry.isFile() && upstream) continue
+      // eslint-disable-next-line no-control-regex -- Reject ASCII control characters in upstream filenames.
       if ((entry.name.startsWith('.') && entry.name !== '.DS_Store') || /[\x00-\x1f\x7f]/.test(entry.name)) throw new Error(`Unexpected hidden or control-character name: ${JSON.stringify(name)}`)
       if (name.toLowerCase() === 'spec.md') {
         if (name !== spec || !entry.isFile()) throw new Error(`Reserved repository path: ${name}`)
@@ -76,7 +77,7 @@ export function installTree(target, work, checkOld, checkNew) {
       if (installed) renameSync(target, staged)
       renameSync(backup, target)
     } catch (restore) {
-      throw new Error(`${error.message}; rollback failed: ${restore.message}. Previous tree retained at ${backup}`)
+      throw new Error(`${error.message}; rollback failed: ${restore.message}. Previous tree retained at ${backup}`, { cause: restore })
     }
     throw error
   }

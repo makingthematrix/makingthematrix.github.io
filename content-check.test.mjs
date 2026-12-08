@@ -150,7 +150,7 @@ test('agrees with build selection, sorts by calendar date and never prints YAML 
   assert.match(result, /2026-11-1-extra.md.*missing published flag/)
   assert.match(result, /2026-11-1-quoted.md.*not a YAML boolean/)
   assert.match(result, /WARN +_posts\/2026-1-1-tag.md.*TAG_RESOLVE_FAILED \(line 2\)/)
-  assert.deepEqual([...result.matchAll(/^  (?:SKIPPED|DRAFT|WARN) +_posts\/(\S+) →/gm)].map(match => match[1]), [
+  assert.deepEqual([...result.matchAll(/^ {2}(?:SKIPPED|DRAFT|WARN) +_posts\/(\S+) →/gm)].map(match => match[1]), [
     '2026-11-1-extra.md', '2026-11-1-quoted.md', '2026-11-1-same.md', '2026-2-1-Same.md', '2026-1-1-tag.md', '2026-1-1-tag.md',
   ])
   preparePosts(root)

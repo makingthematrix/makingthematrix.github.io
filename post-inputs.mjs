@@ -49,6 +49,7 @@ function metadata(text, name, warnings) {
     })
     return { meta, bodyOffset: parts[0].length }
   } catch (error) {
+    // eslint-disable-next-line preserve-caught-error -- The parser error can contain private draft text.
     throw new Error(`Invalid YAML metadata${location(error.pos)}: ${name}`)
   } finally {
     if (LOG_STREAM !== undefined) process.env.LOG_STREAM = LOG_STREAM

@@ -65,6 +65,7 @@ Run these commands from the repository root. None publishes the site or changes 
 | `npm run generate` | Builds the static site in `.output/public/` without starting a server. |
 | `npm run preview` | Rebuilds the static site and serves the finished files at <http://localhost:4173/>. |
 | `./runLocal.sh` | Prints the local preview address and runs `npm run preview`. |
+| `npm run lint` | Checks the site's JavaScript and TypeScript for likely mistakes without building or modifying files. |
 | `npm test` | Tests the site, Markdown checker and finished-site verifier with disposable fixtures. |
 
 Use the finished-site preview to check what a visitor would receive, including an actual 404 response for an unknown address rather than a successful response showing the homepage.

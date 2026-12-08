@@ -110,7 +110,7 @@ async function main() {
     await expect('/blog/', 200, '>No posts published yet.<')
     await expect(article, 404, '>Page not found<')
   } catch (error) {
-    throw new Error(`${error.message}\nRecent Nuxt output:\n${log.slice(-4000)}`)
+    throw new Error(`${error.message}\nRecent Nuxt output:\n${log.slice(-4000)}`, { cause: error })
   } finally {
     child.kill('SIGTERM')
     const force = setTimeout(() => child.kill('SIGKILL'), 3000)

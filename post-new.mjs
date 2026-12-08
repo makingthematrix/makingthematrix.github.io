@@ -6,7 +6,7 @@ import { postFilenameParts, postRoute } from './post-inputs.mjs'
 const usage = 'Usage: npm run post:new -- "Article title"'
 
 export function createDraft(root, input, today = new Date()) {
-  if (/[\x00-\x1f\x7f-\x9f\u2028\u2029]/u.test(input)) throw new Error('Use a single-line article title without control characters.')
+  if (/[\p{Cc}\u2028\u2029]/u.test(input)) throw new Error('Use a single-line article title without control characters.')
   const title = input.trim()
   const slug = title.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join('-')
   if (!slug) throw new Error('The title needs a letter or digit that can form an ASCII blog address.')
@@ -19,7 +19,7 @@ export function createDraft(root, input, today = new Date()) {
   const pending = join(dir, `.post-new-${slug}`)
   let fd
   try { fd = openSync(pending, 'wx') } catch (err) {
-    if (err.code === 'EEXIST') throw new Error(`Another or interrupted draft creation owns ${pending}.`)
+    if (err.code === 'EEXIST') throw new Error(`Another or interrupted draft creation owns ${pending}.`, { cause: err })
     throw err
   }
   try {
