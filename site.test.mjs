@@ -90,7 +90,7 @@ for (const [name, reason] of [
 
 function siteFixture(t) {
   const dir = sandbox(t)
-  for (const path of ['app', 'content', '.nuxtignore', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'field-guide.mjs', 'page-intro.mjs', 'tsconfig.json', 'package.json']) {
+  for (const path of ['app', 'content', '.nuxtignore', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'post-inputs.mjs', 'copy-sources.mjs', 'field-guide.mjs', 'page-intro.mjs', 'tsconfig.json', 'package.json']) {
     cpSync(join(import.meta.dirname, path), join(dir, path), { recursive: true })
   }
   const installed = join(import.meta.dirname, 'node_modules')
