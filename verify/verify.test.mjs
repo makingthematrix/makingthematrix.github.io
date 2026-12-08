@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import test from 'node:test'
@@ -26,6 +27,26 @@ function fixture(t) {
   }
   return { root, write, output }
 }
+
+test('standalone verifier checks the same artifact and exits nonzero without repairing damage', t => {
+  const { root, output } = fixture(t)
+  const run = () => spawnSync(process.execPath, [join(import.meta.dirname, 'index.mjs')], {
+    cwd: root, encoding: 'utf8', timeout: 10000,
+    env: { ...process.env, NODE_USE_ENV_PROXY: '1', HTTP_PROXY: 'http://127.0.0.1:1', NO_PROXY: '' },
+  })
+  const valid = run()
+  assert.equal(valid.status, 0, valid.stdout + valid.stderr)
+  assert.match(valid.stdout, /0 errors\./)
+  output('about/index.html', '<a href="/lost.html">Lost</a>')
+  output('.well-known/atproto-did', 'wrong')
+  const invalid = run()
+  assert.equal(invalid.status, 1, invalid.stdout + invalid.stderr)
+  assert.match(invalid.stderr, /ERROR +\/about\/ → \/lost\.html: HTTP 404/)
+  assert.match(invalid.stderr, /ERROR +Changed copied file: \/\.well-known\/atproto-did/)
+  assert.match(invalid.stdout, /2 errors\./)
+  assert.equal(readFileSync(join(root, '.output/public/.well-known/atproto-did'), 'utf8'), 'wrong')
+  assert.equal(readFileSync(join(root, '.output/public/about/index.html'), 'utf8'), '<a href="/lost.html">Lost</a>')
+})
 
 test('checks local URLs, responsive images and script-free links without crawling opaque HTML', async t => {
   const { root, output } = fixture(t)

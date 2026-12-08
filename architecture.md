@@ -38,6 +38,7 @@ Other Markdown files are not website content. `README.md`, `AGENTS.md`, `archite
 - **[nuxt-app]** — the Nuxt application: site shell and pages (home, blog listing and posts, About, 404). Consumes blog content from [blog-content]; produces the static output.
 - **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. It owns article rendering. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing.
 - **Field guide** — `content/field-guide.md` is structured navigation, not an article or public route. The build uses Markdown-it to validate the list and extract entries so layout code can number them and identify mistakes by item. No Markdown parser runs in the browser for the guide.
+- **[Finished-site verifier](verify/SPEC.md)** — reads the selected post addresses and compares the generated artifact with its source inputs. It checks the served site from outside Nuxt; it neither stages content nor deploys it.
 - **[signals3-docs]** — the generated Scaladoc tree under `signals3/`. Deployment copies the upstream files without passing them through the Nuxt renderer.
 - **Verbatim passthrough** — `fxcalculator/privacyPolicy.html` and `.well-known/atproto-did`. Same boundary as [signals3-docs]: byte-exact files the toolchain must not rewrite, so they are specified here rather than per directory.
 
@@ -50,6 +51,18 @@ Other Markdown files are not website content. `README.md`, `AGENTS.md`, `archite
 
 ## Local preview and checks
 
-Document two local commands: one shows edits as the author writes; the other builds and serves the finished files. Neither deploys or changes GitHub Pages settings. Use the finished files to check what a visitor would receive, including the actual 404 response for an unknown address rather than a successful response showing the homepage.
+Run these commands from the repository root. None publishes the site or changes GitHub Pages settings.
+
+| Command | What it does |
+| --- | --- |
+| `npm run content:check` | Checks saved Markdown and shows where it appears and which posts are selected, without building or changing files. |
+| `npm run site:verify` | Builds once, then checks the served pages, local links, article listing, 404 response and copied files. |
+| `npm run dev` | Starts a local development server that refreshes as you edit. |
+| `npm run generate` | Builds the static site in `.output/public/` without starting a server. |
+| `npm run preview` | Rebuilds the static site and serves the finished files at <http://localhost:4173/>. |
+| `./runLocal.sh` | Prints the local preview address and runs `npm run preview`. |
+| `npm test` | Tests the site, Markdown checker and finished-site verifier with disposable fixtures. |
+
+Use the finished-site preview to check what a visitor would receive, including an actual 404 response for an unknown address rather than a successful response showing the homepage.
 
 Check links and post order, use a disposable set of posts to check the empty blog, and verify that neither draft pages nor draft text appear in the output. Compare the copied Scaladoc, policy, and verification file with their sources at the expected public paths.
