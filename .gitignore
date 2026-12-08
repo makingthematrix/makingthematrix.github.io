@@ -7,4 +7,9 @@ _site
 Gemfile
 Gemfile.lock
 node_modules
+.nuxt/
+.output/
+/dist
+.data/
+.site/
 .idea/

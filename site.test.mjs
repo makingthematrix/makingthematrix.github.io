@@ -1,0 +1,153 @@
+import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import { gunzipSync } from 'node:zlib'
+import httpServer from 'http-server'
+import { preparePosts } from './site-inputs.mjs'
+
+function sandbox(t) {
+  const dir = mkdtempSync(join(tmpdir(), 'nuxt-site-'))
+  t.after(() => rmSync(dir, { recursive: true, force: true }))
+  mkdirSync(join(dir, '_posts'))
+  return dir
+}
+
+function post(dir, name, title, body, published = true) {
+  writeFileSync(join(dir, '_posts', name), `---\ntitle: ${JSON.stringify(title)}\npublished: ${published}\n---\n\n${body}\n`)
+}
+
+test('unfinished posts do not stop editing; publication validates them', t => {
+  const dir = sandbox(t)
+  post(dir, '2026-3-1-example.md', '', 'unfinished text')
+  assert.throws(() => preparePosts(dir), /Missing post title/)
+  preparePosts(dir, true)
+  assert.deepEqual(readdirSync(join(dir, '.site/posts')), [])
+  post(dir, '2026-3-1-example.md', 'Example', 'ready')
+  preparePosts(dir)
+  assert.deepEqual(readdirSync(join(dir, '.site/posts')), ['example.md'])
+})
+
+for (const [name, reason] of [
+  ['2026-1-1-index.md', /reserved.*index/i],
+  ['2026-1-1-InDeX.md', /reserved.*index/i],
+  ['2026-26-03-article.md', /invalid date/i],
+  ['2026-02-30-article.md', /invalid date/i],
+  ['2026-2-29-article.md', /invalid date/i],
+]) {
+  test(`rejects ${name} at build time and skips it while editing`, t => {
+    const dir = sandbox(t)
+    post(dir, name, 'Invalid', 'not an article')
+    post(dir, '2024-2-29-index-cards.md', 'Index cards', 'valid leap day')
+    assert.throws(() => preparePosts(dir), reason)
+    preparePosts(dir, true)
+    assert.deepEqual(readdirSync(join(dir, '.site/posts')), ['index-cards.md'])
+    assert.match(readFileSync(join(dir, '.site/posts/index-cards.md'), 'utf8'), /2024-02-29/)
+  })
+}
+
+function siteFixture(t) {
+  const dir = sandbox(t)
+  for (const path of ['app', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'tsconfig.json', 'package.json']) {
+    cpSync(join(import.meta.dirname, path), join(dir, path), { recursive: true })
+  }
+  const installed = join(import.meta.dirname, 'node_modules')
+  mkdirSync(join(dir, 'node_modules'))
+  for (const entry of readdirSync(installed, { withFileTypes: true })) {
+    if (entry.isDirectory() && !entry.name.startsWith('.')) {
+      symlinkSync(join(installed, entry.name), join(dir, 'node_modules', entry.name), 'junction')
+    }
+  }
+  for (const [path, name, data] of [['signals3', 'index.html', 'API docs'], ['signals3', 'SPEC.md', 'Internal docs'], ['fxcalculator', 'privacyPolicy.html', 'App policy'], ['.well-known', 'atproto-did', 'did:example:test\n']]) {
+    mkdirSync(join(dir, path), { recursive: true })
+    writeFileSync(join(dir, path, name), data)
+  }
+  return dir
+}
+
+function buildSite(dir) {
+  const run = spawnSync(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), 'generate'], {
+    cwd: dir, encoding: 'utf8', timeout: 90_000, env: { ...process.env, NUXT_TELEMETRY_DISABLED: '1' },
+  })
+  if (run.error) throw run.error
+  return { status: run.status, log: run.stdout + run.stderr }
+}
+
+test('listing and article generation report a failed collection query as 500', t => {
+  const dir = siteFixture(t)
+  post(dir, '2026-3-1-article.md', 'Article', 'Published body')
+  writeFileSync(join(dir, 'app/pages/index.vue'), '<template><a href="/blog/article/">Read article</a></template>')
+  const config = join(dir, 'content.config.ts')
+  writeFileSync(config, readFileSync(config, 'utf8').replace('posts: defineCollection', 'other: defineCollection'))
+  const { status, log } = buildSite(dir)
+  assert.equal(status, 1, log)
+  assert.match(log, /\/blog\/? \(500 Could not load blog posts\)/)
+  assert.match(log, /\/blog\/article\/ \(500 Could not load blog post\)/)
+})
+
+test('an article missing from a readable collection still returns 404', t => {
+  const dir = siteFixture(t)
+  post(dir, '2026-3-1-other.md', 'Other article', 'Published body')
+  writeFileSync(join(dir, 'app/pages/index.vue'), '<template><a href="/blog/missing/">Missing article</a></template>')
+  const { status, log } = buildSite(dir)
+  assert.equal(status, 1, log)
+  assert.match(log, /\/blog\/missing\/ \(404 Page not found\)/)
+})
+
+test('generated pages, copies, draft exclusion and empty blog', async t => {
+  const dir = siteFixture(t)
+  const output = join(dir, '.output/public')
+  const generate = () => {
+    const { status, log } = buildSite(dir)
+    assert.equal(status, 0, log)
+  }
+  post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
+  post(dir, '2026-11-1-newer.md', 'Newer article', 'Second published body')
+  post(dir, '2026-12-1-draft.md', 'Hidden article', 'Never ship this draft', false)
+  generate()
+  function verifyNoPrivateText(pattern) {
+    for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
+      if (!file.isFile()) continue
+      const path = join(file.parentPath, file.name)
+      const raw = readFileSync(path, 'utf8')
+      const text = file.name === 'sql_dump.txt' ? gunzipSync(Buffer.from(raw, 'base64')).toString() : raw
+      assert.doesNotMatch(text, pattern, path)
+    }
+  }
+  const dump = readFileSync(join(output, '__nuxt_content/posts/sql_dump.txt'), 'utf8')
+  assert.match(gunzipSync(Buffer.from(dump, 'base64')).toString(), /Second published body/)
+  verifyNoPrivateText(/Never ship this draft|Hidden article/)
+  const listing = readFileSync(join(output, 'blog/index.html'), 'utf8')
+  assert.match(listing, /href="\/blog\/newer\/"/)
+  assert.match(listing, /href="\/blog\/older\/"/)
+  assert.match(listing, /Newer article[\s\S]*Older article/)
+  assert.match(readFileSync(join(output, 'blog/newer/index.html'), 'utf8'), /Second published body/)
+  for (const path of ['signals3/index.html', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
+    assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
+  }
+  assert.ok(!existsSync(join(output, 'signals3/SPEC.md')))
+  const server = httpServer.createServer({ root: output, showDir: 'false', cache: -1 })
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
+  t.after(() => server.close())
+  const base = `http://127.0.0.1:${server.server.address().port}`
+  for (const path of ['/', '/blog/', '/blog/newer/', '/about/', '/signals3/', '/fxcalculator/privacyPolicy.html', '/.well-known/atproto-did']) {
+    assert.equal((await fetch(base + path)).status, 200, path)
+  }
+  for (const path of ['/newer/', '/blog/draft/', '/Wire%20Android%20Archive', '/missing.html']) {
+    const response = await fetch(base + path)
+    assert.equal(response.status, 404, path)
+    const html = await response.text()
+    assert.match(html, /<div class="site"><header>/)
+    assert.match(html, /<nav aria-label="Main">/)
+    assert.match(html, /<h1>Page not found<\/h1>/)
+    assert.match(html, /<a href="\/">Return to the homepage<\/a>/)
+    assert.match(html, /<footer>/)
+  }
+  for (const name of ['2026-3-1-older.md', '2026-11-1-newer.md']) post(dir, name, 'Hidden article', 'Private', false)
+  generate()
+  assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
+  for (const slug of ['older', 'newer', 'draft']) assert.ok(!existsSync(join(output, 'blog', slug)))
+  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Hidden article/)
+})

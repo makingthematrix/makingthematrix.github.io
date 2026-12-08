@@ -15,7 +15,8 @@ The author himself (the primary writer and maintainer) and incidental visitors: 
 
 ## Capabilities
 
-- **Blog** — markdown posts authored in `_posts/`, rendered by the Nuxt application. Posts carry a `published` flag; posts marked unpublished are never visible on the rendered site.
+- **Blog** — the author writes and updates posts in Markdown in `_posts/`, without editing TypeScript. Readers see only published articles.
+- **Local preview** — the maintainer can try the whole site on their computer, including the blog, project docs, privacy policy, and missing-page response, without publishing anything.
 - **signals3 API documentation** — the Scaladoc of the signals3 library, hosted under `/signals3/`, regenerated wholesale on each signals3 release (see [signals3-docs]).
 - **Sub-pages** — an About page, the Fx Calculator privacy policy served under `/fxcalculator/`, and the site's own 404 page.
 - **Bluesky identity verification** — `.well-known/atproto-did` is served byte-exact at that exact path.
@@ -28,4 +29,5 @@ The author himself (the primary writer and maintainer) and incidental visitors: 
 
 ## Principles
 
+- Explain Nuxt and TypeScript choices in plain language. Assume no expertise in either: say what a choice changes for the reader or maintainer.
 - The site is managed with Spec-Driven Development: durable intent, decisions, and invariants live in the spec graph ([[site-architecture]] and module specs), not in code comments.
