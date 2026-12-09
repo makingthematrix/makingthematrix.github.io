@@ -8,11 +8,11 @@ const props = defineProps({
   writingTo: { type: String, default: '/blog/' },
 })
 
-function guideLink(href) {
-  const to = /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(href) ? props.writingTo : href
-  const appRoute = to.startsWith('#') || to === '/' || /^\/(?:about|blog)(?:\/|$)/.test(to)
-  return { to, external: !appRoute }
-}
+const directory = computed(() => entries.map(entry => ({
+  ...entry,
+  href: /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(entry.href) ? props.writingTo : entry.href,
+})))
+const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 </script>
 
 <template>
@@ -25,10 +25,11 @@ function guideLink(href) {
       <aside class="notebook" aria-label="Site directory">
         <div class="spine">Field guide <span>01 / {{ number(entries.length) }}</span></div>
         <ol class="entries" role="list">
-          <li v-for="(entry, index) in entries" :key="index" class="directory">
+          <li v-for="(entry, index) in directory" :key="index" class="directory">
             <span aria-hidden="true">{{ number(index + 1) }}</span>
             <strong class="label">
-              <NuxtLink v-if="entry.href" v-bind="guideLink(entry.href)">{{ entry.label }}</NuxtLink>
+              <a v-if="entry.href?.startsWith('#')" :href="entry.href">{{ entry.label }}</a>
+              <NuxtLink v-else-if="entry.href" :to="entry.href" :external="!appRoute(entry.href)">{{ entry.label }}</NuxtLink>
               <template v-else>{{ entry.label }}</template>
             </strong>
             <small v-html="entry.descriptionHtml" />

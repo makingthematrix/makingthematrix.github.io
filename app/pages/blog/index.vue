@@ -35,7 +35,7 @@ function filter(nextTag, nextLanguage) {
     <PageIntro :copy="copy" />
     <template #body>
       <h2 id="published-posts">Published articles</h2>
-      <div v-if="interactive && posts.length && (tags.length || languages.length)" class="filters" role="group" aria-label="Filter articles">
+      <div v-if="interactive && posts.length" class="filters" role="group" aria-label="Filter articles">
         <label>Tag
           <select :value="tag" @change="filter($event.target.value, language)">
             <option value="">All tags</option>
