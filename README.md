@@ -106,15 +106,17 @@ From the repository root, give `post:import` a dated URL on **makingthematrix.wo
 
 ```sh
 url='https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/'
-npm run post:import -- "$url"
+npm run post:import -- "$url" --tags "programming,scala" --language English
 ```
+
+Both label flags are optional and independent. `--tags` accepts one or more comma-separated names, new or existing. Spaces around names are trimmed and a repeated tag is kept only once. `--language` takes one name for the language of the article; quote a name containing spaces. An omitted flag leaves its field out of the draft rather than guessing a value.
 
 Check **First** and **Last** against the original, then check **Copy locally** and **Keep remote**. For the example above, expect the opening YouTube/Twitter/Medium links, the closing subtitles invitation, four uploads and 18 remote destinations. This article already exists here: seeing its filename and media folder listed as **Blocked** is correct. Do not remove them to try the command.
 
-For a **new, unclaimed** article, review the warnings and run the following with the same URL. Replace `ID_FROM_PREVIEW` with the printed 64-character ID. The ID is optional, but it pins the converted draft and reference plan shown by the importer. It does not pin the source HTML, WordPress styling or remote media bytes; a change that converts to the same plan can have the same ID.
+For a **new, unclaimed** article, review the warnings and run the following with the same URL and labels you previewed. Replace `ID_FROM_PREVIEW` with the printed 64-character ID. The ID is optional, but it pins the converted draft and reference plan shown by the importer. It does not pin the source HTML, WordPress styling or remote media bytes; a change that converts to the same plan can have the same ID.
 
 ```sh
-npm run post:import -- "$url" --apply --expect ID_FROM_PREVIEW && npm run content:check
+npm run post:import -- "$url" --tags "programming,scala" --language English --apply --expect ID_FROM_PREVIEW && npm run content:check
 ```
 
 `--apply` always creates an unpublished Markdown file. A **Review** line asks for an editorial check (for example, supply alt text); a **Blocked** line prevents creation. The importer recognizes this blog’s article markup and original PNG, JPEG, GIF, WebP and PDF uploads, including linked-only files. It does not download remote images or ordinary external links. A Markdown image has one URL: responsive image variants (`srcset`) and styling may not survive conversion. Compare the rendered images with WordPress even after a clean preview, particularly when the source uses a placeholder. Standalone multiline code examples become fenced Markdown blocks. If an inline example mixes prose and multiline code, the importer asks for review rather than flattening the lines. Unsupported markup such as an iframe, an uncertain original image, or a changed WordPress theme may require manual migration. The importer does not guess the missing content. It limits HTML to 4 MiB and media to 100 files, 32 MiB each and 128 MiB total. Before writing, apply checks that images decode (up to 32 megapixels across frames). Animated PNGs need manual migration: checking the first image does not validate the remaining frames. For a PDF, every page in the document’s page tree must exist and its page counts must agree. It keeps the original bytes; it does not re-encode the files. Failed downloads do not install a partial draft. If an editor changes a destination during installation, the importer reports the conflict. If the importer cannot confirm that a directory is still its own, it leaves it for inspection. If a competing save or directory was moved aside during rollback, the error names the recovery path. Compare it with the destination before removing anything or retrying. The importer never publishes or deploys.

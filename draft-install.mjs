@@ -134,7 +134,10 @@ export function installDraft(root, p, downloads, commit = linkSync) {
     remember(root); check(); remember(posts)
     postStage = workspace(posts)
     locked = install(stage(postStage, Buffer.from(randomUUID())), join(posts, lockName))
-    const draft = stage(postStage, Buffer.from(`---\nlayout: post\ntitle: ${JSON.stringify(p.title)}\npublished: false\n---\n\n${p.markdown}\n`))
+    const header = ['---', 'layout: post', `title: ${JSON.stringify(p.title)}`, 'published: false']
+    if (p.tags !== undefined) header.push(`tags: ${JSON.stringify(p.tags)}`)
+    if (p.language !== undefined) header.push(`language: ${JSON.stringify(p.language)}`)
+    const draft = stage(postStage, Buffer.from(`${header.join('\n')}\n---\n\n${p.markdown}\n`))
     check({ lock: lockName })
     if (p.media.length) {
       const parent = mediaParent(mediaParent(root, 'assets'), 'posts')

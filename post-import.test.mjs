@@ -7,6 +7,7 @@ import { join } from 'node:path'
 import { syncBuiltinESMExports } from 'node:module'
 import sharp from 'sharp'
 import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib'
+import { parse as parseYaml } from 'yaml'
 import { crc32 } from 'node:zlib'
 import { parseMarkdown } from '@nuxtjs/mdc/runtime'
 import { importPost, installDraft } from './post-import.mjs'
@@ -56,6 +57,50 @@ test('preview reads only the article; apply creates a real unpublished draft wit
   const file = join(tmp.path, '_posts', preview.plan.name), before = readFileSync(file)
   await assert.rejects(importPost(tmp.path, url, { ...options, apply: true }), /blockers/)
   assert.deepEqual(readFileSync(file), before)
+})
+
+function draftHeader(root, name) {
+  const text = readFileSync(join(root, '_posts', name), 'utf8')
+  return parseYaml(/^---\n([\s\S]*?)\n---\n/.exec(text)[1])
+}
+
+test('imports exactly the optional labels supplied, as YAML strings in the unpublished draft', async () => {
+  for (const [flags, labels] of [
+    [{}, {}],
+    [{ tags: ' programming, scala,programming, 2026, true, C# ' }, { tags: ['programming', 'scala', '2026', 'true', 'C#'] }],
+    [{ language: ' Português do Brasil ' }, { language: 'Português do Brasil' }],
+    [{ tags: 'new: tag, "quoted"', language: 'No' }, { tags: ['new: tag', '"quoted"'], language: 'No' }],
+  ]) {
+    using tmp = fixture()
+    const { options, lines } = setup()
+    const preview = await importPost(tmp.path, url, { ...options, ...flags })
+    for (const [key, value] of Object.entries(labels)) assert.ok(lines[0].split('\n').includes(`${key}: ${JSON.stringify(value)}`))
+    assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+    await importPost(tmp.path, url, { ...options, ...flags, apply: true, expect: preview.id })
+    assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', title: preview.plan.title, published: false, ...labels })
+  }
+})
+
+test('preview ID pins normalized tags and language before media downloads or writes', async () => {
+  using tmp = fixture()
+  const { options, requests } = setup()
+  const flags = { tags: 'programming,scala', language: 'English' }
+  const preview = await importPost(tmp.path, url, { ...options, ...flags })
+  for (const changes of [{ tags: 'scala' }, { language: 'Polski' }, { tags: undefined }, { language: undefined }]) {
+    await assert.rejects(importPost(tmp.path, url, { ...options, ...flags, ...changes, apply: true, expect: preview.id }), /differs/)
+  }
+  assert.ok(requests.every(destination => destination === url))
+  assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+  await importPost(tmp.path, url, { ...options, tags: ' programming, scala,scala ', language: ' English ', apply: true, expect: preview.id })
+})
+
+test('invalid import labels fail before any fetch or write', async () => {
+  using tmp = fixture()
+  const { options, requests } = setup()
+  for (const [key, invalid] of Object.entries({ tags: ['', 'a,,b', ',scala', 'a, ', 'a\nb'], language: [' ', 'English,Polski', 'English\nPolski'] })) {
+    for (const value of invalid) await assert.rejects(importPost(tmp.path, url, { ...options, [key]: value, apply: true }), new RegExp(`--${key}`))
+  }
+  assert.deepEqual(requests, []); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
 })
 
 test('a later bad download or redirect leaves no draft or partial media folder', async () => {
@@ -121,8 +166,10 @@ test('CLI receiving SIGINT during final installation leaves a complete import, n
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';
     globalThis.fetch = async url => url === ${JSON.stringify(url)} ? new Response(${JSON.stringify(html)}, {headers:{'content-type':'text/html'}}) : new Response(Buffer.from('${png.toString('base64')}', 'base64'));
     const write = fs.writeFileSync; let count = 0; fs.writeFileSync = (...args) => { const result = write(...args); if(++count === 2) process.kill(process.pid, 'SIGINT'); return result }; syncBuiltinESMExports();`)
-  const run = spawnSync(process.execPath, ['--import', './offline.mjs', 'post-import.mjs', url, '--apply'], { cwd: tmp.path, encoding: 'utf8', timeout: 10000 })
+  const run = spawnSync(process.execPath, ['--import', './offline.mjs', 'post-import.mjs', url, '--tags', 'programming,scala', '--language', 'English', '--apply'], { cwd: tmp.path, encoding: 'utf8', timeout: 10000 })
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), ['2020-12-08-Functions-Part-1.md'], run.stderr)
+  const header = draftHeader(tmp.path, '2020-12-08-Functions-Part-1.md')
+  assert.deepEqual(header.tags, ['programming', 'scala']); assert.equal(header.language, 'English')
   for (const file of ['map.png', 'other.png']) assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/functions-part-1', file)), png)
 })
 

@@ -6,7 +6,7 @@ import { conflicts, installDraft } from './draft-install.mjs'
 import { checkMedia } from './import-media.mjs'
 
 export { installDraft }
-const usage = 'Usage: npm run post:import -- <dated WordPress URL> [--apply] [--expect <preview ID>]'
+const usage = 'Usage: npm run post:import -- <dated WordPress URL> [--tags <tag1,tag2,...>] [--language <language>] [--apply] [--expect <preview ID>]'
 const MiB = 1024 * 1024
 const cleanLine = s => s.replace(/[\p{Cc}\p{Cf}\u2028\u2029]/gu, ' ')
 
@@ -36,17 +36,34 @@ async function download(input, request, allowed, limit, interrupt) {
   throw new Error(`Too many redirects: ${input}`)
 }
 
-export async function importPost(root, input, { apply = false, expect, request = fetch, print = console.log, signal = new AbortController().signal } = {}) {
+function importLabels(tags, language) {
+  const labels = {}
+  const valid = value => value.length > 0 && !/[\p{Cc}\u2028\u2029]/u.test(value)
+  if (tags !== undefined) {
+    const names = tags.split(',').map(tag => tag.trim())
+    if (!names.every(valid)) throw new Error('--tags expects comma-separated, nonempty tag names on one line.')
+    labels.tags = [...new Set(names)]
+  }
+  if (language !== undefined) {
+    const name = language.trim()
+    if (!valid(name) || name.includes(',')) throw new Error('--language expects a single, nonempty language name on one line.')
+    labels.language = name
+  }
+  return labels
+}
+
+export async function importPost(root, input, { apply = false, expect, tags, language, request = fetch, print = console.log, signal = new AbortController().signal } = {}) {
+  const labels = importLabels(tags, language)
   const { url } = postAddress(input)
   const source = await download(url, request, u => postAddress(u).url === url, 4 * MiB, signal)
   if (source.type !== 'text/html') throw new Error('Expected a WordPress HTML document.')
   const encoding = sniffEncoding(source.bytes, { transportLayerEncodingLabel: source.charset, defaultEncoding: 'UTF-8' })
   const html = new TextDecoder(encoding, { fatal: true }).decode(source.bytes)
-  const p = planArticle(url, html, source.url)
+  const p = { ...planArticle(url, html, source.url), ...labels }
   const id = createHash('sha256').update(JSON.stringify(p)).digest('hex')
   const blockers = [...p.blockers, ...conflicts(root, p)]
   if (p.media.length > 100) blockers.push('More than 100 uploads; import manually.')
-  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
+  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, ...Object.entries(labels).map(([key, value]) => `${key}: ${JSON.stringify(value)}`), `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
   print(lines.map(cleanLine).join('\n'))
   if (!apply) { print('Preview only. Nothing was written.'); return { plan: p, blockers, id } }
   if (blockers.length) throw new Error('Cannot apply this import. Resolve the blockers or migrate manually.')
@@ -67,10 +84,15 @@ if (import.meta.main) {
   const stop = new AbortController(), interrupt = () => stop.abort(new Error('Import interrupted.'))
   process.on('SIGINT', interrupt); process.on('SIGTERM', interrupt)
   try {
-    const { values, positionals } = parseArgs({ allowPositionals: true, options: { apply: { type: 'boolean' }, expect: { type: 'string' }, help: { type: 'boolean' } } })
+    const { values, positionals, tokens } = parseArgs({ allowPositionals: true, tokens: true, options: {
+      tags: { type: 'string' }, language: { type: 'string' }, apply: { type: 'boolean' }, expect: { type: 'string' }, help: { type: 'boolean' },
+    } })
     if (values.help) console.log(usage)
     else {
       if (positionals.length !== 1 || (values.expect !== undefined && (!values.apply || !/^[0-9a-f]{64}$/.test(values.expect)))) throw new Error(usage)
+      for (const name of ['tags', 'language']) {
+        if (tokens.filter(t => t.kind === 'option' && t.name === name).length > 1) throw new Error(`Supply --${name} only once.`)
+      }
       await importPost(import.meta.dirname, positionals[0], { ...values, signal: stop.signal })
     }
   } catch (err) { console.error(cleanLine(err.message)); process.exitCode = 1 }
