@@ -1,6 +1,6 @@
 import { parse } from 'parse5'
 import { fromParse5 } from 'hast-util-from-parse5'
-import { toMdast } from 'hast-util-to-mdast'
+import { defaultHandlers, toMdast } from 'hast-util-to-mdast'
 import { toMarkdown } from 'mdast-util-to-markdown'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
@@ -29,6 +29,42 @@ function* elements(node, skip) {
   if (node.type === 'element') yield node
   for (const child of node.children ?? []) yield* elements(child, skip)
 }
+function standaloneCode(children) {
+  let hasCode = false, multiline = false
+  let value = '', pendingSpace = false
+  function append(chunk) {
+    if (pendingSpace && value && !value.endsWith('\n') && !chunk.startsWith('\n')) value += ' '
+    value += chunk; pendingSpace = false
+  }
+  function collect(n, inCode) {
+    if (n.type === 'text') {
+      if (!inCode && /\S/u.test(n.value)) return false
+      if (inCode && n.value.includes('\n')) multiline = true
+      if (!inCode && n.value.includes('\n')) pendingSpace = true
+      else append(n.value)
+      return true
+    }
+    if (n.tagName === 'br') { multiline = true; append('\n'); return true }
+    if (n.tagName === 'code') hasCode = true
+    else if (n.tagName !== 'span') return false
+    return n.children.every(child => collect(child, inCode || n.tagName === 'code'))
+  }
+  return children.every(n => collect(n, false)) && hasCode && multiline ? value : null
+}
+
+function prepareCode(node, blockers) {
+  if (!node.children || node.tagName === 'pre') return node
+  if (node.type === 'root' || ['p', 'div', 'blockquote', 'li'].includes(node.tagName)) {
+    const literal = standaloneCode(node.children)
+    if (literal !== null) {
+      const pre = { type: 'element', tagName: 'pre', properties: {}, data: { literal }, children: [] }
+      return node.tagName === 'p' ? pre : { ...node, children: [pre] }
+    }
+  }
+  if (node.tagName === 'code' && ([...elements(node)].some(n => n.tagName === 'br') || text(node).includes('\n'))) blockers.add('Review multiline code mixed with prose or formatting; use a fenced block for a standalone example.')
+  return { ...node, children: node.children.map(n => prepareCode(n, blockers)) }
+}
+
 function one(nodes, what) {
   if (nodes.length !== 1) throw new Error(`Expected one ${what}; found ${nodes.length}. Inspect the source manually.`)
   return nodes[0]
@@ -186,7 +222,11 @@ export function planArticle(input, html, responseUrl = input) {
     if (n.tagName === 'a') expected.push(['link', n.properties.href])
     if (n.properties.dataMdast) blockers.add('Review source markup with Markdown conversion instructions.')
   }
-  const mdast = toMdast(tree)
+  const prepared = prepareCode(tree, blockers)
+  const sourceCode = [...elements(prepared)].filter(n => n.tagName === 'pre').map(n => n.data?.literal)
+  const mdast = toMdast(prepared, { handlers: {
+    pre: (state, n) => n.data?.literal === undefined ? defaultHandlers.pre(state, n) : { type: 'code', value: n.data.literal },
+  } })
   const headings = mdast.children.filter(n => n.type === 'heading')
   const firstLevel = headings.reduce((min, n) => Math.min(min, n.depth), 6)
   for (const h of headings) h.depth = Math.min(6, h.depth - firstLevel + 2)
@@ -195,12 +235,14 @@ export function planArticle(input, html, responseUrl = input) {
   if (!markdown) blockers.add('No convertible article body.')
   const rendered = nuxtMarkdown.runSync(nuxtMarkdown.parse(markdown))
   if (semantics(rendered) !== semantics(commonmark.parse(markdown))) blockers.add('Nuxt Markdown syntax changes this draft; review prose and image labels or quote literal syntax as code.')
-  const retained = []
+  const retained = [], renderedCode = []
   function inspect(n) {
+    if (n.type === 'code') renderedCode.push(n.value)
     if (n.type === 'link' || n.type === 'image') retained.push([n.type, n.url])
     n.children?.forEach(inspect)
   }
   inspect(rendered)
+  if (sourceCode.some((value, i) => value !== undefined && value !== renderedCode[i])) blockers.add('Multiline code changed during Markdown conversion; review the original lines.')
   if (JSON.stringify(expected) !== JSON.stringify(retained)) blockers.add('Link or image reference occurrences differ after Markdown conversion.')
   const used = new Set(retained.map(([, url]) => url))
   const paths = new Set([...used].map(url => url.split('#')[0]))

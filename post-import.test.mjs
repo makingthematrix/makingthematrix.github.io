@@ -8,6 +8,7 @@ import { syncBuiltinESMExports } from 'node:module'
 import sharp from 'sharp'
 import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib'
 import { crc32 } from 'node:zlib'
+import { parseMarkdown } from '@nuxtjs/mdc/runtime'
 import { importPost, installDraft } from './post-import.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
@@ -479,6 +480,42 @@ test('planner checks GFM syntax and emoji transforms, including newly generated 
   }
   const p = planArticle(url, page('<p>Write ~~old~~ at www.example.org :+1:.</p>'))
   assert.deepEqual(p.external, ['http://www.example.org']); assert.match(p.blockers.join(' '), /reference/)
+})
+
+test('WordPress code paragraphs render as individual fenced examples with their authored lines', async () => {
+  const html = '<p>Before <code>filter</code>.</p>' +
+    '<p>\n  <code>for (cat in cats) {<br>  if (black(cat)) add(cat)<br>}</code>\n</p>' +
+    '<p><code>val names =&nbsp;</code><br>  <code>cats.map(_.name)<br><br>val kept = cats.collect {<br>  case c =&gt; c.name<br>}</code></p>' +
+    '<p><code>example:\n<span>\t</span>```\n:+1: {{ $doc.title }}<br></code></p><p>After.</p>'
+  const p = planArticle(url, page(html)); assert.deepEqual(p.blockers, [])
+  const { body } = await parseMarkdown(p.markdown)
+  assert.deepEqual(body.children.map(n => n.tag), ['p', 'pre', 'pre', 'pre', 'p'])
+  assert.deepEqual(body.children.filter(n => n.tag === 'pre').map(n => n.children[0].children[0].value), [
+    'for (cat in cats) {\n  if (black(cat)) add(cat)\n}\n',
+    'val names =\u00a0\n  cats.map(_.name)\n\nval kept = cats.collect {\n  case c => c.name\n}\n',
+    'example:\n    ```\n:+1: {{ $doc.title }}\n\n',
+  ])
+  assert.ok(p.markdown.includes('example:\n\t```\n'))
+  assert.match(p.markdown, /^Before `filter`\./)
+})
+
+test('multiline examples stay inside list items; existing pre blocks and inline code keep their form', async () => {
+  const html = '<pre><code class="language-scala">val x = 1</code></pre><ul><li><code>first()</code><br>  <code>second()</code></li></ul><p><code>end()</code></p>'
+  const plan = planArticle(url, page(html)); assert.deepEqual(plan.blockers, [])
+  const { body } = await parseMarkdown(plan.markdown)
+  assert.deepEqual(body.children.map(n => n.tag), ['pre','ul','p'])
+  assert.equal(body.children[0].props.language, 'scala')
+  const [li] = body.children[1].children; assert.equal(li.tag, 'li'); assert.equal(li.children[0].props.code, 'first()\n  second()\n')
+  assert.equal(body.children[2].children[0].tag, 'code')
+})
+
+test('ambiguous multiline inline code blocks apply without swallowing adjacent prose or links', async () => {
+  using tmp = fixture()
+  const html = page(`<p>Run <code>first()<br>  next()</code>; <a href="${video}">see why</a>.</p>`)
+  const preview = await importPost(tmp.path, url, setup(html).options)
+  assert.match(preview.blockers.join(' '), /multiline code/i); assert.deepEqual(preview.plan.external, [video])
+  await assert.rejects(importPost(tmp.path, url, { ...setup(html).options, apply:true }), /blockers/)
+  assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
 })
 
 test('whitespace-only formatting preserves word boundaries and preformatted indentation', () => {
