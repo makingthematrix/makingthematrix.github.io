@@ -46,7 +46,7 @@ export function originalUpload(input) {
   return `https://${url.hostname}${url.pathname}`
 }
 
-export function planArticle(input, html) {
+export function planArticle(input, html, responseUrl = input) {
   const address = postAddress(input)
   const doc = fromParse5(parse(html))
   const article = one([...elements(doc)].filter(n => n.tagName === 'article' && [...elements(n)].some(el => has(el, 'entry-content'))), 'article with an entry-content body')
@@ -57,7 +57,7 @@ export function planArticle(input, html) {
   const media = new Map(), names = new Set(), external = new Set(), warnings = new Set(), blockers = new Set()
   const mediaDir = `assets/posts/${address.slug}`
   const all = [...elements(doc)]
-  const base = new URL(all.find(n => n.tagName === 'base' && n.properties.href)?.properties.href ?? address.url, address.url)
+  const base = new URL(all.find(n => n.tagName === 'base' && n.properties.href)?.properties.href ?? responseUrl, responseUrl)
   for (const link of all.filter(n => n.tagName === 'link' && n.properties.rel?.includes('canonical'))) {
     const canonical = new URL(link.properties.href, base)
     if (canonical.origin + canonical.pathname.replace(/\/?$/, '/') !== address.url) blockers.add(`Canonical permalink differs: ${canonical.href}`)
