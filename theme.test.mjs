@@ -28,12 +28,12 @@ test('the shared theme switch works on generated pages with and without a stored
   writeFileSync(join(fixture.path, '_posts/2026-02-01-example.md'), '---\npublished: true\ntitle: Example\n---\nExample article.\n')
   writeFileSync(join(fixture.path, 'app/pages/quota.vue'), '<template><h1>Quota fixture</h1><ClientOnly><NuxtLink to="/blog/missing/">Missing article</NuxtLink></ClientOnly></template>')
   execFileSync(process.execPath, [join(fixture.path, 'node_modules/nuxt/bin/nuxt.mjs'), 'build', '--preset', 'github_pages'], { cwd: fixture.path, env: { ...process.env, HOME_LAYOUT: 'docs', NUXT_TELEMETRY_DISABLED: '1' }, timeout: 90000, stdio: 'pipe' })
-  const { server } = httpServer.createServer({ root: join(fixture.path, '.output/public'), cache: -1, showDir: 'false' })
+  const { server } = httpServer.createServer({ root: join(fixture.path, '.output/public'), cache: 0, showDir: 'false' })
   server.listen(0, '127.0.0.1')
   await once(server, 'listening')
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
-    const browser = await openBrowser()
+    const browser = await openBrowser({ ignoreDefaultArgs: ['--disable-back-forward-cache'] })
     async function newContext(options = {}) {
       const context = await browser.newContext({ serviceWorkers: 'block', ...options })
       await context.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
@@ -113,7 +113,9 @@ test('the shared theme switch works on generated pages with and without a stored
         await button(page).click()
         await checkTheme(page, false)
         assert.equal(await color(page, 'html', 'colorScheme'), 'light')
-        assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('makingthematrix:theme')), 'light')
+        await page.reload()
+        await checkTheme(page, false)
+        assert.equal(await color(page, 'html', 'colorScheme'), 'light')
         await context.close()
       })
       await t.test('a failed write survives a same-document error-shell remount but yields to a newer saved choice', async () => {
@@ -139,6 +141,59 @@ test('the shared theme switch works on generated pages with and without a stored
         await checkTheme(page, false)
         assert.equal(await color(page, 'html', 'colorScheme'), 'light')
         await context.close()
+      })
+      await t.test('restoring storage access does not undo a choice against an unchanged saved theme', async () => {
+        const context = await newContext({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: 'makingthematrix:theme', value: 'dark' }] }] } })
+        try {
+          const page = await context.newPage()
+          await page.goto(`${origin}/quota/`)
+          await checkTheme(page, true)
+          await page.evaluate(() => {
+            const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+            globalThis.restoreStorage = () => Object.defineProperty(globalThis, 'localStorage', descriptor)
+            Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new DOMException('Blocked', 'SecurityError') } })
+          })
+          await button(page).click()
+          await checkTheme(page, false)
+          await page.evaluate(() => globalThis.restoreStorage())
+          await page.getByRole('link', { name: 'Missing article' }).click()
+          await page.getByRole('heading', { name: 'Page not found' }).waitFor()
+          assert.equal(await button(page).getAttribute('aria-pressed'), 'false')
+          assert.equal(await color(page, 'html', 'colorScheme'), 'light')
+          assert.equal(await page.evaluate(() => globalThis.localStorage.getItem('makingthematrix:theme')), 'dark')
+        } finally { await context.close() }
+      })
+      await t.test('Back restores an unsaved choice only until another tab saves a newer one, even the original color', async () => {
+        const context = await newContext()
+        try {
+          const other = await context.newPage()
+          await other.goto(origin)
+          await button(other).click()
+          await button(other).click()
+          const page = await context.newPage()
+          await page.goto(origin)
+          await checkTheme(page, false)
+          await page.evaluate(() => {
+            globalThis.Storage.prototype.setItem = () => { throw new DOMException('Full', 'QuotaExceededError') }
+            globalThis.addEventListener('pageshow', event => { globalThis.restoredFromCache = event.persisted })
+          })
+          await button(page).click()
+          await checkTheme(page, true)
+          await page.goto(`${origin}/about/`)
+          await page.goBack({ waitUntil: 'commit' })
+          await page.waitForFunction(() => globalThis.restoredFromCache === true, null, { timeout: 4000 })
+          await checkTheme(page, true)
+          await page.evaluate(() => { globalThis.restoredFromCache = false })
+          await page.goto(`${origin}/about/`)
+          await button(other).click()
+          await checkTheme(other, true)
+          await button(other).click()
+          await checkTheme(other, false)
+          await page.goBack({ waitUntil: 'commit' })
+          await page.waitForFunction(() => globalThis.restoredFromCache === true, null, { timeout: 4000 })
+          await page.locator('button[aria-pressed="false"]:enabled').waitFor({ timeout: 4000 })
+          assert.equal(await color(page, '.site', 'backgroundColor'), 'rgb(248, 245, 236)')
+        } finally { await context.close() }
       })
       await t.test('restores the saved palette before Vue loads', async () => {
         const context = await newContext({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: 'makingthematrix:theme', value: 'dark' }] }] } })

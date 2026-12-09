@@ -29,17 +29,26 @@ function sync(event) {
   if (event.key === themeKey || event.key === null) apply(readTheme())
 }
 
+function restorePage(event) {
+  if (event.persisted) {
+    updateSystemScheme()
+    apply(readTheme())
+  }
+}
+
 onMounted(() => {
   scheme = window.matchMedia('(prefers-color-scheme: dark)')
   updateSystemScheme()
   scheme.addEventListener('change', updateSystemScheme)
   apply(readTheme())
   window.addEventListener('storage', sync)
+  window.addEventListener('pageshow', restorePage)
   ready.value = true
 })
 onBeforeUnmount(() => {
   scheme?.removeEventListener('change', updateSystemScheme)
   window.removeEventListener('storage', sync)
+  window.removeEventListener('pageshow', restorePage)
 })
 </script>
 

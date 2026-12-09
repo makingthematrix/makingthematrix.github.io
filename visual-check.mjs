@@ -26,9 +26,9 @@ export function reserveSet(parent, name) {
   return path
 }
 
-export async function openBrowser() {
+export async function openBrowser(options = {}) {
   const executablePath = process.env.VISUAL_CHROME_PATH
-  try { return await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' }) } catch (err) {
+  try { return await chromium.launch({ ...options, ...(executablePath ? { executablePath } : { channel: 'chrome' }) }) } catch (err) {
     throw new Error(`Cannot start Chrome. Install Google Chrome or set VISUAL_CHROME_PATH to a Chromium executable.\n${err.message}`, { cause: err })
   }
 }
