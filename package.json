@@ -17,6 +17,7 @@
     "visual:check": "node visual-check.mjs",
     "docs:refresh": "node docs-refresh.mjs",
     "post:new": "node post-new.mjs",
+    "post:import": "node post-import.mjs",
     "test": "node --test content-check.test.mjs docs-refresh.test.mjs post-import.test.mjs post-new.test.mjs site.test.mjs verify/verify.test.mjs"
   },
   "dependencies": {

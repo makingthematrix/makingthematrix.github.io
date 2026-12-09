@@ -1,5 +1,10 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
+import { existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { importPost } from './post-import.mjs'
+import { inspectPosts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
 
 const blog = 'https://makingthematrix.wordpress.com'
@@ -13,6 +18,62 @@ const example = page(`<ul><li><a class="wp-block-social-link-anchor" href="${vid
 <h4>Example</h4><pre><code>val answer = 42</code></pre>
 <figure><a href="${upload}"><img src="${upload}?w=300" data-orig-file="${upload}" alt="Map"></a><figcaption>A caption</figcaption></figure>
 <p><img src="${externalImage}"></p><p>Closing invitation.</p><div id="jp-post-flair">Share this post</div>`)
+
+const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9j8AAAAASUVORK5CYII=', 'base64')
+function fixture() {
+  const tmp = mkdtempDisposableSync(join(tmpdir(), 'wp-draft-test-'))
+  mkdirSync(join(tmp.path, '_posts')); mkdirSync(join(tmp.path, 'assets'))
+  return tmp
+}
+function setup(html = example, image = () => new Response(png, { headers: { 'content-type': 'image/png' } })) {
+  const requests = [], lines = []
+  return { requests, lines, options: { print: line => lines.push(line), request: async destination => {
+    requests.push(destination)
+    if (destination === url) return new Response(html, { headers: { 'content-type': 'text/html' } })
+    if (destination.startsWith(`${blog}/wp-content/uploads/`)) return image(destination)
+    throw new Error(`Unexpected request: ${destination}`)
+  } } }
+}
+
+test('preview reads only the article; apply creates a real unpublished draft without fetching external services', async () => {
+  using tmp = fixture()
+  const { options, requests, lines } = setup()
+  const preview = await importPost(tmp.path, url, options)
+  assert.deepEqual(requests, [url]); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+  assert.match(lines.join('\n'), /First:.*YouTube/); assert.match(lines.join('\n'), /Last:.*Closing invitation/)
+  await assert.rejects(importPost(tmp.path, url, { ...options, apply: true, expect: 'outdated' }), /differs/)
+  await importPost(tmp.path, url, { ...options, apply: true, expect: preview.id })
+  assert.deepEqual(requests, [url, url, url, upload]); assert.deepEqual(readFileSync(join(tmp.path, preview.plan.media[0].path)), png)
+  assert.equal([...inspectPosts(tmp.path)][0].status, 'unpublished')
+  assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [preview.plan.name])
+  const file = join(tmp.path, '_posts', preview.plan.name), before = readFileSync(file)
+  await assert.rejects(importPost(tmp.path, url, { ...options, apply: true }), /blockers/)
+  assert.deepEqual(readFileSync(file), before)
+})
+
+test('a later bad download or redirect leaves no draft or partial media folder', async () => {
+  using tmp = fixture()
+  for (const failure of [() => new Response('<html>Not an image</html>'), () => new Response(png, { status: 404 }), () => Response.redirect(externalImage)]) {
+    const { options, requests } = setup(page(`<img src="${upload}"><img src="${upload.replace('map.png', 'other.png')}">`), u => u === upload ? new Response(png) : failure())
+    await assert.rejects(importPost(tmp.path, url, { ...options, apply: true }), /expected|download|Refusing/i)
+    assert.equal(requests.length, 3); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+  }
+})
+
+test('never adopts existing media, follows a linked parent, or ignores a dated filename collision', async () => {
+  for (const kind of ['existing', 'linked', 'slug', 'lock']) {
+    using tmp = fixture()
+    const media = join(tmp.path, 'assets/posts')
+    if (kind === 'linked') symlinkSync(join(tmp.path, '_posts'), media, 'dir')
+    if (kind === 'existing') mkdirSync(join(media, 'Functions-Part-1'), { recursive: true })
+    if (kind === 'slug') writeFileSync(join(tmp.path, '_posts/2014-01-01-FUNCTIONS-Part-1.MD'), 'private')
+    if (kind === 'lock') writeFileSync(join(tmp.path, '_posts/.post-new-functions-part-1'), 'someone else')
+    const { options } = setup()
+    await assert.rejects(importPost(tmp.path, url, { ...options, apply: true }), /blockers|EEXIST/)
+    assert.equal(existsSync(join(tmp.path, '_posts/2020-12-08-Functions-Part-1.md')), false)
+    if (kind === 'lock') assert.equal(readFileSync(join(tmp.path, '_posts/.post-new-functions-part-1'), 'utf8'), 'someone else')
+  }
+})
 
 test('plans one dated draft from authored blocks, preserving references and mid-article content', () => {
   const p = planArticle(url, example)
