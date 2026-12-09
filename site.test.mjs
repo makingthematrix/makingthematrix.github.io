@@ -80,6 +80,22 @@ test('stages only valid public filter labels, never arbitrary metadata or draft 
   assert.equal(warnings.length, 2); assert.doesNotMatch(warnings.join(' '), /private-tag|PrivateLanguage/)
 })
 
+test('filter labels come from matching YAML keys and successfully resolved strings only', t => {
+  const dir = sandbox(t)
+  t.mock.method(console, 'warn', () => {})
+  for (const [fields, labels] of [
+    ['tags: [public]\n!!binary dGFncw==: [unrelated]', { tags: ['public'] }],
+    ['tags: [public]\nlanguage: !!seq English', { tags: ['public'] }],
+    ['tags: !!map [scala]\nlanguage: English', { language: 'English' }],
+    ['tags: [scala, !!seq tools]\nlanguage: English', { language: 'English' }],
+    ['tags: [scala, "  "]\nlanguage: English', { language: 'English' }],
+  ]) {
+    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\ntitle: Post\npublished: true\n${fields}\n---\nHello`)
+    preparePosts(dir)
+    assert.deepEqual(parseYaml(readFileSync(join(dir, '.site/posts/post.md'), 'utf8').split('---')[1]), { title: 'Post', date: '2026-03-26', ...labels })
+  }
+})
+
 test('unfinished posts do not stop editing; publication validates them', t => {
   const dir = sandbox(t)
   post(dir, '2026-3-1-example.md', '', 'unfinished text')

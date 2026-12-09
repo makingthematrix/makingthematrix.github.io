@@ -1,6 +1,6 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { isNode, LineCounter, parseDocument, visit } from 'yaml'
+import { isAlias, isMap, isNode, isScalar, isSeq, LineCounter, parseDocument, visit } from 'yaml'
 
 export const blogPrefix = '/blog'
 
@@ -47,7 +47,7 @@ function metadata(text, name, warnings) {
     const meta = toMetadata(doc, key => {
       warnings.push(`YAML key converted to a string${location(key.range)}`)
     })
-    return { meta, bodyOffset: parts[0].length }
+    return { meta, doc, bodyOffset: parts[0].length }
   } catch (error) {
     // eslint-disable-next-line preserve-caught-error -- The parser error can contain private draft text.
     throw new Error(`Invalid YAML metadata${location(error.pos)}: ${name}`)
@@ -57,16 +57,27 @@ function metadata(text, name, warnings) {
   }
 }
 
-function filterMetadata(meta, warnings) {
+function filterMetadata(doc, warnings) {
   const labels = {}
-  if (Object.hasOwn(meta, 'tags')) {
-    if (Array.isArray(meta.tags) && meta.tags.every(tag => typeof tag === 'string' && tag.trim())) {
-      labels.tags = [...new Set(meta.tags.map(tag => tag.trim()))]
-    } else warnings.push('Ignoring tags: expected a list of non-empty strings')
+  const resolve = node => isAlias(node) ? node.resolve(doc) : node
+  const plainType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}`
+  const label = node => {
+    const value = resolve(node)
+    return isScalar(value) && plainType(value, 'str') && typeof value.value === 'string' && value.value.trim()
   }
-  if (Object.hasOwn(meta, 'language')) {
-    if (typeof meta.language === 'string' && meta.language.trim()) labels.language = meta.language.trim()
-    else warnings.push('Ignoring language: expected a non-empty string')
+  if (!isMap(doc.contents)) return labels
+  for (const { key, value } of doc.contents.items) {
+    if (!isScalar(key) || !plainType(key, 'str')) continue
+    if (key.value === 'tags') {
+      const seq = resolve(value)
+      const tags = isSeq(seq) && plainType(seq, 'seq') && seq.items.map(label)
+      if (tags && tags.length && tags.every(Boolean)) labels.tags = [...new Set(tags)]
+      else warnings.push('Ignoring tags: expected a list of non-empty strings')
+    } else if (key.value === 'language') {
+      const language = label(value)
+      if (language) labels.language = language
+      else warnings.push('Ignoring language: expected a non-empty string')
+    }
   }
   return labels
 }
@@ -90,7 +101,7 @@ export function* inspectPosts(root) {
       const source = join(dir, name)
       if (!statSync(source).isFile()) throw new Error(`Expected a regular file: ${name}`)
       const text = readFileSync(source, 'utf8')
-      const { meta, bodyOffset } = metadata(text, name, warnings)
+      const { meta, doc, bodyOffset } = metadata(text, name, warnings)
       if (meta?.published !== true) {
         const reason = meta?.published === false ? null : meta?.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'
         yield { path, date, slug, warnings, status: 'unpublished', reason }
@@ -103,7 +114,7 @@ export function* inspectPosts(root) {
         continue
       }
       owners.set(route, path)
-      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, ...filterMetadata(meta, warnings), body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, ...filterMetadata(doc, warnings), body: text.slice(bodyOffset) }
     } catch (error) {
       yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }
