@@ -29,6 +29,31 @@ test('plans one dated draft from authored blocks, preserving references and mid-
   assert.deepEqual(p.blockers, []); assert.match(p.warnings.join('\n'), /alt text/)
 })
 
+test('reports authored source boundaries even when their content needs manual migration', () => {
+  const p = planArticle(url, page('<iframe src="https://example.org/"></iframe><p>Middle</p><aside>Last note</aside>'))
+  assert.match(p.first, /iframe/); assert.match(p.last, /aside.*Last note/); assert.equal(p.blockers.length, 2)
+})
+
+test('prefers known originals over placeholders and proxy thumbnails', () => {
+  const small = upload.replace('map.png', 'map-300x200.png').replace('https://', 'https://i0.wp.com/')
+  for (const img of [`<a href="${upload}"><img src="${small}"></a>`, `<img src="data:image/gif;base64,AA" data-orig-file="${upload}">`, `<img src="${small}" srcset="${small} 300w, ${upload} 800w">`]) {
+    const p = planArticle(url, page(img)); assert.deepEqual(p.blockers, []); assert.deepEqual(p.media.map(m => m.url), [upload])
+  }
+  assert.match(planArticle(url, page(`<img src="${small}">`)).blockers.join(' '), /thumbnail/)
+})
+
+test('honors HTML base, canonical identity and inline title spacing', () => {
+  const p = planArticle(url, '<base href="https://example.org/"><link rel="canonical" href="/different/">' + page('<img src="/wp-content/uploads/2020/12/map.png">').replace('Functions #1:&nbsp;Intro', '<em>Scala</em>’s<br>type system'))
+  assert.equal(p.title, 'Scala’s type system'); assert.match(p.blockers.join(' '), /Canonical/); assert.deepEqual(p.media, []); assert.deepEqual(p.external, ['https://example.org/wp-content/uploads/2020/12/map.png'])
+})
+
+test('flags lossy HTML and Nuxt-only syntax outside code', () => {
+  const p = planArticle(url, page(`<p>:rocket {{ $doc.title }}</p><pre><a href="${upload}">map</a></pre><p hidden><img src="${upload}"></p><ol reversed start="3"><li value="3">item</li></ol>`))
+  for (const kind of ['syntax', 'inside code', 'hidden', 'numbering']) assert.match(p.blockers.join(' '), new RegExp(kind))
+  assert.deepEqual(p.media, []); assert.doesNotMatch(p.markdown, /map.png/)
+  assert.deepEqual(planArticle(url, page('<pre>:rocket {{ $doc.title }}</pre>')).blockers, [])
+})
+
 test('recognizes owned CDN images and linked-only attachments, disambiguates names', () => {
   const p = planArticle(url, page(`<img src="https://i0.wp.com/makingthematrix.wordpress.com/wp-content/uploads/2020/12/map.png?w=200"><a href="/wp-content/uploads/2011/03/Map.png">Other</a><a href="https://makingthematrix.files.wordpress.com/2020/12/notes.pdf#page=3">Notes</a>`))
   assert.deepEqual(p.media.map(m => m.path.split('/').pop()), ['map.png', 'Map-2.png', 'notes.pdf'])

@@ -7,7 +7,9 @@ import { postRoute } from './post-inputs.mjs'
 const origin = 'https://makingthematrix.wordpress.com'
 const filesHost = 'makingthematrix.files.wordpress.com'
 const types = new Set('a b blockquote br code div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li ol p pre span strong ul'.split(' '))
-const text = node => node.type === 'text' ? node.value : (node.children ?? []).map(text).join(' ')
+const text = node => node.type === 'text' ? node.value : node.tagName === 'br' ? ' ' : (node.children ?? []).map(text).join('')
+const widget = n => /^(?:atatags-|more-\d+$)/.test(n.properties?.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(n.properties?.id) || has(n, 'sharedaddy')
+const thumb = /-\d+x\d+(?=\.[^./]+$)/
 const compact = value => value.replace(/\s+/gu, ' ').trim()
 const has = (node, name) => node.properties?.className?.includes(name)
 function* elements(node) {
@@ -54,9 +56,28 @@ export function planArticle(input, html) {
   const body = one(nodes.filter(n => has(n, 'entry-content')), 'article body')
   const media = new Map(), names = new Set(), external = new Set(), warnings = new Set(), blockers = new Set()
   const mediaDir = `assets/posts/${address.slug}`
+  const all = [...elements(doc)]
+  const base = new URL(all.find(n => n.tagName === 'base' && n.properties.href)?.properties.href ?? address.url, address.url)
+  for (const link of all.filter(n => n.tagName === 'link' && n.properties.rel?.includes('canonical'))) {
+    const canonical = new URL(link.properties.href, base)
+    if (canonical.origin + canonical.pathname.replace(/\/?$/, '/') !== address.url) blockers.add(`Canonical permalink differs: ${canonical.href}`)
+  }
+  const absolute = raw => new URL(raw, base).href
+  function imageSource(p, parent) {
+    const orig = p.dataOrigFile && originalUpload(absolute(p.dataOrigFile))
+    if (orig) return orig
+    const src = p.dataSrc || p.src
+    const owned = src && originalUpload(absolute(src))
+    if (!owned) return src
+    const full = owned.replace(thumb, '')
+    if (full === owned) return src
+    const candidates = [parent?.properties?.href, ...String(p.srcSet || '').split(',').map(s => s.trim().split(/\s+/)[0])]
+    if (candidates.some(s => s && originalUpload(absolute(s)) === full)) return full
+    throw new Error(`Cannot identify the original for thumbnail ${owned}.`)
+  }
   function reference(raw, image) {
     if (!raw) throw new Error('Missing link or image URL.')
-    const url = new URL(raw, address.url)
+    const url = new URL(absolute(raw))
     if (!['https:', 'http:', ...(!image ? ['mailto:', 'tel:'] : [])].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported link protocol or credentials.')
     const original = originalUpload(url)
     if (!original) { external.add(url.href); return url.href }
@@ -75,18 +96,16 @@ export function planArticle(input, html) {
   function clean(node, parent) {
     if (node.type !== 'element') return node.type === 'text' ? [node] : []
     const { tagName: tag, properties: p } = node
-    if (/^(?:atatags-|more-\d+$)/.test(p.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(p.id) || has(node, 'sharedaddy')) return []
-    if (tag === 'svg' && parent?.tagName === 'a' && has(parent, 'wp-block-social-link-anchor') && compact(text(parent))) return []
+    if (widget(node)) return []
+    if (tag === 'svg' && parent?.tagName === 'a' && has(parent, 'wp-block-social-link-anchor') && parent.children.some(sibling => sibling !== node && compact(text(sibling)))) return []
+    if (p.hidden || p.inert || String(p.ariaHidden) === 'true' || /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(p.style || '')) { blockers.add(`Review hidden <${tag}> content.`); return [] }
+    if ((tag === 'pre' || tag === 'code') && [...elements(node)].some(n => ['a', 'img'].includes(n.tagName))) { blockers.add('Review a link or image inside code.'); return [] }
+    if ((tag === 'ol' && p.reversed) || (tag === 'li' && p.value !== undefined)) blockers.add('Review custom list numbering.')
     if (!types.has(tag)) { blockers.add(`Inspect unsupported <${tag}> block${p.src ? `: ${p.src}` : ''}.`); return [] }
     if (p.id || (tag === 'div' && !has(node, 'wp-block-image'))) warnings.add(`Review <${tag}> wrapper or anchor: ${p.id || p.className?.join(' ') || '(unlabelled)'}`)
     try {
       if (tag === 'img') {
-        let src = p.src
-        if (src && originalUpload(new URL(src, address.url))) {
-          const original = p.dataOrigFile || parent?.properties?.href
-          if (original && originalUpload(new URL(original, address.url)) && (p.dataOrigFile || new URL(original, address.url).pathname === new URL(src, address.url).pathname.replace(/-\d+x\d+(?=\.[^.]+$)/, ''))) src = original
-        }
-        node.properties = { src: reference(src, true), alt: p.alt || '' }
+        node.properties = { src: reference(imageSource(p, parent), true), alt: p.alt || '' }
         if (!p.alt?.trim()) warnings.add(`Add alt text if informative: ${node.properties.src}`)
       } else if (tag === 'a') {
         if (!p.href) throw new Error('Anchor has no destination.')
@@ -97,6 +116,14 @@ export function planArticle(input, html) {
       return [{ ...node, children }]
     } catch (error) { blockers.add(error.message); return [] }
   }
+  const blocks = body.children.filter(n => !widget(n) && (n.type === 'element' || (n.type === 'text' && compact(n.value))))
+  function excerpt(n) {
+    if (!n) return '(empty)'
+    const words = n.tagName === 'ul' || n.tagName === 'ol' ? n.children.filter(c => c.tagName === 'li').map(text).join(' / ') : text(n)
+    const note = (compact(words) || n.properties?.src || '').slice(0, 250)
+    return n.tagName ? `<${n.tagName}> ${note}`.trim() : note
+  }
+  const first = excerpt(blocks[0]), last = excerpt(blocks.at(-1))
   const tree = { type: 'root', children: body.children.flatMap(node => clean(node, body)) }
   const mdast = toMdast(tree)
   const headings = mdast.children.filter(n => n.type === 'heading')
@@ -105,6 +132,14 @@ export function planArticle(input, html) {
   const options = { bullet: '-', fences: true }
   const markdown = toMarkdown(mdast, options).trim()
   if (!markdown) blockers.add('No convertible article body.')
-  const excerpt = n => n ? compact(toMarkdown(n, options)).slice(0, 250) : '(empty)'
-  return { ...address, title, mediaDir, media: [...media].map(([url, path]) => ({ url, path })), external: [...external], warnings: [...warnings], blockers: [...blockers], first: excerpt(mdast.children[0]), last: excerpt(mdast.children.at(-1)), markdown }
+  const used = new Set()
+  function inspect(n) {
+    if (n.url) used.add(n.url.split('#')[0])
+    if (n.type === 'text' && /\{\{|(?:^|\s):[a-z][\w-]*/i.test(n.value)) blockers.add('Review literal Nuxt Markdown component or binding syntax in prose; quote it as code.')
+    n.children?.forEach(inspect)
+  }
+  inspect(mdast)
+  const downloads = [...media].filter(([, path]) => used.has('/' + path)).map(([url, path]) => ({ url, path }))
+  if (downloads.length !== media.size) blockers.add('A media reference was lost during Markdown conversion.')
+  return { ...address, title, mediaDir, media: downloads, external: [...external], warnings: [...warnings], blockers: [...blockers], first, last, markdown }
 }
