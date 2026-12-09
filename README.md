@@ -99,6 +99,30 @@ Set `published: true` to include the article in the next build. Changing it back
 
 Use one post at a time. The worked example is [the WordPress introduction](https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/) → [its Markdown draft](_posts/2020-12-08-Programming-With-Functions-1-Introduction.md) and [its four original illustrations](assets/posts/programming-with-functions-1-introduction/).
 
+### Preview and create a draft
+
+From the repository root, give `post:import` a dated URL on **makingthematrix.wordpress.com**. Preview fetches the article HTML but downloads no images and writes nothing:
+
+```sh
+url='https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/'
+npm run post:import -- "$url"
+```
+
+Check **First** and **Last** against the original, then check **Copy locally** and **Keep remote**. For the example above, expect the opening YouTube/Twitter/Medium links, the closing subtitles invitation, four uploads and 18 remote destinations. This article already exists here: seeing its filename and media folder listed as **Blocked** is correct. Do not remove them to try the command.
+
+For a **new, unclaimed** article, review the warnings and run the following with the same URL. Replace `ID_FROM_PREVIEW` with the printed 64-character ID. The ID is optional, but using it ensures the title, body and reference plan have not changed between preview and apply. It is not a checksum of the remote media bytes.
+
+```sh
+npm run post:import -- "$url" --apply --expect ID_FROM_PREVIEW
+npm run content:check
+```
+
+`--apply` always creates an unpublished Markdown file. A **Review** line asks for an editorial check (for example, supply alt text); a **Blocked** line prevents creation. The importer recognizes this blog’s article markup and original PNG, JPEG, GIF, WebP and PDF uploads, including linked-only files. It leaves remote images and ordinary external links alone. Unsupported markup such as an iframe, an uncertain original image, or a changed WordPress theme may require manual migration. The importer does not guess the missing content. It limits HTML to 4 MiB and media to 100 files, 32 MiB each and 128 MiB total. Failed downloads do not install a partial draft. It never publishes or deploys.
+
+### Manual migration and final checks
+
+Use the steps below when a page needs manual migration. For an automatically imported draft, use them as an editorial checklist, particularly the isolated preview in step 5.
+
 1. **Use the original address to name the file.** From `/2020/12/08/programming-with-functions-1-introduction/`, take `2020-12-08` and capitalize each hyphen-separated word: `_posts/2020-12-08-Programming-With-Functions-1-Introduction.md`. The lowercase final segment (the *slug*) is the future blog address, regardless of date. Check `_posts/` for that slug, including drafts, before creating anything. If another article or media folder already claims it, stop rather than overwrite. Don’t use `post:new` here: it uses today’s date.
 2. **Find the authored material in the original page.** In the browser, inspect the article title (`h1.entry-title` on this blog) and its body (`.entry-content`). Note the first and last authored blocks. In the example the first block is a list of YouTube, Twitter and Medium links; the last is the italic invitation to help translate the subtitles. The `atatags-…` ad block comes next. Keep everything authored, including links that appear as icons. Omit the ad, share/rating widgets, related posts, navigation and comments. Other posts may use different markup or have an ad mid-article: confirm the last paragraph visually instead of cutting at the first mention of an ad. A reader-mode copy alone can miss the opening links.
 3. **Make an unpublished Markdown copy.** Follow the [existing post format](_posts/2026-03-26-Scala-Learning-Roadmap.md), but use `published: false`. Put the displayed title (punctuation included) in the quoted `title` field, not in a second heading. Convert only the authored body. Preserve its wording, heading hierarchy, lists, quotes, code, intentional line breaks, captions and link destinations. Optional shortcut: save just the selected body as `body.html` outside the repository and run `pandoc -f html -t commonmark --wrap=none body.html -o body.md`. Review the result; do not paste WordPress scripts, styling or share buttons into the post.
