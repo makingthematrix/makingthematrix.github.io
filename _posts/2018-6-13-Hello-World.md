@@ -1,5 +1,7 @@
 ---
 layout: post
+tags: [programming]
+language: English
 title: 'Hello, world!'
 published: false
 ---

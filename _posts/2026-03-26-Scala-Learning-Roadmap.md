@@ -1,5 +1,7 @@
 ---
 layout: post
+tags: [programming]
+language: English
 title: 'Scala Learning Roadmap'
 published: true
 ---

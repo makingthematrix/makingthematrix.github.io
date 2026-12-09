@@ -1,5 +1,7 @@
 ---
 layout: post
+tags: [programming]
+language: English
 title: 'Programming with Functions #1: Introduction'
 published: false
 ---
