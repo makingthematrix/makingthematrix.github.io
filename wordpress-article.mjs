@@ -5,7 +5,9 @@ import { toMarkdown } from 'mdast-util-to-markdown'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkMDC from 'remark-mdc'
-import { srcsetUrls } from './srcset.mjs'
+import remarkGfm from 'remark-gfm'
+import remarkEmoji from 'remark-emoji'
+import { checkedSrcsetUrls } from './srcset.mjs'
 import { postRoute } from './post-inputs.mjs'
 
 const origin = 'https://makingthematrix.wordpress.com'
@@ -17,13 +19,15 @@ const thumb = /-\d+x\d+(?=\.[^./]+$)/
 const compact = value => value.replace(/\s+/gu, ' ').trim()
 const has = (node, name) => node.properties?.className?.includes(name)
 const commonmark = unified().use(remarkParse)
-const nuxtMarkdown = unified().use(remarkParse).use(remarkMDC)
+const nuxtMarkdown = unified().use(remarkParse).use(remarkMDC).use(remarkGfm).use(remarkEmoji)
+const formatting = new Set('div section p span strong b em i'.split(' '))
+const substantive = n => n.type === 'text' ? Boolean(compact(n.value)) : !formatting.has(n.tagName) || n.children.some(substantive)
 const semantics = tree => JSON.stringify(tree, (key, value) => key === 'position' ? undefined : value)
 const hidden = ({properties: p}) => p && (p.hidden || p.inert || String(p.ariaHidden).toLowerCase() === 'true' || /(?:display\s*:\s*none|visibility\s*:\s*hidden)/i.test(p.style || ''))
-function* elements(node, visibleOnly = false) {
-  if (visibleOnly && hidden(node)) return
+function* elements(node, skip) {
+  if (skip?.(node)) return
   if (node.type === 'element') yield node
-  for (const child of node.children ?? []) yield* elements(child, visibleOnly)
+  for (const child of node.children ?? []) yield* elements(child, skip)
 }
 function one(nodes, what) {
   if (nodes.length !== 1) throw new Error(`Expected one ${what}; found ${nodes.length}. Inspect the source manually.`)
@@ -60,22 +64,28 @@ export const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${o
 export function planArticle(input, html, responseUrl = input) {
   const address = postAddress(input)
   const doc = fromParse5(parse(html))
-  const article = one([...elements(doc)].filter(n => n.tagName === 'article' && [...elements(n)].some(el => has(el, 'entry-content'))), 'article with an entry-content body')
-  const nodes = [...elements(article)]
+  const article = one([...elements(doc, widget)].filter(n => n.tagName === 'article' && [...elements(n, widget)].some(el => has(el, 'entry-content'))), 'article with an authored entry-content body')
+  const nodes = [...elements(article, widget)]
   const heading = one(nodes.filter(n => n.tagName === 'h1' && has(n, 'entry-title')), 'article title')
   const body = one(nodes.filter(n => has(n, 'entry-content')), 'article body')
-  const media = new Map(), names = new Set(), external = new Set(), warnings = new Set(), blockers = new Set()
+  const media = new Map(), names = new Set(), warnings = new Set(), blockers = new Set()
   const mediaDir = `assets/posts/${address.slug}`
   const all = [...elements(doc)]
-  const visible = new Set(elements(doc, true))
+  const visible = new Set(elements(doc, hidden))
+  const removedWidget = new WeakSet()
   function authored(node, parent) {
     if (node.type !== 'element') return node.type === 'text' ? [node] : []
-    if (widget(node)) return []
+    if (widget(node)) { removedWidget.add(node); return [] }
     if (node.tagName === 'svg' && has(parent, 'wp-block-social-link-anchor') && parent.children.some(sibling => sibling !== node && compact(text(sibling)))) return []
     if (!visible.has(node)) { blockers.add(`Review hidden <${node.tagName}> content.`); return [] }
     const children = node.children.flatMap(child => authored(child, node))
-    const wrapper = ['div', 'span', 'p', 'li', 'ul', 'ol'].includes(node.tagName) || (node.tagName === 'section' && children.length < node.children.length)
-    if (wrapper && !children.some(n => n.type === 'element' || compact(text(n)))) return []
+    if (node.children.some(child => removedWidget.has(child))) {
+      removedWidget.add(node)
+      if (formatting.has(node.tagName) && !children.some(substantive)) {
+        const spaces = children.map(text).join('')
+        return spaces ? [{ type: 'text', value: spaces }] : []
+      }
+    }
     return [{ ...node, children }]
   }
   const title = compact(authored(heading, article).map(text).join(''))
@@ -92,28 +102,32 @@ export function planArticle(input, html, responseUrl = input) {
   }
   const absolute = raw => new URL(raw, base).href
   function imageSource(p, parent) {
-    const orig = p.dataOrigFile && originalUpload(absolute(p.dataOrigFile))
-    if (orig) return orig
-    const src = p.dataSrc || p.src
-    const candidates = [...srcsetUrls(p.dataSrcset || p.srcSet || '')].map(absolute)
-    const owned = src && originalUpload(absolute(src))
-    const originals = new Set(candidates.map(candidate => originalUpload(candidate) || candidate))
-    const families = new Set([...originals].map(candidate => uploadKey(candidate).replace(thumb, '')))
-    if (families.size > 1) throw new Error('Cannot choose among distinct responsive image candidates.')
-    const responsive = [...families][0]
-    if (owned && responsive && uploadKey(owned).replace(thumb, '') !== responsive) throw new Error('Fallback and responsive images point to different originals.')
-    const full = responsive || uploadKey(owned)?.replace(thumb, '')
-    if (!full) return src
-    const linked = parent?.properties?.href && originalUpload(absolute(parent.properties.href))
-    for (const candidate of [owned, ...originals, linked]) if (uploadKey(candidate) === full) return candidate
-    throw new Error(`Cannot identify the original for thumbnail ${src || full}.`)
+    const direct = raw => originalUpload(absolute(raw)) || absolute(raw)
+    const declared = p.dataOrigFile && direct(p.dataOrigFile)
+    const variants = [p.srcSet, p.dataSrcset].flatMap(set => [...checkedSrcsetUrls(set)].map(direct))
+    const fallbacks = [...new Set([p.src, p.dataSrc].filter(Boolean).map(direct))]
+    if (!declared && !variants.length && fallbacks.length === 1 && !originalUpload(fallbacks[0])) return fallbacks[0]
+    const placeholder = url => url === `${origin}/placeholder.gif` || ((declared || p.dataSrc) && /^data:image\/gif;/i.test(url))
+    const candidates = [declared, ...fallbacks.filter(url => !placeholder(url)), ...variants].filter(Boolean)
+    const key = candidate => uploadKey(originalUpload(candidate)) || candidate
+    const family = candidate => {
+      const u = new URL(key(candidate)); u.pathname = u.pathname.replace(thumb, ''); return u.href
+    }
+    const families = new Set(candidates.map(family))
+    if (families.size > 1) throw new Error('Fallback and responsive image candidates point to different originals.')
+    if (!families.size) throw new Error('Cannot identify the original image.')
+    const [full] = families
+    const href = parent?.properties?.href
+    if (href) candidates.push(direct(href))
+    for (const candidate of candidates) if (key(candidate) === full) return candidate
+    throw new Error(`Cannot identify the original for thumbnail ${candidates[0]}.`)
   }
   function reference(raw, image) {
     if (!raw) throw new Error('Missing link or image URL.')
     const url = new URL(absolute(raw))
     if (!['https:', 'http:', ...(!image ? ['mailto:', 'tel:'] : [])].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported link protocol or credentials.')
     const original = originalUpload(url)
-    if (!original) { external.add(url.href); return url.href }
+    if (!original) return url.href
     const key = uploadKey(original)
     if (!media.has(key)) {
       const basename = decodeURIComponent(new URL(original).pathname.split('/').pop())
@@ -131,7 +145,7 @@ export function planArticle(input, html, responseUrl = input) {
     if (node.type !== 'element') return node.type === 'text' ? [node] : []
     const { tagName: tag, properties: p } = node
     if ((tag === 'pre' || tag === 'code') && [...elements(node)].some(n => ['a', 'img'].includes(n.tagName))) { blockers.add('Review a link or image inside code.'); return [] }
-    if ((tag === 'ol' && (p.reversed || (p.type && p.type !== '1') || p.start < 0 || p.start > 999999999)) || (tag === 'li' && p.value !== undefined)) blockers.add('Review custom list numbering.')
+    if ((tag === 'ol' && (p.reversed || (p.type && p.type !== '1') || p.start < 0 || p.start > 999999999)) || (tag === 'li' && (p.value !== undefined || (p.type && p.type !== '1')))) blockers.add('Review custom list numbering.')
     if (!types.has(tag)) { blockers.add(`Inspect unsupported <${tag}> block${p.src ? `: ${p.src}` : ''}.`); return [] }
     if (p.id || (tag === 'div' && !has(node, 'wp-block-image'))) warnings.add(`Review <${tag}> wrapper or anchor: ${p.id || p.className?.join(' ') || '(unlabelled)'}`)
     try {
@@ -146,7 +160,8 @@ export function planArticle(input, html, responseUrl = input) {
         if (linked && thumb.test(linked)) {
           const images = [...elements(node)].filter(n => n.tagName === 'img')
           const original = images.length === 1 && imageSource(images[0].properties, node)
-          if (original && uploadKey(originalUpload(absolute(original))) === uploadKey(linked).replace(thumb, '')) target = original
+          if (new URL(absolute(target)).hash) blockers.add(`Review thumbnail link fragment before mapping it to the full-size image: ${target}`)
+          else if (original && uploadKey(originalUpload(absolute(original))) === uploadKey(linked).replace(thumb, '')) target = original
           else blockers.add(`Review thumbnail link destination: ${target}`)
         }
         properties = { href: reference(target, false), ...(p.title ? { title: p.title } : {}) }
@@ -156,7 +171,7 @@ export function planArticle(input, html, responseUrl = input) {
       return [{ ...node, properties, children }]
     } catch (error) { blockers.add(error.message); return [] }
   }
-  const blocks = content.filter(n => n.type === 'element' || compact(n.value))
+  const blocks = content.filter(substantive)
   function excerpt(n) {
     if (!n) return '(empty)'
     const words = n.tagName === 'ul' || n.tagName === 'ol' ? n.children.filter(c => c.tagName === 'li').map(text).join(' / ') : text(n)
@@ -175,10 +190,10 @@ export function planArticle(input, html, responseUrl = input) {
   const headings = mdast.children.filter(n => n.type === 'heading')
   const firstLevel = headings.reduce((min, n) => Math.min(min, n.depth), 6)
   for (const h of headings) h.depth = Math.min(6, h.depth - firstLevel + 2)
-  const options = { bullet: '-', fences: true }
+  const options = { bullet: '-', fences: true, incrementListMarker: false }
   const markdown = toMarkdown(mdast, options).trim()
   if (!markdown) blockers.add('No convertible article body.')
-  const rendered = nuxtMarkdown.parse(markdown)
+  const rendered = nuxtMarkdown.runSync(nuxtMarkdown.parse(markdown))
   if (semantics(rendered) !== semantics(commonmark.parse(markdown))) blockers.add('Nuxt Markdown syntax changes this draft; review prose and image labels or quote literal syntax as code.')
   const retained = []
   function inspect(n) {
@@ -190,5 +205,5 @@ export function planArticle(input, html, responseUrl = input) {
   const used = new Set(retained.map(([, url]) => url))
   const paths = new Set([...used].map(url => url.split('#')[0]))
   const downloads = [...media.values()].filter(({ path }) => paths.has('/' + path))
-  return { ...address, title, mediaDir, media: downloads, external: [...external].filter(url => used.has(url)), warnings: [...warnings], blockers: [...blockers], first, last, markdown }
+  return { ...address, title, mediaDir, media: downloads, external: [...used].filter(url => /^(https?:|mailto:|tel:)/i.test(url)), warnings: [...warnings], blockers: [...blockers], first, last, markdown }
 }

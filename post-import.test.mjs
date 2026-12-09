@@ -348,6 +348,62 @@ test('counts lost reference occurrences even if the destination survives elsewhe
   assert.match(p.blockers.join(' '), /reference/i); assert.deepEqual(p.external, [video]); assert.deepEqual(p.media.map(m => m.url), [upload])
 })
 
+test('planner checks GFM syntax and emoji transforms, including newly generated links', () => {
+  for (const prose of ['Write ~~old~~ here', 'www.example.org', ':+1:']) {
+    assert.match(planArticle(url, page(`<p>${prose}</p>`)).blockers.join(' '), /syntax/)
+    assert.deepEqual(planArticle(url, page(`<code>${prose}</code>`)).blockers, [])
+  }
+  const p = planArticle(url, page('<p>Write ~~old~~ at www.example.org :+1:.</p>'))
+  assert.deepEqual(p.external, ['http://www.example.org']); assert.match(p.blockers.join(' '), /reference/)
+})
+
+test('whitespace-only formatting preserves word boundaries and preformatted indentation', () => {
+  const p = planArticle(url, page('<p>Read<span> </span>this</p><pre><code>if ok:\n<span>    </span>run()</code></pre>'))
+  assert.deepEqual(p.blockers, []); assert.match(p.markdown, /Read this/); assert.ok(p.markdown.includes('if ok:\n    run()'))
+})
+
+test('empty numbered items and per-item Roman markers cannot disappear before validation', () => {
+  for (const li of ['<li value="8"></li>', '<li type="I">First</li>']) {
+    const p = planArticle(url, page(`<ol>${li}<li>Next</li></ol>`)); assert.match(p.blockers.join(' '), /numbering/)
+  }
+  const p = planArticle(url, page('<ol><li></li><li>Next</li></ol>')); assert.deepEqual(p.blockers, []); assert.match(p.markdown, /^1\.\s*\n1\. Next$/)
+})
+
+test('widget-only formatting wrappers do not extend the source boundary', () => {
+  const widget = '<p><strong><em><span class="sharedaddy">Share</span></em></strong></p>'
+  const p = planArticle(url, page(widget+'<p>End</p>'+widget)); assert.deepEqual(p.blockers, []); assert.equal(p.first, '<p> End'); assert.equal(p.last, p.first)
+})
+
+test('widgets cannot supply article containers or make the real title and body ambiguous', () => {
+  const fake = '<aside id="jp-relatedposts"><h1 class="entry-title">Fake</h1><div class="entry-content">Related post</div></aside>'
+  assert.throws(() => planArticle(url, `<article><h1 class="entry-title">Title</h1>${fake}</article>`), /article/)
+  const p = planArticle(url, page('<p>Real body</p>').replace('</article>', fake+'</article>')); assert.deepEqual(p.blockers, []); assert.equal(p.title, 'Functions #1: Intro'); assert.equal(p.markdown, 'Real body')
+})
+
+test('invalid srcset descriptors block image selection instead of replacing the visible fallback', () => {
+  for (const set of [`${upload} invalid`, `${upload} 1x 300w`, `${upload} 0w`, `${upload} 1x, ${upload} 1x`]) {
+    const p = planArticle(url, page(`<img src="${externalImage}" srcset="${set}">`)); assert.match(p.blockers.join(' '), /descriptor/); assert.deepEqual(p.media, [])
+  }
+})
+
+test('responsive variants must agree with a non-placeholder external fallback', () => {
+  const remote = 'https://example.org/map.png'
+  for (const attrs of [`srcset="${upload} 2x"`, `data-src="${upload}"`, `srcset="${remote} 1x" data-srcset="${upload} 2x"`]) {
+    const p = planArticle(url, page(`<img src="${remote}" ${attrs}>`)); assert.match(p.blockers.join(' '), /responsive/); assert.deepEqual(p.media, [])
+  }
+  const valid = planArticle(url, page(`<img src="${remote}" srcset="${remote.replace('.png','-300x200.png')} 2x">`)); assert.deepEqual(valid.blockers, []); assert.deepEqual(valid.external, [remote]); assert.deepEqual(valid.media, [])
+})
+
+test('thumbnail crop fragments require review rather than silently pointing at the uncropped original', () => {
+  const small = upload.replace('.png', '-300x200.png'), p = planArticle(url, page(`<a href="${small}#xywh=10,10,40,40"><img src="${small}" data-orig-file="${upload}"></a>`))
+  assert.match(p.blockers.join(' '), /fragment/)
+})
+
+test('two items at the largest CommonMark list start remain separate numbered items', () => {
+  const p = planArticle(url, page('<ol start="999999999"><li>First</li><li>Next</li></ol>'))
+  assert.deepEqual(p.blockers, []); assert.equal(p.markdown, '999999999. First\n999999999. Next')
+})
+
 test('recognizes owned CDN images and linked-only attachments, disambiguates names', () => {
   const p = planArticle(url, page(`<img src="https://i0.wp.com/makingthematrix.wordpress.com/wp-content/uploads/2020/12/map.png?w=200"><a href="/wp-content/uploads/2011/03/Map.png">Other</a><a href="https://makingthematrix.files.wordpress.com/2020/12/notes.pdf#page=3">Notes</a>`))
   assert.deepEqual(p.media.map(m => m.path.split('/').pop()), ['map.png', 'Map-2.png', 'notes.pdf'])
