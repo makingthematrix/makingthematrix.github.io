@@ -77,7 +77,7 @@ A correctly-defined type is a piece of information that can help us avoid many e
 
 That’s it for today. Thank you for watching. In the next video we will talk about pattern matching – a feature which can let us write very powerful code if we defined our types well – and about smart constructors, and sealed traits. As always, if you have any questions or want to contact me for another reason, you can just leave a comment below. Or you can also find me on Twitter.
 
-- [Scala collections library](https://www.scala-lang.org/api/current/scala/collection/index.html) — Just browse through it. The most important classes are probably Seq, Set, and Map. Write some simple programs with their methods. Experiment. Have fun. 
+- [Scala collections library](https://www.scala-lang.org/api/current/scala/collection.html) — Just browse through it. The most important classes are probably Seq, Set, and Map. Write some simple programs with their methods. Experiment. Have fun. 
 - [Scala with Cats](https://underscore.io/books/scala-with-cats/) by Noel Welsh and Dave Gurnell — Be aware the book quickly goes from simple to very advanced stuff.
 - [Creative Scala](https://www.creativescala.org/) by Noel Welsh — This book is more beginner-friendly, but it still focuses on FP from the very start. 
 
