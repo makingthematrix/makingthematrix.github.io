@@ -103,10 +103,11 @@ async function inspect(root, output, files, origin) {
     const doc = documentInfo(htmlNodes(missing.body.toString()), path)
     const main = doc.nodes.find(n => n.tagName === 'main')
     const nav = doc.nodes.find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Main')
+    const footer = doc.nodes.find(n => n.tagName === 'footer')
     const destinations = await checkLinks(path, doc)
     const linksTo = (container, route) => container && elements(container).some(n => n.tagName === 'a' && destinations.get(attr(n, 'href')) === route)
     if (!main || !elements(main).some(n => n.tagName === 'h1' && text(n).trim() === 'Page not found') || !linksTo(main, '/')) errors.add(`${path}: 404 page must show Page not found and a link home`)
-    if (!linksTo(nav, '/about/') || !doc.nodes.some(n => n.tagName === 'header') || !doc.nodes.some(n => n.tagName === 'footer')) errors.add(`${path}: 404 page is missing the shared navigation or footer`)
+    if (!nav || !linksTo(footer, '/about/') || !doc.nodes.some(n => n.tagName === 'header')) errors.add(`${path}: 404 page is missing the shared navigation or footer`)
   }
   const missingPath = `/blog/missing-${randomUUID()}/`
   try { await checkNotFound(missingPath) } catch (err) { errors.add(`${missingPath}: ${err.message}`) }

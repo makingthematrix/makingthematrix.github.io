@@ -41,11 +41,11 @@ Similarly, we have other methods, like `map, flatMap, foreach, fold... traverse 
 
 A function is a piece of code that takes arguments and produces a result. When we talk about total and partial functions, it means that we are interested in the type of the argument and whether we can produce a result from it. Or we can say that we are interested in the function’s domain, in a more computer-sciency language. I think the easiest way to explain what is, is with examples.
 
-Let’s say we have a multiplication function, 
+Let’s say we have a multiplication function, 
 
 `def mul(x: Int, y: Int): Int = x * y`
 
-It takes two integers,` x` and `y`, and produces a third integer — the result of multiplying `x` and `y`.  Our multiplication function is total: You can provide any two integers to it and you will obtain a result of the declared type — Int as well.\
+It takes two integers,` x` and `y`, and produces a third integer — the result of multiplying `x` and `y`.  Our multiplication function is total: You can provide any two integers to it and you will obtain a result of the declared type — Int as well.\
 But how about division? Let’s say we have another function, div, which looks like this:
 
 `def div(x: Int, y: Int): Int = x / y`
@@ -69,7 +69,7 @@ There are two ways to turn a partial function into a total one. One is to simply
 
 `def div(x: Int, y: Int): Double = x.toDouble / y.toDouble`
 
-The type `Double`, named that way for historical reasons, long forgotten by almost everyone, represents rational numbers — not only integers, but also fractions, but only down to a certain number of zeros after the dot. And on top of that we have two constants — `Infinity` and `-Infinity` — and one magic not-a-number number:  `NaN`.
+The type `Double`, named that way for historical reasons, long forgotten by almost everyone, represents rational numbers — not only integers, but also fractions, but only down to a certain number of zeros after the dot. And on top of that we have two constants — `Infinity` and `-Infinity` — and one magic not-a-number number:  `NaN`.
 
 If `y == 0`, and `x > 0`, we will get `Infinity` as the result. Similarly, if `x < 0` we will get `-Infinity`, and if `x == 0`, we will get `NaN`. That virtually solves all our problems, but it also forces us to deal with a result type that is more flexible that we might have wanted. What if we actually wanted to use the div function only for integers which can be divided without a remainder, and any other outcome should be treated as an error? That’s how the other, better way works: it turns a partial function into a total one using types to better describe what the function can accept as arguments, and what it returns. We will discuss that in one of the next chapters.
 
@@ -79,8 +79,8 @@ A correctly-defined type is a piece of information that can help us avoid many e
 
 That’s it for today. Thank you for watching. In the next video we will talk about pattern matching – a feature which can let us write very powerful code if we defined our types well – and about smart constructors, and sealed traits. As always, if you have any questions or want to contact me for another reason, you can just leave a comment below. Or you can also find me on Twitter.
 
-- [Scala collections library](https://www.scala-lang.org/api/current/scala/collection.html) — Just browse through it. The most important classes are probably Seq, Set, and Map. Write some simple programs with their methods. Experiment. Have fun. 
+- [Scala collections library](https://www.scala-lang.org/api/current/scala/collection.html) — Just browse through it. The most important classes are probably Seq, Set, and Map. Write some simple programs with their methods. Experiment. Have fun. 
 - [Scala with Cats](https://underscore.io/books/scala-with-cats/) by Noel Welsh and Dave Gurnell — Be aware the book quickly goes from simple to very advanced stuff.
-- [Creative Scala](https://www.creativescala.org/) by Noel Welsh — This book is more beginner-friendly, but it still focuses on FP from the very start. 
+- [Creative Scala](https://www.creativescala.org/) by Noel Welsh — This book is more beginner-friendly, but it still focuses on FP from the very start. 
 
 *If you want to help me translating the video’s subtitles,&#x20;*[*here you can download their English version*](https://drive.google.com/file/d/1YC2QZup5JKSW0PjsjBU0xvp386ut2i0z/view?usp=sharing)*, and then please find me on Twitter:&#x20;*[*@makingthematrix*](https://twitter.com/makingthematrix)*.*

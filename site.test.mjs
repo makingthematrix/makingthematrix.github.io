@@ -351,7 +351,7 @@ test('a fresh build serves the selected homepage without replacing existing rout
     const html = readFileSync(join(output, 'index.html'), 'utf8')
     const main = html.match(/<main>([\s\S]*?)<\/main>/)?.[1]
     assert.ok(main?.includes(`data-layout="${choice || 'docs'}"`), `wrong homepage for ${choice}`)
-    for (const href of ['/blog/', '/signals3/']) assert.ok(main.includes(`href="${href}"`))
+    for (const href of ['href="/blog/', 'href="/signals3/"']) assert.ok(main.includes(href), `missing ${href} on ${choice || 'docs'}`)
     for (const path of ['blog/index.html', 'about/index.html']) {
       const page = readFileSync(join(output, path), 'utf8')
       assert.match(page, /<aside[^>]*aria-label="Site directory"/)

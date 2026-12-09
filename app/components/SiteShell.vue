@@ -22,12 +22,11 @@ function avatarMedia(width) {
         makingthematrix
       </NuxtLink>
       <nav aria-label="Main">
-        <NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink>
         <ThemeToggle />
       </nav>
     </header>
     <main><slot /></main>
-    <footer>To Be Done</footer>
+    <footer><NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink></footer>
   </div>
 </template>
 

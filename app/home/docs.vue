@@ -4,7 +4,7 @@ import copy from '../../content/pages/home.md'
 
 <template>
   <FieldGuidePage class="home docs" data-layout="docs">
-    <p class="overline">Makingthematrix / Field guide</p>
+    <p class="overline">Makingthematrix / Home</p>
     <PageIntro :copy="copy" />
   </FieldGuidePage>
 </template>

@@ -55,6 +55,30 @@ function compare(a, b) {
   return a < b ? -1 : a > b ? 1 : 0
 }
 
+function contentWarnings(root, path) {
+  let text
+  try {
+    text = readFileSync(join(root, path), 'utf8')
+  } catch {
+    return []
+  }
+  const warnings = []
+  const lines = text.split('\n')
+  let first = 0, count = 0
+  for (const [index, line] of lines.entries()) {
+    const found = line.split('\u00a0').length - 1
+    if (found) {
+      first ||= index + 1
+      count += found
+    }
+  }
+  if (count) warnings.push(`non-breaking space (line ${first}, ${count} occurrence${count === 1 ? '' : 's'})`)
+  for (const [index, line] of lines.entries()) {
+    if (/!\[\]\(/.test(line)) warnings.push(`image with empty alt text (line ${index + 1})`)
+  }
+  return warnings
+}
+
 function postRows(root) {
   const rows = []
   const conflicts = new Set()
@@ -68,6 +92,7 @@ function postRows(root) {
         add('ERROR', post.message)
       }
       for (const warning of post.warnings) add('WARN', warning)
+      if (post.status !== 'error') for (const warning of contentWarnings(root, post.path)) add('WARN', warning)
     }
   } catch (error) {
     rows.push({ group: 'Posts', path: '_posts/', date: '', status: 'ERROR', detail: `cannot inspect posts (${error.code ?? 'read failed'})` })

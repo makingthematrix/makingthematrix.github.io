@@ -11,6 +11,7 @@ import { parse as parseYaml } from 'yaml'
 import { crc32 } from 'node:zlib'
 import { parseMarkdown } from '@nuxtjs/mdc/runtime'
 import { importPost, installDraft } from './post-import.mjs'
+import { applyBlogConvention } from './post-labels.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
 
@@ -68,21 +69,31 @@ function draftHeader(root, name) {
   return parseYaml(/^---\n([\s\S]*?)\n---\n/.exec(text)[1])
 }
 
-test('imports exactly the optional labels supplied, as YAML strings in the unpublished draft', async () => {
+test('imports the optional labels supplied, defaulting omitted ones from the source blog convention', async () => {
   for (const [flags, labels] of [
-    [{}, {}],
-    [{ tags: ' programming, scala,programming, 2026, true, C# ' }, { tags: ['programming', 'scala', '2026', 'true', 'C#'] }],
-    [{ language: ' Português do Brasil ' }, { language: 'Português do Brasil' }],
+    [{}, { tags: ['programming'], language: 'English' }],
+    [{ tags: ' programming, scala,programming, 2026, true, C# ' }, { tags: ['programming', 'scala', '2026', 'true', 'C#'], language: 'English' }],
+    [{ language: ' Português do Brasil ' }, { language: 'Português do Brasil', tags: ['programming'] }],
     [{ tags: 'new: tag, "quoted"', language: 'No' }, { tags: ['new: tag', '"quoted"'], language: 'No' }],
   ]) {
     using tmp = fixture()
     const { options, lines } = setup()
     const preview = await importPost(tmp.path, url, { ...options, ...flags })
     for (const [key, value] of Object.entries(labels)) assert.ok(lines[0].split('\n').includes(`${key}: ${JSON.stringify(value)}`))
+    const defaulted = ['tags', 'language'].filter(key => flags[key] === undefined)
+    if (defaulted.length) assert.ok(lines[0].split('\n').includes(`Labels applied from the makingthematrix blog's convention: ${defaulted.join(', ')}`))
     assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
     await importPost(tmp.path, url, { ...options, ...flags, apply: true, expect: preview.id })
     assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', title: preview.plan.title, published: false, ...labels })
   }
+})
+
+test('per-blog conventions supply default labels; explicit flags override field by field', () => {
+  assert.deepEqual(applyBlogConvention({}, 'makingthematrix'), { labels: { tags: ['programming'], language: 'English' }, defaulted: ['tags', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'zabierzswegolwa'), { labels: { tags: ['francuski'], language: 'Polish' }, defaulted: ['tags', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({ tags: ['scala'] }, 'makingthematrix'), { labels: { tags: ['scala'], language: 'English' }, defaulted: ['language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({ tags: ['notes'], language: 'Polski' }, 'zabierzswegolwa'), { labels: { tags: ['notes'], language: 'Polski' }, defaulted: [], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'a-future-blog'), { labels: {}, defaulted: [], recorded: false })
 })
 
 test('preview ID pins normalized tags and language before media downloads or writes', async () => {
@@ -90,9 +101,11 @@ test('preview ID pins normalized tags and language before media downloads or wri
   const { options, requests } = setup()
   const flags = { tags: 'programming,scala', language: 'English' }
   const preview = await importPost(tmp.path, url, { ...options, ...flags })
-  for (const changes of [{ tags: 'scala' }, { language: 'Polski' }, { tags: undefined }, { language: undefined }]) {
+  for (const changes of [{ tags: 'scala' }, { language: 'Polski' }, { tags: undefined }]) {
     await assert.rejects(importPost(tmp.path, url, { ...options, ...flags, ...changes, apply: true, expect: preview.id }), /differs/)
   }
+  const same = await importPost(tmp.path, url, { ...options, ...flags, language: undefined })
+  assert.equal(same.id, preview.id)
   assert.ok(requests.every(destination => destination === url))
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
   await importPost(tmp.path, url, { ...options, tags: ' programming, scala,scala ', language: ' English ', apply: true, expect: preview.id })
@@ -132,6 +145,15 @@ test('uses the final document URL and declared charset when planning', async () 
   const { plan } = await importPost(tmp.path, url, { request, print: () => {} })
   assert.match(plan.markdown, /Café/); assert.deepEqual(plan.external, [`${blog}/2020/12/08/notes.pdf`])
   await assert.rejects(importPost(tmp.path, url, { request: async () => new Response(Buffer.from([0xff]), { headers: { 'content-type': 'text/html' } }) }), /encoded data/)
+})
+
+test('non-breaking spaces become standard spaces in every imported text', () => {
+  const html = `<p>Foo&nbsp;bar\u00a0baz</p><pre><code>a\u00a0b</code></pre><figure><img src="${upload}" alt="map\u00a0of\u00a0Paris"></figure>`
+  const p = planArticle(url, page(html))
+  assert.ok(!p.markdown.includes('\u00a0'), p.markdown)
+  assert.match(p.markdown, /Foo bar baz/)
+  assert.match(p.markdown, /```\na b\n```/)
+  assert.match(p.markdown, /map of Paris/)
 })
 
 test('installation failure cleans owned directories and never removes a competing edit', () => {
@@ -416,7 +438,7 @@ test('the Scrawl featured title and background illustration become the draft ope
   assert.ok(plan.warnings.some(w => /Add alt text.*se-mettre-1/.test(w)))
   await importPost(tmp.path, lesson, { apply: true, expect: id, print: () => {}, request })
   const draft = readFileSync(join(tmp.path, '_posts/2015-12-15-Se-Mettre-1.md'), 'utf8')
-  assert.match(draft, /^---\nlayout: post\ntitle: "se mettre \(1\)"\npublished: false\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
+  assert.match(draft, /^---\nlayout: post\ntitle: "se mettre \(1\)"\npublished: false\ntags: \["francuski"\]\nlanguage: "Polish"\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
   assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/se-mettre-1/cover.png')), png)
 })
 
@@ -619,7 +641,7 @@ test('WordPress code paragraphs render as individual fenced examples with their 
   assert.deepEqual(body.children.map(n => n.tag), ['p', 'pre', 'pre', 'pre', 'p'])
   assert.deepEqual(body.children.filter(n => n.tag === 'pre').map(n => n.children[0].children[0].value), [
     'for (cat in cats) {\n  if (black(cat)) add(cat)\n}\n',
-    'val names =\u00a0\n  cats.map(_.name)\n\nval kept = cats.collect {\n  case c => c.name\n}\n',
+    'val names = \n  cats.map(_.name)\n\nval kept = cats.collect {\n  case c => c.name\n}\n',
     'example:\n    ```\n:+1: {{ $doc.title }}\n\n',
   ])
   assert.ok(p.markdown.includes('example:\n\t```\n'))

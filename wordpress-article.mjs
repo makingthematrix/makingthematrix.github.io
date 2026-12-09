@@ -18,6 +18,7 @@ const text = node => node.type === 'text' ? node.value : node.tagName === 'br' ?
 const widget = n => /^(?:atatags-|more-\d+$)/.test(n.properties?.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(n.properties?.id) || has(n, 'sharedaddy')
 const thumb = /-\d+x\d+(?=\.[^./]+$)/
 const compact = value => value.replace(/\s+/gu, ' ').trim()
+const space = value => value.replaceAll('\u00a0', ' ')
 const has = (node, name) => node.properties?.className?.includes(name)
 const commonmark = unified().use(remarkParse)
 const nuxtMarkdown = unified().use(remarkParse).use(remarkMDC).use(remarkGfm).use(remarkEmoji)
@@ -85,7 +86,7 @@ export function planArticle(input, html, responseUrl = input) {
   const heading = one([...elements(doc, widget)].filter(n => n.tagName === 'h1' && has(n, 'entry-title')), 'article title')
   const removedWidget = new WeakSet()
   function authored(node, parent) {
-    if (node.type !== 'element') return node.type === 'text' ? [node] : []
+    if (node.type !== 'element') return node.type === 'text' ? [{ ...node, value: space(node.value) }] : []
     if (widget(node)) { removedWidget.add(node); return [] }
     if (node.tagName === 'svg' && has(parent, 'wp-block-social-link-anchor') && parent.children.some(sibling => sibling !== node && compact(text(sibling)))) return []
     if (!visible.has(node)) { blockers.add(`Review hidden <${node.tagName}> content.`); return [] }
@@ -162,7 +163,7 @@ export function planArticle(input, html, responseUrl = input) {
     try {
       let properties = p
       if (tag === 'img') {
-        properties = { src: reference(imageSource(p, parent), true), alt: p.alt || '' }
+        properties = { src: reference(imageSource(p, parent), true), alt: space(p.alt || '') }
         if (!p.alt?.trim()) warnings.add(`Add alt text if informative: ${properties.src}`)
       } else if (tag === 'a') {
         if (!p.href) throw new Error('Anchor has no destination.')
@@ -175,7 +176,7 @@ export function planArticle(input, html, responseUrl = input) {
           else if (original && uploadKey(originalUpload(absolute(original))) === uploadKey(linked).replace(thumb, '')) target = original
           else blockers.add(`Review thumbnail link destination: ${target}`)
         }
-        properties = { href: reference(target, false), ...(p.title ? { title: p.title } : {}) }
+        properties = { href: reference(target, false), ...(p.title ? { title: space(p.title) } : {}) }
       }
       const children = node.children.flatMap(child => clean(child, node))
       if (tag === 'a' && !children.some(child => compact(text(child)) || [...elements(child)].some(n => n.tagName === 'img'))) blockers.add(`Link has no readable label: ${p.href}`)

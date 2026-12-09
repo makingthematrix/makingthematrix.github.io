@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { draftLabels, labelLines, labelUsage, parseDraftArgs } from './post-labels.mjs'
+import { applyBlogConvention, draftLabels, labelLines, labelUsage, parseDraftArgs } from './post-labels.mjs'
 import sniffEncoding from 'html-encoding-sniffer'
 import { planArticle } from './wordpress-article.mjs'
 import { postAddress, sourceBlog } from './wordpress-source.mjs'
@@ -38,8 +38,10 @@ async function download(input, request, allowed, limit, interrupt) {
 }
 
 export async function importPost(root, input, { apply = false, expect, tags, language, request = fetch, print = console.log, signal = new AbortController().signal } = {}) {
-  const labels = draftLabels(tags, language)
+  const explicit = draftLabels(tags, language)
   const { url } = postAddress(input)
+  const blog = sourceBlog(url)
+  const { labels, defaulted, recorded } = applyBlogConvention(explicit, blog.name)
   const source = await download(url, request, u => postAddress(u).url === url, 4 * MiB, signal)
   if (source.type !== 'text/html') throw new Error('Expected a WordPress HTML document.')
   const encoding = sniffEncoding(source.bytes, { transportLayerEncodingLabel: source.charset, defaultEncoding: 'UTF-8' })
@@ -48,12 +50,12 @@ export async function importPost(root, input, { apply = false, expect, tags, lan
   const id = createHash('sha256').update(JSON.stringify(p)).digest('hex')
   const blockers = [...p.blockers, ...conflicts(root, p)]
   if (p.media.length > 100) blockers.push('More than 100 uploads; import manually.')
-  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, ...labelLines(labels), `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
+  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, ...labelLines(labels), ...(defaulted.length ? [`Labels applied from the ${blog.name} blog's convention: ${defaulted.join(', ')}`] : []), ...(!recorded && (explicit.tags === undefined || explicit.language === undefined) ? ['No --tags or --language supplied and no label convention is recorded for this blog; adding them later changes the preview ID.'] : []), `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
   print(lines.map(cleanLine).join('\n'))
   if (!apply) { print('Preview only. Nothing was written.'); return { plan: p, blockers, id } }
   if (blockers.length) throw new Error('Cannot apply this import. Resolve the blockers or migrate manually.')
   if (expect && expect !== id) throw new Error('The article plan differs from the reviewed preview. Preview it again.')
-  const { originalUpload, uploadKey } = sourceBlog(url)
+  const { originalUpload, uploadKey } = blog
   const downloads = new Map()
   let budget = 128 * MiB
   for (const item of p.media) {

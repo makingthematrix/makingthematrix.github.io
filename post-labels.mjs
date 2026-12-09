@@ -34,3 +34,18 @@ export function draftLabels(tags, language) {
 export function labelLines(labels) {
   return Object.keys(labelOptions).filter(key => labels[key] !== undefined).map(key => `${key}: ${JSON.stringify(labels[key])}`)
 }
+
+const blogConventions = new Map([
+  ['makingthematrix', { tags: ['programming'], language: 'English' }],
+  ['zabierzswegolwa', { tags: ['francuski'], language: 'Polish' }],
+])
+
+export function applyBlogConvention(explicit, blog) {
+  const convention = blogConventions.get(blog)
+  const labels = { ...explicit }
+  const defaulted = convention
+    ? Object.keys(labelOptions).filter(key => labels[key] === undefined && convention[key] !== undefined)
+    : []
+  for (const key of defaulted) labels[key] = convention[key]
+  return { labels, defaulted, recorded: Boolean(convention) }
+}

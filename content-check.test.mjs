@@ -169,3 +169,14 @@ test('agrees with build selection, sorts by calendar date and never prints YAML 
   assert.match(errors, /Invalid date in post filename/)
   assert.match(errors, /1 warning · 2 errors/)
 })
+
+test('warns on non-breaking spaces and empty image alt text without quoting post text', t => {
+  const root = fixture(t)
+  post(root, '2026-2-1-sample', 'published: false')
+  writeFileSync(join(root, '_posts/2026-2-1-sample.md'), '---\npublished: false\n---\nPRIVATE_FIXTURE line with a\u00a0space.\n\n![](/assets/posts/sample/picture.png)\n')
+  const out = check(root, 0)
+  assert.match(out, /WARN +_posts\/2026-2-1-sample\.md → non-breaking space \(line 4, 1 occurrence\)/)
+  assert.match(out, /WARN +_posts\/2026-2-1-sample\.md → image with empty alt text \(line 6\)/)
+  assert.doesNotMatch(out, /PRIVATE_FIXTURE line/)
+  assert.match(out, /2 warnings · 0 errors/)
+})

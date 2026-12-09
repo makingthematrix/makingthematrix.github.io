@@ -7,7 +7,7 @@ import test from 'node:test'
 import { verifySite } from './index.mjs'
 import { verifyArticles } from './publication.mjs'
 
-const notFound = '<header><nav aria-label="Main"><a href="/about/">About</a></nav></header><main><h1>Page not found</h1><a href="/">Home</a></main><footer>Footer</footer>'
+const notFound = '<header><nav aria-label="Main"></nav></header><main><h1>Page not found</h1><a href="/">Home</a></main><footer><a href="/about/">About</a></footer>'
 
 function fixture(t) {
   const root = mkdtempSync(join(tmpdir(), 'site-verify-'))
