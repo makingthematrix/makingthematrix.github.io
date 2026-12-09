@@ -32,6 +32,13 @@ function validateYamlConversion(doc, onFirstStringifiedKey) {
   doc.toJS()
 }
 
+class DuplicatePostField extends Error {
+  constructor(key, range) {
+    super(`Duplicate post metadata field ${key}`)
+    this.pos = range
+  }
+}
+
 function metadata(text, name, warnings) {
   const parts = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
   if (!parts) throw new Error(`Missing post metadata: ${name}`)
@@ -49,8 +56,9 @@ function metadata(text, name, warnings) {
     })
     return { meta: postFields(doc, warnings), bodyOffset: parts[0].length }
   } catch (error) {
+    const reason = error instanceof DuplicatePostField ? error.message : 'Invalid YAML metadata'
     // eslint-disable-next-line preserve-caught-error -- The parser error can contain private draft text.
-    throw new Error(`Invalid YAML metadata${location(error.pos)}: ${name}`)
+    throw new Error(`${reason}${location(error.pos)}: ${name}`)
   } finally {
     if (LOG_STREAM !== undefined) process.env.LOG_STREAM = LOG_STREAM
     if (LOG_TOKENS !== undefined) process.env.LOG_TOKENS = LOG_TOKENS
@@ -61,16 +69,39 @@ const postKeys = new Set(['published', 'title', 'tags', 'language'])
 const yamlType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}` || (type === 'str' && node.tag === '!')
 const yamlString = node => isScalar(node) && typeof node.value === 'string' && yamlType(node, 'str') ? node.value : undefined
 
+function inheritedPostFields(root, resolve) {
+  const fields = new Map()
+  const visited = new Set()
+  function collect(map) {
+    if (!isMap(map) || !yamlType(map, 'map')) throw new Error('Expected YAML merge mapping')
+    if (visited.has(map)) return
+    visited.add(map)
+    const own = new Set()
+    const sources = []
+    for (const { key, value } of map.items) {
+      if (isScalar(key) && typeof key.value === 'symbol' && key.value.description === '<<') {
+        const source = resolve(value)
+        if (isSeq(source) && yamlType(source, 'seq')) {
+          for (const item of source.items) sources.push(resolve(item))
+        } else sources.push(source)
+        continue
+      }
+      const field = yamlString(resolve(key))
+      if (!postKeys.has(field)) continue
+      if (own.has(field)) throw new DuplicatePostField(field, key.range)
+      own.add(field)
+      if (!fields.has(field)) fields.set(field, resolve(value))
+    }
+    for (const source of sources) collect(source)
+  }
+  collect(root)
+  return fields
+}
+
 function postFields(doc, warnings) {
   if (!isMap(doc.contents) || !yamlType(doc.contents, 'map')) return {}
   const resolve = node => isAlias(node) ? node.resolve(doc) : node
-  const fields = new Map()
-  for (const pair of doc.contents.items) {
-    const key = yamlString(resolve(pair.key))
-    if (!postKeys.has(key)) continue
-    if (fields.has(key)) throw new Error('Duplicate post metadata field')
-    fields.set(key, resolve(pair.value))
-  }
+  const fields = inheritedPostFields(doc.contents, resolve)
   if (!fields.has('published')) return {}
   const flag = fields.get('published')
   const published = isScalar(flag) && yamlType(flag, 'bool') && typeof flag.value === 'boolean' ? flag.value : null

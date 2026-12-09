@@ -115,8 +115,31 @@ test('only typed string field names can select a post or supply its title', t =>
   write('published: true\n!!binary dGl0bGU=: Private title')
   assert.throws(() => preparePosts(dir), /Missing post title/)
   write('key: &k published\npublished: false\n*k : true\ntitle: Ambiguous')
-  assert.throws(() => preparePosts(dir), /Invalid YAML metadata/)
+  assert.throws(() => preparePosts(dir), /Duplicate post metadata field published \(line 4\)/)
   assert.equal(existsSync(staged), false)
+})
+
+test('YAML merges supply typed post fields without overriding explicit values or earlier sources', t => {
+  const dir = sandbox(t)
+  const staged = join(dir, '.site/posts/post.md')
+  const warnings = t.mock.method(console, 'warn', () => {})
+  const stage = fields => {
+    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\n${fields}\n---\nBody`)
+    preparePosts(dir)
+    return existsSync(staged) ? parseYaml(readFileSync(staged, 'utf8').split('---')[1]) : null
+  }
+  const plain = { title: 'Example', date: '2026-03-26' }
+  assert.deepEqual(stage('published: true\n!!merge <<: {title: Example}'), plain)
+  assert.deepEqual(stage('!!merge <<: {published: true}\ntitle: Example'), plain)
+  const sources = 'key: &key language\nbase: &base {published: true, tags: [scala], *key : English}\nfirst: &first {title: Example, !!merge <<: *base}\nrest: &rest [*first, {title: Later, tags: [later], published: false}]\n!!merge <<: *rest'
+  assert.deepEqual(stage(sources), { ...plain, tags: ['scala'], language: 'English' })
+  assert.equal(stage(`published: false\n${sources}`), null)
+  assert.equal(stage(`${sources}\npublished: false`), null)
+  assert.equal(stage('!!merge <<: [{published: false}, {published: true}]\ntitle: Draft'), null)
+  for (const key of ['<<', '"<<"']) assert.equal(stage(`${key}: {published: true}\ntitle: Draft`), null)
+  assert.equal(stage('!!merge <<: {!!binary cHVibGlzaGVk: true}\ntitle: Draft'), null)
+  assert.deepEqual(stage('!!merge <<: [{!!binary dGl0bGU=: Hidden}, {title: Example, published: true}]'), plain)
+  assert.equal(warnings.mock.callCount(), 0)
 })
 
 test('unfinished posts do not stop editing; publication validates them', t => {
@@ -372,7 +395,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
   const newer = join(dir, '_posts/2026-11-1-newer.md')
-  writeFileSync(newer, '---\ntitle: Newer article\npublished: true\ntags: [RetiredTag]\nlanguage: RetiredLanguage\n---\nSecond published body')
+  writeFileSync(newer, '---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n---\nSecond published body')
   writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
   generate()
   function verifyNoPrivateText(pattern) {
@@ -435,7 +458,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.match(html, /<footer>/)
   }
   post(dir, '2026-3-1-older.md', 'Hidden article', 'Private', false)
-  writeFileSync(newer, readFileSync(newer, 'utf8').replace('published: true', 'published: false'))
+  writeFileSync(newer, readFileSync(newer, 'utf8').replace('---\n', '---\npublished: false\n'))
   generate()
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
   for (const slug of ['older', 'newer', 'draft']) assert.ok(!existsSync(join(output, 'blog', slug)))

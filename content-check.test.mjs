@@ -115,6 +115,12 @@ test('reports stringified YAML keys once per post without printing the keys', t 
   assert.deepEqual(readdirSync(join(root, '.site/posts')), ['selected.md'])
 })
 
+test('identifies a duplicate recognized field by its second key line without exposing the value', t => {
+  const root = fixture(t)
+  post(root, '2026-1-1-draft', 'key: &key published\npublished: false\n*key : PRIVATE_FIXTURE_VALUE')
+  assert.match(check(root, 1), /Duplicate post metadata field published \(line 4\)/)
+})
+
 test('warns for actual key conversions before alias failures and in fallback mappings', t => {
   const root = fixture(t)
   post(root, '2026-1-1-fallback', 'published: true\ntitle: Article\nitems: !!omap { [PRIVATE_FIXTURE_KEY]: value }')
