@@ -8,7 +8,7 @@ import { gunzipSync } from 'node:zlib'
 import httpServer from 'http-server'
 import { attr, elements, htmlNodes, text } from './verify/html.mjs'
 import { populateSiteFixture } from './site-fixture.mjs'
-import { preparePosts } from './site-inputs.mjs'
+import { preparePosts, prepareSite } from './site-inputs.mjs'
 import { parseFieldGuide } from './field-guide.mjs'
 
 test('the checked-in field guide is a valid non-empty list', () => {
@@ -95,6 +95,21 @@ function siteFixture(t) {
   populateSiteFixture(dir)
   return dir
 }
+
+test('post media follows publication and is removed when the article becomes a draft', t => {
+  const dir = siteFixture(t)
+  const media = 'assets/posts/example'
+  mkdirSync(join(dir, media), { recursive: true })
+  const bytes = Buffer.from([0, 10, 255])
+  writeFileSync(join(dir, media, 'figure.png'), bytes)
+  for (const published of [false, true, false]) {
+    post(dir, '2020-12-08-Example.md', 'Example', `![Figure](/${media}/figure.png)`, published)
+    prepareSite(dir, false)
+    const output = join(dir, '.site/public', media)
+    assert.equal(existsSync(output), published)
+    if (published) assert.deepEqual(readFileSync(join(output, 'figure.png')), bytes)
+  }
+})
 
 function buildSite(dir, homeLayout = '') {
   const run = spawnSync(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), 'generate'], {

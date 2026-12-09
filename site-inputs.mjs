@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { stringify } from 'yaml'
 import { inspectPosts } from './post-inputs.mjs'
@@ -13,18 +13,20 @@ export function preparePosts(root, dev = false) {
       if (!dev) throw new Error(post.message)
       console.warn(`Skipping ${post.path}: ${post.message}`)
     } else if (post.status === 'selected') {
-      posts.set(`${post.slug}.md`, `---\n${stringify({ title: post.title, date: post.date })}---\n${post.body}`)
+      posts.set(post.slug, `---\n${stringify({ title: post.title, date: post.date })}---\n${post.body}`)
     }
   }
-  for (const name of readdirSync(target)) if (!posts.has(name)) rmSync(join(target, name))
-  for (const [name, text] of posts) writeFileSync(join(target, name), text)
+  for (const name of readdirSync(target)) if (!name.endsWith('.md') || !posts.has(name.slice(0, -3))) rmSync(join(target, name))
+  for (const [slug, text] of posts) writeFileSync(join(target, `${slug}.md`), text)
+  return posts.keys()
 }
 
 export function prepareSite(root, dev) {
-  preparePosts(root, dev)
+  const published = preparePosts(root, dev)
   const dest = join(root, '.site/public')
   rmSync(dest, { recursive: true, force: true })
-  for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
+  const media = Array.from(published, slug => join('assets/posts', slug)).filter(path => existsSync(join(root, path)))
+  for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did', ...media]) {
     cpSync(join(root, path), join(dest, path), {
       recursive: true, filter: file => !['SPEC.md', '.DS_Store'].includes(basename(file)),
     })
