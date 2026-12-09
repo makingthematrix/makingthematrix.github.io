@@ -8,10 +8,9 @@ import remarkMDC from 'remark-mdc'
 import remarkGfm from 'remark-gfm'
 import remarkEmoji from 'remark-emoji'
 import { checkedSrcsetUrls } from './srcset.mjs'
-import { postRoute } from './post-inputs.mjs'
+import { postAddress, sourceBlog } from './wordpress-source.mjs'
 
-const origin = 'https://makingthematrix.wordpress.com'
-const filesHost = 'makingthematrix.files.wordpress.com'
+export { postAddress }
 const types = new Set('a b blockquote br code div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li ol p pre span strong ul'.split(' '))
 const text = node => node.type === 'text' ? node.value : node.tagName === 'br' ? ' ' : (node.children ?? []).map(text).join('')
 const widget = n => /^(?:atatags-|more-\d+$)/.test(n.properties?.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(n.properties?.id) || has(n, 'sharedaddy')
@@ -70,35 +69,9 @@ function one(nodes, what) {
   return nodes[0]
 }
 
-export function postAddress(input) {
-  const url = new URL(input)
-  const match = /^\/(\d{4})\/(\d{2})\/(\d{2})\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(url.pathname)
-  if (url.origin !== origin || url.username || url.password || !match) throw new Error(`Expected ${origin}/YYYY/MM/DD/article-slug/`)
-  const [, year, month, day, slug] = match
-  const date = `${year}-${month}-${day}`
-  const parsed = new Date(`${date}T00:00:00Z`)
-  if (!Number.isFinite(+parsed) || !parsed.toISOString().startsWith(date + 'T')) throw new Error(`Invalid article date: ${date}`)
-  const name = `${date}-${slug.replace(/(^|-)[a-z]/g, word => word.toUpperCase())}.md`
-  if (name.length > 255) throw new Error('Article filename is too long.')
-  return { url: `${origin}/${year}/${month}/${day}/${slug}/`, slug, name, route: postRoute(slug, name) }
-}
-
-export function originalUpload(input, { allowProxy = true } = {}) {
-  let url = new URL(input)
-  if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null
-  if (/^i[012]\.wp\.com$/.test(url.hostname)) {
-    const match = /^\/(makingthematrix\.(?:files\.)?wordpress\.com)(\/.*)$/.exec(url.pathname)
-    if (!allowProxy || !match) return null
-    url = new URL(`https://${match[1]}${match[2]}`)
-  }
-  if (!(url.hostname === new URL(origin).hostname && url.pathname.startsWith('/wp-content/uploads/')) && !(url.hostname === filesHost && /^\/\d{4}\/\d{2}\//.test(url.pathname))) return null
-  return `https://${url.hostname}${url.pathname}`
-}
-
-export const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${origin}/wp-content/uploads/`)
-
 export function planArticle(input, html, responseUrl = input) {
   const address = postAddress(input)
+  const { origin, originalUpload, uploadKey } = sourceBlog(address.url)
   const doc = fromParse5(parse(html))
   const article = one([...elements(doc, widget)].filter(n => n.tagName === 'article' && [...elements(n, widget)].some(el => has(el, 'entry-content'))), 'article with an authored entry-content body')
   const nodes = [...elements(article, widget)]

@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto'
 import { draftLabels, labelLines, labelUsage, parseDraftArgs } from './post-labels.mjs'
 import sniffEncoding from 'html-encoding-sniffer'
-import { originalUpload, planArticle, postAddress, uploadKey } from './wordpress-article.mjs'
+import { planArticle } from './wordpress-article.mjs'
+import { postAddress, sourceBlog } from './wordpress-source.mjs'
 import { conflicts, installDraft } from './draft-install.mjs'
 import { checkMedia } from './import-media.mjs'
 
@@ -52,6 +53,7 @@ export async function importPost(root, input, { apply = false, expect, tags, lan
   if (!apply) { print('Preview only. Nothing was written.'); return { plan: p, blockers, id } }
   if (blockers.length) throw new Error('Cannot apply this import. Resolve the blockers or migrate manually.')
   if (expect && expect !== id) throw new Error('The article plan differs from the reviewed preview. Preview it again.')
+  const { originalUpload, uploadKey } = sourceBlog(url)
   const downloads = new Map()
   let budget = 128 * MiB
   for (const item of p.media) {

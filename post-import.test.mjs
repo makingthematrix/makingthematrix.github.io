@@ -17,6 +17,9 @@ import { planArticle, postAddress } from './wordpress-article.mjs'
 const blog = 'https://makingthematrix.wordpress.com'
 const url = `${blog}/2020/12/08/functions-part-1/`
 const upload = `${blog}/wp-content/uploads/2020/12/map.png`
+const lion = 'https://zabierzswegolwa.wordpress.com'
+const lesson = `${lion}/2015/12/15/se-mettre-1/`
+const cover = `${lion}/wp-content/uploads/2016/03/cover.png`
 const video = 'https://youtu.be/example'
 const externalImage = 'https://example.org/screenshot?original=1'
 const page = body => `<header>Site header</header><article><h1 class="entry-title">Functions #1:&nbsp;Intro</h1><div class="entry-content">${body}</div></article><footer>Comments</footer>`
@@ -160,7 +163,7 @@ test('interruption during downloads leaves no destination and all independent co
 
 test('CLI receiving SIGINT during final installation leaves a complete import, not a stranded lock', () => {
   using tmp = fixture()
-  for (const f of ['post-import.mjs', 'post-labels.mjs', 'draft-install.mjs', 'import-media.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
+  for (const f of ['post-import.mjs', 'post-labels.mjs', 'draft-install.mjs', 'import-media.mjs', 'wordpress-article.mjs', 'wordpress-source.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
   symlinkSync(join(import.meta.dirname, 'node_modules'), join(tmp.path, 'node_modules'), 'dir')
   const html = page(`<img src="${upload}"><img src="${upload.replace('map.png', 'other.png')}">`)
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';
@@ -362,6 +365,28 @@ test('direct upload aliases share one download and click target without allowing
     requests.push(dest); return dest === url ? new Response(html,{headers:{'content-type':'text/html'}}) : dest === alias ? Response.redirect(upload) : new Response(png)
   }})
   assert.deepEqual(requests, [url,alias,upload]); assert.equal(plan.media.length, 1); assert.equal(plan.markdown, `[![Map](/${plan.media[0].path})](/${plan.media[0].path})`)
+})
+
+test('both supported blogs copy only their own uploads and refuse cross-blog redirects', async () => {
+  for (const [article, local, remote] of [[lesson, cover, upload], [url, upload, cover]]) {
+    using tmp = fixture()
+    const alias = local.replace('.wordpress.com/wp-content/uploads/', '.files.wordpress.com/')
+    const proxy = local.replace('https://', 'https://i0.wp.com/') + '?w=200'
+    const html = page(`<img src="${remote}" alt="External"><a href="${alias}"><img src="${proxy}" alt="Local"></a>`)
+    const p = planArticle(article, html)
+    assert.deepEqual(p.blockers, []); assert.deepEqual(p.external, [remote]); assert.deepEqual(p.media.map(m => m.url), [alias])
+    for (const redirectArticle of [true, false]) {
+      const calls = []
+      await assert.rejects(importPost(tmp.path, article, {apply:true, print:()=>{}, request: dest => {
+        calls.push(dest)
+        if (redirectArticle) return Response.redirect(article.replace(new URL(article).host, new URL(remote).host))
+        return dest === article ? new Response(html, {headers:{'content-type':'text/html'}}) : Response.redirect(remote)
+      }}), /Refusing redirect/)
+      assert.deepEqual(calls, redirectArticle ? [article] : [article, alias])
+      assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+    }
+  }
+  for (const origin of ['http://zabierzswegolwa.wordpress.com','https://zabierzswegolwa.wordpress.com.example.org','https://user@zabierzswegolwa.wordpress.com','https://other.wordpress.com']) assert.throws(() => postAddress(lesson.replace(lion, origin)))
 })
 
 test('apply checks readable media and rejects corrupt records before installing anything', async () => {

@@ -1,0 +1,37 @@
+import { postRoute } from './post-inputs.mjs'
+
+const blogs = new Map(['makingthematrix', 'zabierzswegolwa'].map(name => {
+  const host = `${name}.wordpress.com`, filesHost = `${name}.files.wordpress.com`, origin = `https://${host}`
+  function originalUpload(input, { allowProxy = true } = {}) {
+    let url = new URL(input)
+    if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null
+    if (/^i[012]\.wp\.com$/.test(url.hostname)) {
+      const [, target, path] = /^\/([^/]+)(\/.*)$/.exec(url.pathname) ?? []
+      if (!allowProxy || (target !== host && target !== filesHost)) return null
+      url = new URL(`https://${target}${path}`)
+    }
+    if (!(url.hostname === host && url.pathname.startsWith('/wp-content/uploads/')) && !(url.hostname === filesHost && /^\/\d{4}\/\d{2}\//.test(url.pathname))) return null
+    return `https://${url.hostname}${url.pathname}`
+  }
+  const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${origin}/wp-content/uploads/`)
+  return [origin, { name, origin, originalUpload, uploadKey }]
+}))
+
+export function sourceBlog(input) {
+  const url = new URL(input), blog = blogs.get(url.origin)
+  if (!blog || url.username || url.password || url.protocol !== 'https:') throw new Error('Expected an HTTPS permalink from makingthematrix.wordpress.com or zabierzswegolwa.wordpress.com.')
+  return blog
+}
+
+export function postAddress(input) {
+  const { origin } = sourceBlog(input)
+  const match = /^\/(\d{4})\/(\d{2})\/(\d{2})\/([a-z0-9]+(?:-[a-z0-9]+)*)\/?$/.exec(new URL(input).pathname)
+  if (!match) throw new Error(`Expected ${origin}/YYYY/MM/DD/article-slug/`)
+  const [, year, month, day, slug] = match
+  const date = `${year}-${month}-${day}`
+  const parsed = new Date(`${date}T00:00:00Z`)
+  if (!Number.isFinite(+parsed) || !parsed.toISOString().startsWith(date + 'T')) throw new Error(`Invalid article date: ${date}`)
+  const name = `${date}-${slug.replace(/(^|-)[a-z]/g, word => word.toUpperCase())}.md`
+  if (name.length > 255) throw new Error('Article filename is too long.')
+  return { url: `${origin}/${year}/${month}/${day}/${slug}/`, slug, name, route: postRoute(slug, name) }
+}
