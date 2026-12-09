@@ -8,7 +8,7 @@ parent: site-goal
 
 ## Target topology
 
-Nuxt generates the website locally for preview. The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) builds with the `github_pages` preset, verifies the generated files, and uploads that same output for publication.
+Nuxt generates the website locally for preview. The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) runs the same `npm run site:verify` command as a local pre-push check, then uploads the verified output without rebuilding.
 
 ```
 content/pages/*.md ─────────┐
@@ -56,7 +56,7 @@ Run these commands from the repository root. None publishes the site or changes 
 | Command | What it does |
 | --- | --- |
 | `npm run content:check` | Checks saved Markdown and shows where it appears and which posts are selected, without building or changing files. |
-| `npm run site:verify` | Builds once, then checks the served pages, local links, article listing, 404 response and copied files. |
+| `npm run site:verify` | Builds once with the `github_pages` preset, then checks the served pages, local links, article listing, 404 response and copied files. |
 | `npm run dev` | Starts a local development server that refreshes as you edit. |
 | `npm run post:new -- "Article title"` | Creates one dated, unpublished Markdown draft and prints its future blog address. |
 | `npm run docs:refresh -- <upstream-folder>` | Previews a local Scaladoc replacement. Only `--apply` installs the verified files and removes stale ones while retaining the local spec. |

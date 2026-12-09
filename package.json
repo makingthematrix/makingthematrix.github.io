@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "content:check": "node content-check.mjs",
     "generate": "nuxt generate",
-    "site:verify": "npm run generate && node verify/index.mjs",
+    "site:verify": "nuxt build --preset github_pages && node verify/index.mjs",
     "preview": "npm run generate && http-server .output/public -a 127.0.0.1 -p 4173 -c-1 -d false",
     "test:dev-edits": "node dev-edits.mjs",
     "visual:check": "node visual-check.mjs",
