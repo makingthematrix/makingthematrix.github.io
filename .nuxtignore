@@ -1,3 +1,5 @@
 !content/field-guide.md
 !content/pages/
 !content/pages/*.md
+!assets/posts/**/*
+!.site/public/assets/posts/**/*

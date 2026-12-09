@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -134,8 +134,58 @@ test('ambiguous media and symlinks cannot expose draft files', t => {
   reject(/Expected a real media directory/)
 })
 
-function buildSite(dir, homeLayout = '') {
-  const run = spawnSync(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), 'generate'], {
+test('synthetic fixtures do not import working-tree post media', t => {
+  const dir = siteFixture(t)
+  assert.ok(!readdirSync(join(dir, 'assets')).some(name => name.toLowerCase() === 'posts'))
+})
+
+test('media folder spelling must match the lowercase slug, regardless of filesystem', t => {
+  const dir = siteFixture(t)
+  post(dir, '2020-12-08-Read-Check.md', 'Read check', 'Text')
+  const folder = join(dir, 'assets/posts/Read-Check')
+  mkdirSync(folder, { recursive: true })
+  writeFileSync(join(folder, 'a.png'), 'wrong case')
+  assert.throws(() => prepareSite(dir, false), /Read-Check.*read-check/)
+  prepareSite(dir, true)
+  assert.equal(existsSync(join(dir, '.site/public/assets/posts')), false)
+})
+
+test('a failed media copy omits the entire folder without blocking another post in development', t => {
+  if (process.getuid?.() === 0 || process.platform === 'win32') return t.skip('requires Unix read permissions for a non-root user')
+  const dir = siteFixture(t)
+  for (const slug of ['bad', 'good']) {
+    post(dir, `2020-12-08-${slug}.md`, slug, 'Text')
+    mkdirSync(join(dir, 'assets/posts', slug), { recursive: true })
+    writeFileSync(join(dir, 'assets/posts', slug, 'a.png'), slug)
+  }
+  const unreadable = join(dir, 'assets/posts/bad/z.png')
+  writeFileSync(unreadable, 'unreadable')
+  chmodSync(unreadable, 0)
+  assert.throws(() => prepareSite(dir, false), /EACCES/)
+  const warn = t.mock.method(console, 'warn', () => {})
+  prepareSite(dir, true)
+  assert.match(warn.mock.calls.map(call => call.arguments.join(' ')).join('\n'), /assets\/posts\/bad.*EACCES/)
+  assert.equal(existsSync(join(dir, '.site/public/assets/posts/bad')), false)
+  assert.equal(readFileSync(join(dir, '.site/public/assets/posts/good/a.png'), 'utf8'), 'good')
+})
+
+test('the Pages artifact retains validated media even under Nuxt ignored names', t => {
+  const dir = siteFixture(t)
+  for (const [slug, file] of [['chart', '-figure.svg'], ['test-results', 'figure.svg']]) {
+    post(dir, `2020-12-08-${slug}.md`, slug, `![Figure](/assets/posts/${slug}/${file})`)
+    const folder = join(dir, 'assets/posts', slug)
+    mkdirSync(folder, { recursive: true })
+    writeFileSync(join(folder, file), `<svg><!-- ${slug} --></svg>`)
+  }
+  const result = buildSite(dir, '', ['build', '--preset', 'github_pages'])
+  assert.equal(result.status, 0, result.log)
+  for (const file of ['assets/posts/chart/-figure.svg', 'assets/posts/test-results/figure.svg']) {
+    assert.deepEqual(readFileSync(join(dir, '.output/public', file)), readFileSync(join(dir, file)))
+  }
+})
+
+function buildSite(dir, homeLayout = '', args = ['generate']) {
+  const run = spawnSync(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), ...args], {
     cwd: dir, encoding: 'utf8', timeout: 90_000, env: { ...process.env, HOME_LAYOUT: homeLayout, NUXT_TELEMETRY_DISABLED: '1' },
   })
   if (run.error) throw run.error

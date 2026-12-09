@@ -26,11 +26,19 @@ export function prepareSite(root, dev) {
   const published = preparePosts(root, dev)
   const dest = join(root, '.site/public')
   rmSync(dest, { recursive: true, force: true })
-  const media = postMedia(root, published, message => {
+  const report = message => {
     if (!dev) throw new Error(message)
     console.warn(message)
-  })
-  for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did', ...media]) {
+  }
+  for (const { dir, files } of postMedia(root, published, report)) {
+    try {
+      for (const file of files) cpSync(join(root, file), join(dest, file))
+    } catch (error) {
+      rmSync(join(dest, dir), { recursive: true, force: true })
+      report(`Cannot stage ${dir}: ${error.message}`)
+    }
+  }
+  for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     cpSync(join(root, path), join(dest, path), {
       recursive: true, filter: file => !['SPEC.md', '.DS_Store'].includes(basename(file)),
     })
