@@ -95,6 +95,15 @@ test('checks the listing and article files against selected posts, including ord
   const listing = rows => output('blog/index.html', `<h2 id="published-posts">Published articles</h2><ul class="posts">${rows.join('')}</ul>`)
   listing(items)
   assert.deepEqual((await verifySite(root)).errors, [])
+  write('assets/posts/newer/map.png', 'original')
+  write('assets/posts/newer/missing.png', 'not copied')
+  output('assets/posts/newer/map.png', 'changed')
+  output('assets/posts/draft/private.png', 'stale')
+  assert.deepEqual((await verifySite(root)).errors, [
+    'Changed copied file: /assets/posts/newer/map.png',
+    'Missing copied file: /assets/posts/newer/missing.png',
+    'Unexpected copied file: /assets/posts/draft/private.png',
+  ])
   listing([items[1], items[0], items[0]])
   output('blog/draft/index.html', '<h1>Draft</h1>')
   rmSync(join(root, '.output/public/blog/newer/index.html'))

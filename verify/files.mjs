@@ -16,7 +16,7 @@ export function filesUnder(root, skip = () => false) {
   return files
 }
 
-export const isSiteOutput = file => !/^(signals3|fxcalculator|\.well-known|_nuxt)\//.test(file)
+export const isSiteOutput = file => !/^(assets\/posts|signals3|fxcalculator|\.well-known|_nuxt)\//.test(file)
 
 export function routeFor(file) {
   const path = '/' + file.split('/').map(encodeURIComponent).join('/')

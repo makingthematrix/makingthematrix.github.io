@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempDisposableSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempDisposableSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -103,6 +103,14 @@ async function main() {
     post(true)
     await expect('/blog/', 200, `href="${article}"`)
     await expect(article, 200, '>Live article body.<')
+    const media = 'assets/posts/test-article'
+    mkdirSync(join(dir, media), { recursive: true })
+    write(`${media}/sample.svg`, '<svg><!-- first --></svg>')
+    await expect(`/${media}/sample.svg`, 200, 'first')
+    write(`${media}/sample.svg`, '<svg><!-- replacement --></svg>')
+    await expect(`/${media}/sample.svg`, 200, 'replacement')
+    rmSync(join(dir, media, 'sample.svg'))
+    await expect(`/${media}/sample.svg`, 404, '')
     post(true, 'Revised article', 'Revised article body.')
     await expect('/blog/', 200, '>Revised article<')
     await expect(article, 200, '>Revised article body.<')

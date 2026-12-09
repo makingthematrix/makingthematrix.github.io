@@ -1,6 +1,7 @@
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { stringify } from 'yaml'
+import { postMedia } from './post-media.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 
 export function preparePosts(root, dev = false) {
@@ -25,7 +26,10 @@ export function prepareSite(root, dev) {
   const published = preparePosts(root, dev)
   const dest = join(root, '.site/public')
   rmSync(dest, { recursive: true, force: true })
-  const media = Array.from(published, slug => join('assets/posts', slug)).filter(path => existsSync(join(root, path)))
+  const media = postMedia(root, published, message => {
+    if (!dev) throw new Error(message)
+    console.warn(message)
+  })
   for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did', ...media]) {
     cpSync(join(root, path), join(dest, path), {
       recursive: true, filter: file => !['SPEC.md', '.DS_Store'].includes(basename(file)),

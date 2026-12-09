@@ -25,7 +25,7 @@ export default defineNuxtConfig({
   modules: [(_options, nuxt) => prepareSite(nuxt.options.rootDir, nuxt.options.dev), '@nuxt/content'],
   content: { experimental: { sqliteConnector: 'native' } },
   dir: { public: '.site/public' },
-  watch: [...copySources.map(source => `../${source.file}`), '../_posts', /^\.\.\/_posts\/[^/]+\.md$/],
+  watch: [...copySources.map(source => `../${source.file}`), '../assets/posts', /^\.\.\/assets\/posts\//, '../_posts', /^\.\.\/_posts\/[^/]+\.md$/],
   compatibilityDate: '2026-03-26',
   experimental: { prerenderErrorPages: [404] },
   nitro: { prerender: { ignore: ['/signals3/'] } },

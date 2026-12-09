@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
@@ -109,6 +109,29 @@ test('post media follows publication and is removed when the article becomes a d
     assert.equal(existsSync(output), published)
     if (published) assert.deepEqual(readFileSync(join(output, 'figure.png')), bytes)
   }
+})
+
+test('ambiguous media and symlinks cannot expose draft files', t => {
+  const dir = siteFixture(t)
+  post(dir, '2020-12-08-Live.md', 'Live', 'Hello')
+  post(dir, '2021-12-08-live.md', 'Draft', 'Private', false)
+  const folder = join(dir, 'assets/posts/live')
+  const other = join(dir, 'assets/posts/unpublished')
+  mkdirSync(folder, { recursive: true })
+  mkdirSync(other)
+  writeFileSync(join(folder, 'image.png'), 'image')
+  const reject = reason => {
+    assert.throws(() => prepareSite(dir, false), reason)
+    prepareSite(dir, true)
+    assert.equal(existsSync(join(dir, '.site/public/assets/posts/live')), false)
+  }
+  reject(/Ambiguous post media owner/)
+  rmSync(join(dir, '_posts/2021-12-08-live.md'))
+  symlinkSync(other, join(folder, 'another'), 'dir')
+  reject(/Unexpected symlink/)
+  rmSync(folder, { recursive: true })
+  symlinkSync(other, folder, 'dir')
+  reject(/Expected a real media directory/)
 })
 
 function buildSite(dir, homeLayout = '') {

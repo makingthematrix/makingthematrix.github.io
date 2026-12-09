@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { blogPrefix, inspectPosts } from '../post-inputs.mjs'
+import { postMedia } from '../post-media.mjs'
 import { filesUnder, isSiteOutput } from './files.mjs'
 import { attr, elements, isLocal, text } from './html.mjs'
 
@@ -100,6 +101,8 @@ export async function verifyArticles(root, files, pages, errors, load) {
 export function verifyCopies(root, output, files, errors) {
   const expected = new Set(['fxcalculator/privacyPolicy.html', '.well-known/atproto-did'])
   for (const name of filesUnder(join(root, 'signals3'), n => n === 'SPEC.md' || n === '.DS_Store')) expected.add(`signals3/${name}`)
+  const selected = Array.from(inspectPosts(root)).filter(post => post.status === 'selected').map(post => post.slug)
+  for (const path of postMedia(root, selected, message => errors.add(message))) expected.add(path)
   for (const file of expected) {
     if (!files.has(file)) { errors.add(`Missing copied file: /${file}`); continue }
     try {
@@ -107,7 +110,7 @@ export function verifyCopies(root, output, files, errors) {
     } catch (err) { errors.add(`Cannot compare /${file}: ${err.code ?? err.message}`) }
   }
   for (const file of files) {
-    if (/^(signals3|fxcalculator|\.well-known)\//.test(file) && !expected.has(file)) errors.add(`Unexpected copied file: /${file}`)
+    if (/^(assets\/posts|signals3|fxcalculator|\.well-known)\//.test(file) && !expected.has(file)) errors.add(`Unexpected copied file: /${file}`)
   }
   return expected.size
 }
