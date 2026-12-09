@@ -57,6 +57,20 @@ function metadata(text, name, warnings) {
   }
 }
 
+function filterMetadata(meta, warnings) {
+  const labels = {}
+  if (Object.hasOwn(meta, 'tags')) {
+    if (Array.isArray(meta.tags) && meta.tags.every(tag => typeof tag === 'string' && tag.trim())) {
+      labels.tags = [...new Set(meta.tags.map(tag => tag.trim()))]
+    } else warnings.push('Ignoring tags: expected a list of non-empty strings')
+  }
+  if (Object.hasOwn(meta, 'language')) {
+    if (typeof meta.language === 'string' && meta.language.trim()) labels.language = meta.language.trim()
+    else warnings.push('Ignoring language: expected a non-empty string')
+  }
+  return labels
+}
+
 export function* inspectPosts(root) {
   const dir = join(root, '_posts')
   const owners = new Map()
@@ -89,7 +103,7 @@ export function* inspectPosts(root) {
         continue
       }
       owners.set(route, path)
-      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, ...filterMetadata(meta, warnings), body: text.slice(bodyOffset) }
     } catch (error) {
       yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }

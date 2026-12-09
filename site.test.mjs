@@ -7,6 +7,7 @@ import test from 'node:test'
 import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import httpServer from 'http-server'
+import { parse as parseYaml } from 'yaml'
 import { attr, elements, htmlNodes, text } from './verify/html.mjs'
 import { populateSiteFixture } from './site-fixture.mjs'
 import { preparePosts, prepareSite } from './site-inputs.mjs'
@@ -61,6 +62,23 @@ function sandbox(t) {
 function post(dir, name, title, body, published = true) {
   writeFileSync(join(dir, '_posts', name), `---\ntitle: ${JSON.stringify(title)}\npublished: ${published}\n---\n\n${body}\n`)
 }
+
+test('stages only valid public filter labels, never arbitrary metadata or draft labels', t => {
+  const dir = sandbox(t)
+  for (const [slug, fields, published] of [
+    ['labelled', 'tags: [scala, " tools ", scala]\nlanguage: " English "\nprivate-note: do-not-copy', true],
+    ['legacy', '', true], ['draft', 'tags: [private-tag]\nlanguage: PrivateLanguage', false],
+    ['invalid', 'tags: {private-tag: true}\nlanguage: [PrivateLanguage]', true],
+  ]) writeFileSync(join(dir, `_posts/2026-03-26-${slug}.md`), `---\ntitle: Post\npublished: ${published}\n${fields}\n---\nHello`)
+  const warnings = []; t.mock.method(console, 'warn', line => warnings.push(line))
+  preparePosts(dir)
+  const metadata = slug => parseYaml(readFileSync(join(dir, `.site/posts/${slug}.md`), 'utf8').split('---')[1])
+  const plain = { title: 'Post', date: '2026-03-26' }
+  assert.deepEqual(metadata('labelled'), { ...plain, tags: ['scala', 'tools'], language: 'English' })
+  for (const slug of ['legacy', 'invalid']) assert.deepEqual(metadata(slug), plain)
+  assert.equal(existsSync(join(dir, '.site/posts/draft.md')), false)
+  assert.equal(warnings.length, 2); assert.doesNotMatch(warnings.join(' '), /private-tag|PrivateLanguage/)
+})
 
 test('unfinished posts do not stop editing; publication validates them', t => {
   const dir = sandbox(t)

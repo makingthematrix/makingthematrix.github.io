@@ -14,7 +14,7 @@ export function preparePosts(root, dev = false) {
       if (!dev) throw new Error(post.message)
       console.warn(`Skipping ${post.path}: ${post.message}`)
     } else if (post.status === 'selected') {
-      posts.set(post.slug, `---\n${stringify({ title: post.title, date: post.date })}---\n${post.body}`)
+      posts.set(post.slug, `---\n${stringify({ title: post.title, date: post.date, tags: post.tags, language: post.language })}---\n${post.body}`)
     }
   }
   for (const name of readdirSync(target)) if (!name.endsWith('.md') || !posts.has(name.slice(0, -3))) rmSync(join(target, name))
