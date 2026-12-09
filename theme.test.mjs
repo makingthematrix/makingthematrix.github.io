@@ -33,15 +33,28 @@ test('the shared theme switch works on generated pages with and without a stored
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     const browser = await openBrowser()
+    async function newContext(options = {}) {
+      const context = await browser.newContext({ serviceWorkers: 'block', ...options })
+      await context.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+      return context
+    }
     try {
       await t.test('light by default; keyboard, navigation, reload, other tabs, error page and return to light', async () => {
-        const context = await browser.newContext({ colorScheme: 'dark', viewport: { width: 360, height: 800 } })
+        const context = await newContext({ colorScheme: 'dark', viewport: { width: 320, height: 800 } })
         const page = await context.newPage()
         await page.goto(origin)
         await checkTheme(page, false)
         const initial = await color(page, '.site', 'backgroundColor')
         assert.equal(initial, 'rgb(248, 245, 236)')
-        await button(page).focus()
+        const atRight = () => button(page).evaluate(btn => {
+          const header = btn.closest('header')
+          const padding = parseFloat(header.ownerDocument.defaultView.getComputedStyle(header).paddingRight)
+          return Math.abs(header.getBoundingClientRect().right - padding - btn.getBoundingClientRect().right) < 1
+        })
+        assert.ok(await atRight(), 'button remains at the right edge on narrow Home')
+        await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).focus()
+        await page.keyboard.press('Tab')
+        assert.ok(await button(page).evaluate(btn => btn === btn.ownerDocument.activeElement))
         await page.keyboard.press('Space')
         await checkTheme(page, true)
         assert.equal(await color(page, '.site', 'backgroundColor'), 'rgb(32, 33, 36)')
@@ -55,15 +68,36 @@ test('the shared theme switch works on generated pages with and without a stored
         await checkTheme(second, true)
         assert.equal((await page.goto(`${origin}/nested/missing/`)).status(), 404)
         await checkTheme(page, true)
+        assert.ok(await atRight(), 'button remains at the right edge on narrow 404')
         await button(page).press('Enter')
         await checkTheme(page, false)
         await checkTheme(second, false)
+        assert.equal(await color(second, '.site', 'backgroundColor'), initial)
+        assert.equal(await color(page, 'html', 'colorScheme'), 'light')
         await page.goto(origin)
         assert.equal(await color(page, '.site', 'backgroundColor'), initial)
         await context.close()
       })
+      await t.test('uses the current stored choice at hydration and ignores stale event values', async () => {
+        const context = await newContext()
+        const other = await context.newPage()
+        await other.goto(origin)
+        await checkTheme(other, false)
+        const page = await context.newPage()
+        const { promise, resolve } = Promise.withResolvers()
+        await page.route(/\/_nuxt\/[^/]+\.js(?:\?|$)/, async route => { await promise; await route.fallback() })
+        try {
+          await page.goto(origin, { waitUntil: 'commit' })
+          await page.locator('button[disabled]').waitFor({ state: 'attached' })
+          await button(other).click()
+        } finally { resolve() }
+        await checkTheme(page, true)
+        await page.evaluate(() => globalThis.dispatchEvent(new globalThis.StorageEvent('storage', { key: 'makingthematrix:theme', newValue: 'light', storageArea: globalThis.localStorage })))
+        await checkTheme(page, true)
+        await context.close()
+      })
       await t.test('restores the saved palette before Vue loads', async () => {
-        const context = await browser.newContext({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: 'makingthematrix:theme', value: 'dark' }] }] } })
+        const context = await newContext({ storageState: { cookies: [], origins: [{ origin, localStorage: [{ name: 'makingthematrix:theme', value: 'dark' }] }] } })
         await context.route(/\/_nuxt\/[^/]+\.js(?:\?|$)/, route => route.abort())
         const page = await context.newPage()
         await page.goto(`${origin}/blog/`)
@@ -71,7 +105,8 @@ test('the shared theme switch works on generated pages with and without a stored
         await context.close()
       })
       await t.test('blocked storage still allows switching; without scripts the header has no dead control', async () => {
-        const page = await browser.newPage()
+        const blocked = await newContext()
+        const page = await blocked.newPage()
         await page.addInitScript(() => Object.defineProperty(globalThis, 'localStorage', { get() { throw new Error('Storage blocked') } }))
         await page.goto(origin)
         await checkTheme(page, false)
@@ -79,12 +114,15 @@ test('the shared theme switch works on generated pages with and without a stored
         await checkTheme(page, true)
         await button(page).click()
         await checkTheme(page, false)
-        await page.close()
-        const plain = await browser.newPage({ javaScriptEnabled: false })
+        await blocked.close()
+        const noScript = await newContext({ javaScriptEnabled: false, colorScheme: 'dark' })
+        const plain = await noScript.newPage()
         await plain.goto(origin)
         assert.equal(await button(plain).count(), 0)
         assert.equal(await plain.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'About' }).isVisible(), true)
-        await plain.close()
+        await plain.goto(`${origin}/missing/`)
+        assert.equal(await color(plain, 'html', 'colorScheme'), 'light dark')
+        await noScript.close()
       })
     } finally { await browser.close() }
   } finally { await new Promise(resolve => { server.close(resolve); server.closeAllConnections() }) }

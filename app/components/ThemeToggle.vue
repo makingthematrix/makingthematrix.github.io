@@ -4,22 +4,30 @@ import { themeKey } from '../theme'
 const ready = ref(false)
 const dark = ref(false)
 
-function apply(isDark) {
-  dark.value = isDark
-  document.documentElement.classList.toggle('dark', isDark)
+function apply(theme) {
+  dark.value = theme === 'dark'
+  const classes = document.documentElement.classList
+  classes.toggle('dark', dark.value)
+  classes.toggle('light', theme === 'light')
+}
+
+function readPreference() {
+  try { apply(localStorage.getItem(themeKey)) }
+  catch { dark.value = document.documentElement.classList.contains('dark') }
 }
 
 function toggle() {
-  apply(!dark.value)
-  try { localStorage.setItem(themeKey, dark.value ? 'dark' : 'light') } catch { /* Storage is optional. */ }
+  const theme = dark.value ? 'light' : 'dark'
+  apply(theme)
+  try { localStorage.setItem(themeKey, theme) } catch { /* Storage is optional. */ }
 }
 
 function sync(event) {
-  if (event.storageArea === localStorage && (event.key === themeKey || event.key === null)) apply(event.newValue === 'dark')
+  if (event.key === themeKey || event.key === null) readPreference()
 }
 
 onMounted(() => {
-  dark.value = document.documentElement.classList.contains('dark')
+  readPreference()
   window.addEventListener('storage', sync)
   ready.value = true
 })
