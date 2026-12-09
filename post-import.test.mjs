@@ -6,7 +6,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { syncBuiltinESMExports } from 'node:module'
 import sharp from 'sharp'
-import { PDFDocument } from 'pdf-lib'
+import { PDFDocument, PDFName, PDFNumber } from 'pdf-lib'
+import { crc32 } from 'node:zlib'
 import { importPost, installDraft } from './post-import.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
@@ -192,6 +193,91 @@ test('a close failure cleans earlier staged images, directories and the lock', t
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
 })
 
+function intercept(t, method, hook, action) {
+  const original = fs[method]
+  t.mock.method(fs, method, (...args) => hook(original, ...args)); syncBuiltinESMExports()
+  try { return action() } finally { t.mock.restoreAll(); syncBuiltinESMExports() }
+}
+
+const oneImage = planArticle(url, example)
+const installImage = (root, commit) => installDraft(root, oneImage, new Map([[oneImage.media[0].path, png]]), commit)
+
+test('rollback does not traverse a moved media subtree through its replacement symlink', () => {
+  for (const relative of [oneImage.mediaDir, 'assets/posts', 'assets']) {
+    using tmp = fixture(), outside = fixture()
+    const dir = join(tmp.path, relative), moved = join(outside.path, 'moved')
+    assert.throws(() => installImage(tmp.path, (src, dst) => {
+      fs.renameSync(dir, moved); symlinkSync(moved, dir, 'dir'); linkSync(src, dst)
+    }), /Directory changed/)
+    assert.deepEqual(readFileSync(join(moved, oneImage.media[0].path.slice(relative.length + 1))), png)
+    assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.ok(fs.lstatSync(dir).isSymbolicLink())
+  }
+})
+
+test('final listing requires the dated post under its exact filename', t => {
+  using tmp = fixture()
+  const posts = join(tmp.path, '_posts'), target = join(posts, oneImage.name)
+  let linked = false, checkedToken = false, removed = false
+  const read = fs.readFileSync
+  t.mock.method(fs, 'readFileSync', (...args) => {
+    const bytes = read(...args)
+    if (linked && /^[0-9a-f-]{36}$/.test(bytes.toString())) checkedToken = true
+    return bytes
+  })
+  intercept(t, 'readdirSync', (list, path, ...args) => {
+    if (checkedToken && !removed && path === posts) { rmSync(target); removed = true }
+    return list(path, ...args)
+  }, () => assert.throws(() => installImage(tmp.path, (src, dst) => { linkSync(src, dst); linked = true }), /Missing or changed/))
+  assert.ok(removed); assert.deepEqual(readdirSync(posts), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+})
+
+test('unexpected or differently spelled attachments survive a rejected final inventory', () => {
+  for (const change of ['extra', 'case']) {
+    using tmp = fixture()
+    const dir = join(tmp.path, oneImage.mediaDir), name = change === 'extra' ? 'extra.png' : 'Map.png'
+    assert.throws(() => installImage(tmp.path, (src, dst) => {
+      if (change === 'extra') writeFileSync(join(dir, name), png)
+      else fs.renameSync(join(dir, 'map.png'), join(dir, name))
+      linkSync(src, dst)
+    }), /inventory changed|Missing or changed/)
+    assert.deepEqual(readdirSync(dir), [name]); assert.deepEqual(readFileSync(join(dir, name)), png); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+  }
+})
+
+test('directory rollback captures before deleting and reports a replacement by its recovery name', t => {
+  using tmp = fixture()
+  const dir = join(tmp.path, oneImage.mediaDir)
+  let held, identity
+  intercept(t, 'renameSync', (rename, src, dst) => {
+    if (src === dir) {
+      fs.rmdirSync(dir); mkdirSync(dir); identity = fs.lstatSync(dir).ino; held = dst
+    }
+    return rename(src, dst)
+  }, () => assert.throws(() => installImage(tmp.path, () => { throw new Error('rollback') }), err => held && err.message.includes(held)))
+  assert.equal(fs.lstatSync(held).ino, identity); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+})
+
+test('an unknown identity immediately after mkdir identifies the exact directory needing recovery', t => {
+  using tmp = fixture()
+  const dir = join(tmp.path, oneImage.mediaDir)
+  let fault = true
+  intercept(t, 'lstatSync', (stat, path, ...args) => {
+    if (path === dir && fault && existsSync(dir)) { fault = false; throw new Error('injected EIO') }
+    return stat(path, ...args)
+  }, () => assert.throws(() => installImage(tmp.path), err => err.message.includes(`ownership unknown: ${dir}`)))
+  assert.deepEqual(readdirSync(dir), []); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+  fs.rmdirSync(dir); installImage(tmp.path); assert.deepEqual(readdirSync(dir), ['map.png'])
+})
+
+test('a successor lock acquired after capture does not turn a successful import into failure', t => {
+  using tmp = fixture()
+  const lock = join(tmp.path, '_posts', '.post-new-'+oneImage.slug)
+  intercept(t, 'renameSync', (rename, src, dst) => {
+    rename(src, dst); if (src === lock) writeFileSync(lock, 'next writer', { flag: 'wx' })
+  }, () => installImage(tmp.path))
+  assert.equal(readFileSync(lock, 'utf8'), 'next writer'); assert.deepEqual([...inspectPosts(tmp.path)].map(p => p.status), ['unpublished'])
+})
+
 test('40 images under a 40-descriptor limit roll back cleanly and retry successfully', { skip: process.platform === 'win32' }, () => {
   using tmp = fixture()
   const p = planArticle(url, page(Array.from({length:40}, (_,i) => `<img src="${upload.replace('map', i)}">`).join('')))
@@ -206,6 +292,17 @@ test('BOM overrides HTTP, HTTP overrides meta, and meta alone preserves legacy a
     const bytes = Buffer.from(`${bom}<meta charset="${meta}">`+page('<p>Café</p>'), codec)
     const result = await importPost(tmp.path, url, { print: () => {}, request: () => new Response(bytes, {headers:{'content-type':'text/html'+(header ? '; charset='+header : '')}}) })
     assert.equal(result.plan.markdown, 'Café')
+  }
+})
+
+test('ISO-2022-JP declared by HTTP or meta imports Japanese text, not ASCII escape codes', async () => {
+  for (const meta of [false, true]) {
+    using tmp = fixture()
+    const japanese = Buffer.from('1b2442467c4b5c386c1b2842','hex').toString('latin1')
+    const html = (meta ? '<meta charset="iso-2022-jp">' : '') + page(`<p>${japanese}</p>`)
+    const request = () => new Response(Buffer.from(html,'latin1'), {headers:{'content-type': meta ? 'text/html' : 'text/html; charset=ISO-2022-JP'}})
+    const { plan } = await importPost(tmp.path, url, { apply:true, request, print:()=>{} })
+    assert.equal(plan.markdown, '日本語'); assert.ok(readFileSync(join(tmp.path, '_posts', plan.name), 'utf8').includes('日本語'))
   }
 })
 
@@ -232,6 +329,33 @@ test('apply checks readable media and rejects corrupt records before installing 
     assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
     const {plan} = await importPost(tmp.path, url, { ...setup(html, () => new Response(good[ext])).options, apply:true })
     assert.deepEqual(readFileSync(join(tmp.path, plan.media[0].path)), Buffer.from(good[ext]))
+  }
+})
+
+test('animated PNG with valid container CRCs is not admitted on its static first frame', async () => {
+  using tmp = fixture()
+  function chunk(name, data) {
+    const out = Buffer.alloc(data.length + 12); out.writeUInt32BE(data.length); out.write(name, 4); data.copy(out, 8); out.writeUInt32BE(crc32(out.subarray(4, -4)), out.length - 4); return out
+  }
+  const info = Buffer.alloc(8); info.writeUInt32BE(2)
+  const frame = Buffer.alloc(26); frame.writeUInt32BE(4,4); frame.writeUInt32BE(3,8)
+  const next = Buffer.from(frame); next.writeUInt32BE(1)
+  const broken = Buffer.from([0,0,0,2,255])
+  const animated = Buffer.concat([png.subarray(0,33), chunk('acTL',info), chunk('fcTL',frame), png.subarray(33,-12), chunk('fcTL',next), chunk('fdAT',broken), png.subarray(-12)])
+  await assert.rejects(importPost(tmp.path, url, { ...setup(example, () => new Response(animated)).options, apply:true }), /animated PNG manually/)
+  assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+})
+
+test('all PDF page references must resolve and each declared count must match the leaves', async () => {
+  for (const change of ['dangling', 'count', 'valid']) {
+    using tmp = fixture()
+    const doc = await PDFDocument.create(); doc.addPage(); const second = doc.addPage()
+    if (change === 'dangling') doc.context.delete(second.ref)
+    if (change === 'count') doc.catalog.Pages().set(PDFName.of('Count'), PDFNumber.of(1))
+    const bytes = await doc.save({addDefaultPage:false}), html = page(`<a href="${upload.replace('.png','.pdf')}">Two pages</a>`)
+    const run = importPost(tmp.path, url, { ...setup(html, () => new Response(bytes)).options, apply:true })
+    if (change === 'valid') { const {plan} = await run; assert.deepEqual(readFileSync(join(tmp.path, plan.media[0].path)), Buffer.from(bytes)) }
+    else { await assert.rejects(run, /complete pdf/); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), []) }
   }
 })
 

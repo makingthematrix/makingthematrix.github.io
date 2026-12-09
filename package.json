@@ -33,7 +33,7 @@
     "globals": "^17.15.0",
     "hast-util-from-parse5": "^8.0.4",
     "hast-util-to-mdast": "^10.1.4",
-    "html-encoding-sniffer": "^3.0.0",
+    "html-encoding-sniffer": "^7.0.0",
     "http-server": "^14.1.1",
     "mdast-util-to-markdown": "^2.2.6",
     "parse5": "^8.1.1",
