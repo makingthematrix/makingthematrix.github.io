@@ -10,6 +10,13 @@ A personal webpage on [GitHub Pages](https://docs.github.com/en/pages), built wi
   invariant, documented behavior, or architecture decision.
 - Localized work does not require unrelated specs or a full repository map.
 
+## Spec-graph CLI
+
+The `spec_*` tools the spec-graph workflow names are local CLI subcommands here, not session tools.
+From the repo root run `node tools/spec.ts <search|grep|get|graph|create|update|delete|validate> [...]`
+(`--root DIR` to point elsewhere; `npm run test:spec-graph` tests it). Parameters and behavior:
+[tools/SPEC.md](tools/SPEC.md).
+
 ## Module structure and boundaries
 
 Clear, fractal module boundaries are a top-priority requirement:

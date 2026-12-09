@@ -1,72 +1,43 @@
 ---
-id: submodule-spec-graph-tools
-type: submodule-design
+id: spec-graph-tools
+type: module-design
+title: Spec-graph tools (CLI)
 status: active
-title: Spec-graph tools (pi wrappers)
-parent: module-spec-graph
-depends-on: [submodule-spec-graph-core]
-tags: [spec-graph, pi-extension]
+parent: site-architecture
+tags: [spec-graph]
 ---
 
 ## Responsibility
 
-The eight `pi` custom tools that expose the spec model to the agent — `spec_search`, `spec_grep`,
-`spec_get`, `spec_graph`, `spec_create`, `spec_update`, `spec_delete`, `spec_validate`. Each is a **thin wrapper** over
-`core/`: parse the typebox params, call a `core/` function, format a text result + structured `details`.
-None edit prose.
+The agent-facing command line over the project's spec graph: `node tools/spec.ts <command>`
+replaces the Pi extension tools the spec-graph workflow expects (`spec_search`, `spec_grep`,
+`spec_get`, `spec_graph`, `spec_create`, `spec_update`, `spec_delete`, `spec_validate`). Each
+subcommand keeps the original tool's parameters, output text, and error behavior so the
+`.vibe/spec-graph` skill's instructions transfer as-is; prose is never edited.
 
 ## Boundary
 
-- **Owns:** tool registration, param schemas, and result formatting; the per-root `SpecIndex` cache,
-  the bounded per-root section-index cache and the `spec_create` scaffold headings (`shared.ts`).
-- **Public surface:** the `index.ts` **barrel** exporting `registerSpecTools(pi)`; the extension entry
-  (`../index.ts`) is the only caller.
-- **Allowed deps:** `core/` (via its barrel), `@earendil-works/pi-coding-agent` (types and public
-  truncation helpers), `typebox`, Node built-ins. Project writes remain confined to write tools; any tool may capture oversized responses
-  in private OS temporary files, never in the project.
-- **Forbidden:** reaching into `core/` leaf files (import only the barrel); any `@thinkrail/*` package.
+- **Owns:** argument parsing, vocabulary checks, and result formatting for the eight subcommands.
+- **Public surface:** `tools/spec.ts` (run with `node tools/spec.ts` from the repo root; `--root`
+  overrides the project root). `npm run test:spec-graph` runs its tests.
+- **Allowed deps:** `tools/core/` (via its barrel) and Node built-ins.
+- **Forbidden:** editing spec prose; reaching into `tools/core/` leaf files from `spec.ts`.
 
-## Leaves
+## Provenance
 
-One leaf per tool (`grep.ts` → `spec_grep`, and so on), each wrapping the corresponding `core/` function
-and depending on `shared.ts` (the index cache + result/scaffold helpers), which depends on `core/`. Leaves
-don't depend on each other; `index.ts` composes them. `spec_create`/`spec_update`/`spec_delete` write the
-file; the other five are read-only.
+`tools/core/` is a verbatim port of `~/thinkrail/packages/spec-graph/core` (pi-free: `yaml` +
+Node built-ins; upstream invariants live in that package's `core/SPEC.md`). One local deviation:
+the walker also ignores directories named `_work` — ThinkRail's `.thinkrail/context/_work/rev-*`
+session copies otherwise shadow real specs as duplicate ids. Sync from upstream by copying the
+`core/` files and re-applying that one line in `store.ts` (`IGNORED_DIRS`). The old Pi wrapper
+files (`tools/{index,shared,grep,search,get,graph,create,update,delete,validate}.ts`,
+`tools/tools.test.ts`) were removed when this CLI replaced them.
 
 ## Invariants
 
-- Model-facing text, notices included, stays within Pi's 2,000-line / 50 KiB limits. Overflow is
-  captured in a private temporary file, which may expire; capture failure is explicit and never fails
-  a completed mutation. Tool errors set `isError: true` and retain a visible error marker even if
-  capture fails. Structured `details` remain presentation data, outside model context.
-- `spec_grep` pages by zero-based match offset with both a count and formatted-byte ceiling. Follow
-  `nextOffset` with the same filters; offset reads the current sorted sources, not a snapshot, so
-  restart when files change. One oversized match is file-backed rather than skipped or split.
-- Tools never edit prose; `spec_update` is frontmatter-only and never un-specs a file — it won't remove or
-  blank `id`/`type`, and won't rename `id`. It sets/removes scalar fields and adds/removes entries across
-  every list field (`depends-on`/`references`/`implements` + `covers`/`tags`) via `addList`/`removeList`;
-  `set` refuses a list field (it would list-coerce a scalar into one wrong entry). The edit is applied in
-  place by `core`'s `updateFrontmatterText`, so comments, nested/unknown fields, field order, and the
-  file's line endings are preserved.
-- Frontmatter field keys the tools read/write come from `core`'s `FIELDS` registry, and params over a
-  finite vocabulary use `shared.ts`'s `stringEnum` (a TypeBox `Type.Unsafe` over
-  `{ type: "string", enum }`, the shape every provider accepts, unlike `Type.Union` of literals; pi-ai's
-  `StringEnum` is pi-schema-typed since pi 1.5) seeded by the `core/` tuple (`spec_create.type` ← `SPEC_TYPES`,
-  `spec_create.status` ← `SPEC_STATUSES`, `spec_graph.direction` ← `SLICE_DIRECTIONS`,
-  `spec_graph.edge` ← `LINK_KINDS`) — never re-typed literals, so a `core` rename flows here with no edit
-  (pinned by `tools/tools.test.ts`).
-- `spec_create` writes only what the index can later read back, and it checks that in three places: the
-  target path goes through `core`'s `resolveSpecPath` (which also yields the canonical relative path the
-  tool reports, so its `Created <path>` never disagrees with what `spec_get` will say), the assembled
-  bytes must parse back as a spec before anything is written, and the write itself is exclusive
-  (`flag: "wx"`) so the existence check cannot be raced or satisfied by a link.
-- The spec root is `ctx.cwd`; one `SpecIndex` is reused per root (freshness handled in `core/` — see
-  `module-spec-graph`). `spec_update` reads via `recordForId` to reuse the scan's cached read; write tools
-  just write, and the next read picks the change up.
-- `spec_search` re-syncs its root's section index from the `SpecIndex` read on every call
-  (`indexSections` re-tokenizes only changed files), so the agent's own edits rank on its next search.
-  Section indexes are the costly cache (several MB per large root), so `shared.ts` keeps the
-  `MAX_SECTION_INDEX_ROOTS` most recently searched roots and drops the oldest. The result is one
-  `path:line  Spec › Section — snippet` line per hit, best first, with `(n/m words)` on a partial
-  match, and no section bodies — the agent reads at the line. `limit` defaults to 8 and is clamped at
-  25; `type`/`tag`/`parent` narrow like `spec_grep`.
+- Errors print `Error: <reason>` to stderr and exit 1; success prints the tool's text and exits 0.
+- The repo's spec root is the cwd (`--root` for tests); the `yaml` dependency is the project's own.
+- Tests (`tools/spec.test.ts`, `node --test`) run the CLI end-to-end against disposable
+  temporary fixtures and never touch this repo's real specs.
+- `spec grep` keeps the upstream paging contract: `--offset` is a zero-based match offset, and
+  the result names the next offset only when more matches exist.
