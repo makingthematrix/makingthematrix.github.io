@@ -109,7 +109,7 @@ test('interruption during downloads leaves no destination and all independent co
 
 test('CLI receiving SIGINT during final installation leaves a complete import, not a stranded lock', () => {
   using tmp = fixture()
-  for (const f of ['post-import.mjs', 'wordpress-article.mjs', 'post-inputs.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
+  for (const f of ['post-import.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
   symlinkSync(join(import.meta.dirname, 'node_modules'), join(tmp.path, 'node_modules'), 'dir')
   const html = page(`<img src="${upload}"><img src="${upload.replace('map.png', 'other.png')}">`)
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';
@@ -173,6 +173,64 @@ test('flags lossy HTML and Nuxt-only syntax outside code', () => {
   for (const kind of ['syntax', 'inside code', 'hidden', 'numbering']) assert.match(p.blockers.join(' '), new RegExp(kind))
   assert.deepEqual(p.media, []); assert.doesNotMatch(p.markdown, /map.png/)
   assert.deepEqual(planArticle(url, page('<pre>:rocket {{ $doc.title }}</pre>')).blockers, [])
+})
+
+test('source boundaries and excerpts exclude nested widgets but retain unsupported authored blocks', () => {
+  const p = planArticle(url, page('<div><span class="sharedaddy">Top share</span></div><aside>Opening note</aside><p>Closing<span class="sharedaddy">Share</span></p><div> <div class="sharedaddy">Share</div></div>'))
+  assert.equal(p.first, '<aside> Opening note'); assert.equal(p.last, '<p> Closing'); assert.match(p.blockers.join(' '), /aside/)
+})
+
+test('uses identifiable responsive originals ahead of a placeholder; blocks ambiguity', () => {
+  const p = planArticle(url, page(`<img src="/placeholder.gif" srcset="${upload} 1x">`))
+  assert.deepEqual(p.blockers, []); assert.deepEqual(p.media.map(m => m.url), [upload]); assert.deepEqual(p.external, [])
+  assert.match(planArticle(url, page(`<img src="/placeholder.gif" srcset="${upload} 1x, ${upload.replace('map.png','different.png')} 2x">`)).blockers.join(' '), /responsive/)
+})
+
+test('clicking a migrated WordPress thumbnail opens the same original as the inline image', () => {
+  const small = upload.replace('map.png', 'map-300x200.png')
+  const p = planArticle(url, page(`<a href="${small}"><img data-orig-file="${upload}" src="${small}" alt="Map"></a>`))
+  assert.deepEqual(p.blockers, []); assert.deepEqual(p.media.map(m => m.url), [upload]); assert.equal(p.markdown, `[![Map](/${p.media[0].path})](/${p.media[0].path})`)
+})
+
+test('visible prose and image labels must survive the Nuxt MDC grammar; code stays literal', () => {
+  for (const html of ['<p>CSS (:hover)</p>', `<img src="${externalImage}" alt="A :rocket map">`, '<p>::alert</p><p>Body</p><p>::</p>']) {
+    assert.match(planArticle(url, page(html)).blockers.join(' '), /syntax/)
+  }
+  assert.deepEqual(planArticle(url, page('<p><code>CSS (:hover)</code></p><pre>::alert\nA :rocket map\n::</pre>')).blockers, [])
+})
+
+test('alphabetic, Roman and negative ordered list markers need editorial review', () => {
+  for (const attr of ['type="A"','type="i"','start="-2"']) assert.match(planArticle(url, page(`<ol ${attr}><li>Example</li></ol>`)).blockers.join(' '), /numbering/)
+  assert.deepEqual(planArticle(url, page('<ol type="1" start="3"><li>Example</li></ol>')).blockers, [])
+})
+
+test('visibility applies to selected containers, ancestors, and title descendants', () => {
+  const source = page(`<p>Prose</p><img src="${upload}">`)
+  for (const html of [source.replace('class="entry-content"','hidden class="entry-content"'), '<main hidden>'+source+'</main>']) {
+    const p = planArticle(url, html); assert.match(p.blockers.join(' '), /hidden/); assert.deepEqual(p.media, []); assert.equal(p.markdown, '')
+  }
+  const p = planArticle(url, source.replace('Intro</h1>', 'Intro<span hidden>Secret</span></h1>'))
+  assert.equal(p.title, 'Functions #1: Intro'); assert.match(p.blockers.join(' '), /hidden/)
+})
+
+test('canonical tokens ignore case and the first base with href wins, even when empty or invalid', () => {
+  const article = page('<img src="/wp-content/uploads/2020/12/map.png">')
+  assert.match(planArticle(url, '<link rel="alternate Canonical" href="/another-post/">'+article).blockers.join(' '), /Canonical/)
+  for (const href of ['', 'https://', 'data:text/plain,hello']) {
+    const p = planArticle(url, `<base href="${href}"><base href="https://example.org/">`+article)
+    assert.deepEqual(p.media.map(m => m.url), [upload]); if (href) assert.match(p.blockers.join(' '), /base/)
+  }
+})
+
+test('counts lost reference occurrences even if the destination survives elsewhere', () => {
+  const lost = 'https://example.org/only-in-dropped-paragraph'
+  const repeated = `<a href="${video}">Video</a><img src="${upload}">`
+  for (const ref of [`<img src="${upload}">`, `<a href="${video}">Video</a>`]) {
+    const duplicate = planArticle(url, page(`<p>${ref}</p><p data-mdast="ignore">${ref}</p>`))
+    assert.match(duplicate.blockers.join(' '), /reference occurrences/)
+  }
+  const p = planArticle(url, page(`<p>${repeated}</p><p data-mdast="ignore">${repeated}<a href="${lost}">Lost link</a></p>`))
+  assert.match(p.blockers.join(' '), /reference/i); assert.deepEqual(p.external, [video]); assert.deepEqual(p.media.map(m => m.url), [upload])
 })
 
 test('recognizes owned CDN images and linked-only attachments, disambiguates names', () => {

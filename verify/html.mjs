@@ -1,4 +1,5 @@
 import { parse } from 'parse5'
+import { srcsetUrls } from '../srcset.mjs'
 
 export const site = 'https://makingthematrix.github.io'
 const host = new URL(site).host
@@ -18,17 +19,6 @@ export function elements(node, include = () => true) {
 
 export const attr = (node, name) => node?.attrs?.find(a => a.name === name)?.value
 export const text = node => node.nodeName === '#text' ? node.value : (node.childNodes ?? []).map(text).join('')
-
-function* srcsetUrls(input) {
-  while (input) {
-    input = input.replace(/^[,\t\n\f\r ]+/, '')
-    const token = /^[^\t\n\f\r ]+/.exec(input)?.[0]
-    if (!token) return
-    yield token.replace(/,+$/, '')
-    input = input.slice(token.length)
-    if (!token.endsWith(',')) input = input.replace(/^[^,]*/, '')
-  }
-}
 
 export function htmlNodes(source) {
   return elements(parse(source, { scriptingEnabled: false }))
