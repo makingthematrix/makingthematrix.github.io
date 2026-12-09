@@ -1,9 +1,12 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import { spawnSync } from 'node:child_process'
-import { copyFileSync, linkSync, rmSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
+import fs, { copyFileSync, linkSync, rmSync, existsSync, mkdirSync, mkdtempDisposableSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { syncBuiltinESMExports } from 'node:module'
+import sharp from 'sharp'
+import { PDFDocument } from 'pdf-lib'
 import { importPost, installDraft } from './post-import.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
@@ -20,7 +23,8 @@ const example = page(`<ul><li><a class="wp-block-social-link-anchor" href="${vid
 <figure><a href="${upload}"><img src="${upload}?w=300" data-orig-file="${upload}" alt="Map"></a><figcaption>A caption</figcaption></figure>
 <p><img src="${externalImage}"></p><p>Closing invitation.</p><div id="jp-post-flair">Share this post</div>`)
 
-const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a9j8AAAAASUVORK5CYII=', 'base64')
+const sample = () => sharp({ create: { width: 4, height: 3, channels: 3, background: '#336699' } })
+const png = await sample().png().toBuffer()
 function fixture() {
   const tmp = mkdtempDisposableSync(join(tmpdir(), 'wp-draft-test-'))
   mkdirSync(join(tmp.path, '_posts')); mkdirSync(join(tmp.path, 'assets'))
@@ -63,7 +67,7 @@ test('a later bad download or redirect leaves no draft or partial media folder',
 
 test('redirects cannot substitute resized, different or truncated uploads', async () => {
   using tmp = fixture()
-  for (const reply of [Response.redirect(upload + '?w=30'), Response.redirect(upload.replace('map.png', 'other.png')), new Response(png.subarray(0, 8), { headers: { 'content-type': 'image/png' } })]) {
+  for (const reply of [Response.redirect(`https://i0.wp.com/${new URL(upload).host}${new URL(upload).pathname}`), Response.redirect(upload + '?w=30'), Response.redirect(upload.replace('map.png', 'other.png')), new Response(png.subarray(0, 8), { headers: { 'content-type': 'image/png' } })]) {
     const { options } = setup(example, () => reply)
     await assert.rejects(importPost(tmp.path, url, { ...options, apply: true }), /Refusing|complete png/)
     assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
@@ -109,7 +113,7 @@ test('interruption during downloads leaves no destination and all independent co
 
 test('CLI receiving SIGINT during final installation leaves a complete import, not a stranded lock', () => {
   using tmp = fixture()
-  for (const f of ['post-import.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
+  for (const f of ['post-import.mjs', 'draft-install.mjs', 'import-media.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
   symlinkSync(join(import.meta.dirname, 'node_modules'), join(tmp.path, 'node_modules'), 'dir')
   const html = page(`<img src="${upload}"><img src="${upload.replace('map.png', 'other.png')}">`)
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';
@@ -118,6 +122,117 @@ test('CLI receiving SIGINT during final installation leaves a complete import, n
   const run = spawnSync(process.execPath, ['--import', './offline.mjs', 'post-import.mjs', url, '--apply'], { cwd: tmp.path, encoding: 'utf8', timeout: 10000 })
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), ['2020-12-08-Functions-Part-1.md'], run.stderr)
   for (const file of ['map.png', 'other.png']) assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/functions-part-1', file)), png)
+})
+
+test('finalization rejects a changed lock, missing illustration or newly restored dated owner', () => {
+  for (const change of ['lock', 'media', 'owner']) {
+    using tmp = fixture()
+    const p = planArticle(url, example), posts = join(tmp.path, '_posts'), lock = join(posts, '.post-new-'+p.slug)
+    const other = '2025-01-01-Functions-Part-1.md', replacement = '---\npublished: true\n---\nNot the import'
+    const commit = (source, target) => {
+      if (change === 'lock') { rmSync(lock); writeFileSync(lock, replacement) }
+      if (change === 'media') rmSync(join(tmp.path, p.media[0].path))
+      if (change === 'owner') writeFileSync(join(posts, other), replacement)
+      linkSync(source, target)
+      assert.match(readFileSync(target, 'utf8'), /published: false/)
+    }
+    assert.throws(() => installDraft(tmp.path, p, new Map([[p.media[0].path, png]]), commit), /changed|claimed/)
+    assert.deepEqual(readdirSync(posts), change === 'owner' ? [other] : change === 'lock' ? ['.post-new-'+p.slug] : [])
+    if (change !== 'media') assert.equal(readFileSync(change === 'lock' ? lock : join(posts, other), 'utf8'), replacement)
+    assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+  }
+})
+
+test('rollback never unlinks an atomic save made while it checks the removed candidate', t => {
+  using tmp = fixture()
+  const p = planArticle(url, example), path = join(tmp.path, p.media[0].path)
+  const read = fs.readFileSync
+  let failing = false, saved = false
+  t.mock.method(fs, 'readFileSync', (...args) => {
+    const bytes = read(...args)
+    if (failing && !saved && bytes.equals(png)) {
+      saved = true; writeFileSync(path+'.tmp', 'atomic editor save'); fs.renameSync(path+'.tmp', path)
+    }
+    return bytes
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.throws(() => installDraft(tmp.path, p, new Map([[p.media[0].path, png]]), () => { failing = true; throw new Error('forced rollback') }), /forced rollback/)
+  } finally { t.mock.restoreAll(); syncBuiltinESMExports() }
+  assert.ok(saved); assert.equal(readFileSync(path, 'utf8'), 'atomic editor save'); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+})
+
+test('rollback keeps both editor versions if a changed candidate cannot be restored exclusively', t => {
+  using tmp = fixture()
+  const p = planArticle(url, example), file = join(tmp.path, p.media[0].path), rename = fs.renameSync
+  let recovery
+  t.mock.method(fs, 'renameSync', (from, to) => {
+    if (from === file) {
+      writeFileSync(file+'.tmp', 'first editor save'); rename(file+'.tmp', file)
+      rename(file, to); recovery = to; writeFileSync(file, 'later editor save')
+    } else rename(from, to)
+  })
+  syncBuiltinESMExports()
+  try {
+    assert.throws(() => installDraft(tmp.path, p, new Map([[p.media[0].path, png]]), () => { throw new Error('rollback') }), err => recovery && err.message.includes(recovery))
+  } finally { t.mock.restoreAll(); syncBuiltinESMExports() }
+  assert.equal(readFileSync(recovery, 'utf8'), 'first editor save'); assert.equal(readFileSync(file, 'utf8'), 'later editor save'); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
+})
+
+test('a close failure cleans earlier staged images, directories and the lock', t => {
+  using tmp = fixture()
+  const p = planArticle(url, page(`<img src="${upload}"><img src="${upload.replace('map', 'other')}">`))
+  const close = fs.closeSync
+  let count = 0
+  t.mock.method(fs, 'closeSync', fd => { close(fd); if (++count === 4) throw new Error('injected close failure') })
+  syncBuiltinESMExports()
+  try {
+    assert.throws(() => installDraft(tmp.path, p, new Map(p.media.map(m => [m.path, png]))), /injected close failure/)
+  } finally { t.mock.restoreAll(); syncBuiltinESMExports() }
+  assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+})
+
+test('40 images under a 40-descriptor limit roll back cleanly and retry successfully', { skip: process.platform === 'win32' }, () => {
+  using tmp = fixture()
+  const p = planArticle(url, page(Array.from({length:40}, (_,i) => `<img src="${upload.replace('map', i)}">`).join('')))
+  const script = `import assert from 'node:assert/strict'; import {installDraft} from ${JSON.stringify(new URL('./draft-install.mjs', import.meta.url).href)}; const p=${JSON.stringify(p)}, d=new Map(p.media.map(m=>[m.path,Buffer.from('test')])); assert.throws(()=>installDraft(process.cwd(),p,d,()=>{throw Error('retry import')}),/retry import/); installDraft(process.cwd(),p,d)`
+  const run = spawnSync('sh', ['-c','ulimit -n 40 && exec "$@"','sh',process.execPath,'--input-type=module','-e',script], { cwd: tmp.path, encoding: 'utf8' })
+  assert.equal(run.status, 0, run.stderr); assert.equal(readdirSync(join(tmp.path, p.mediaDir)).length, 40)
+})
+
+test('BOM overrides HTTP, HTTP overrides meta, and meta alone preserves legacy article text', async () => {
+  using tmp = fixture()
+  for (const [meta, codec, bom, header] of [['windows-1252','utf8','\ufeff','windows-1252'],['utf-8','latin1','','windows-1252'],['windows-1252','latin1','','']]) {
+    const bytes = Buffer.from(`${bom}<meta charset="${meta}">`+page('<p>Café</p>'), codec)
+    const result = await importPost(tmp.path, url, { print: () => {}, request: () => new Response(bytes, {headers:{'content-type':'text/html'+(header ? '; charset='+header : '')}}) })
+    assert.equal(result.plan.markdown, 'Café')
+  }
+})
+
+test('direct upload aliases share one download and click target without allowing optimizer redirects', async () => {
+  using tmp = fixture()
+  const alias = upload.replace(`${blog}/wp-content/uploads`, 'https://makingthematrix.files.wordpress.com')
+  const requests = [], html = page(`<a href="${alias}"><img src="${upload}" alt="Map"></a>`)
+  const {plan} = await importPost(tmp.path, url, {apply:true, print:()=>{}, request: dest => {
+    requests.push(dest); return dest === url ? new Response(html,{headers:{'content-type':'text/html'}}) : dest === alias ? Response.redirect(upload) : new Response(png)
+  }})
+  assert.deepEqual(requests, [url,alias,upload]); assert.equal(plan.media.length, 1); assert.equal(plan.markdown, `[![Map](/${plan.media[0].path})](/${plan.media[0].path})`)
+})
+
+test('apply checks readable media and rejects corrupt records before installing anything', async () => {
+  const pdf = await PDFDocument.create(); pdf.addPage([100,100]).drawText('Map')
+  const good = { png, jpg:await sample().jpeg().toBuffer(), webp:await sample().webp().toBuffer(), gif:await sample().gif().toBuffer(), pdf:await pdf.save() }
+  const badPng = Buffer.from(png); badPng[badPng.indexOf('IDAT')+4] ^= 1
+  const emptyWebp = Buffer.alloc(30); emptyWebp.write('RIFF'); emptyWebp.writeUInt32LE(22,4); emptyWebp.write('WEBPVP8X',8); emptyWebp.writeUInt32LE(10,16)
+  const bad = { png:badPng, jpg:Buffer.from([255,216,255,218,255,217]), webp:emptyWebp, gif:Buffer.from('GIF89a;'), pdf:Buffer.from('%PDF-1.7\nstartxref\n0\n%%EOF') }
+  for (const ext of Object.keys(good)) {
+    using tmp = fixture()
+    const html = page(`<a href="${upload.replace('.png','.'+ext)}">Download map</a>`)
+    await assert.rejects(importPost(tmp.path, url, { ...setup(html, () => new Response(bad[ext])).options, apply:true }), /expected complete/)
+    assert.deepEqual(readdirSync(join(tmp.path, '_posts')), []); assert.deepEqual(readdirSync(join(tmp.path, 'assets')), [])
+    const {plan} = await importPost(tmp.path, url, { ...setup(html, () => new Response(good[ext])).options, apply:true })
+    assert.deepEqual(readFileSync(join(tmp.path, plan.media[0].path)), Buffer.from(good[ext]))
+  }
 })
 
 test('never adopts existing media, follows a linked parent, or ignores a dated filename collision', async () => {

@@ -43,17 +43,19 @@ export function postAddress(input) {
   return { url: `${origin}/${year}/${month}/${day}/${slug}/`, slug, name, route: postRoute(slug, name) }
 }
 
-export function originalUpload(input) {
+export function originalUpload(input, { allowProxy = true } = {}) {
   let url = new URL(input)
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null
   if (/^i[012]\.wp\.com$/.test(url.hostname)) {
     const match = /^\/(makingthematrix\.(?:files\.)?wordpress\.com)(\/.*)$/.exec(url.pathname)
-    if (!match) return null
+    if (!allowProxy || !match) return null
     url = new URL(`https://${match[1]}${match[2]}`)
   }
   if (!(url.hostname === new URL(origin).hostname && url.pathname.startsWith('/wp-content/uploads/')) && !(url.hostname === filesHost && /^\/\d{4}\/\d{2}\//.test(url.pathname))) return null
   return `https://${url.hostname}${url.pathname}`
 }
+
+export const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${origin}/wp-content/uploads/`)
 
 export function planArticle(input, html, responseUrl = input) {
   const address = postAddress(input)
@@ -96,14 +98,14 @@ export function planArticle(input, html, responseUrl = input) {
     const candidates = [...srcsetUrls(p.dataSrcset || p.srcSet || '')].map(absolute)
     const owned = src && originalUpload(absolute(src))
     const originals = new Set(candidates.map(candidate => originalUpload(candidate) || candidate))
-    const families = new Set([...originals].map(candidate => candidate.replace(thumb, '')))
+    const families = new Set([...originals].map(candidate => uploadKey(candidate).replace(thumb, '')))
     if (families.size > 1) throw new Error('Cannot choose among distinct responsive image candidates.')
     const responsive = [...families][0]
-    if (owned && responsive && owned.replace(thumb, '') !== responsive) throw new Error('Fallback and responsive images point to different originals.')
-    const full = responsive || owned?.replace(thumb, '')
+    if (owned && responsive && uploadKey(owned).replace(thumb, '') !== responsive) throw new Error('Fallback and responsive images point to different originals.')
+    const full = responsive || uploadKey(owned)?.replace(thumb, '')
     if (!full) return src
-    if (originals.has(full) || owned === full) return full
-    if (parent?.properties?.href && originalUpload(absolute(parent.properties.href)) === full) return full
+    const linked = parent?.properties?.href && originalUpload(absolute(parent.properties.href))
+    for (const candidate of [owned, ...originals, linked]) if (uploadKey(candidate) === full) return candidate
     throw new Error(`Cannot identify the original for thumbnail ${src || full}.`)
   }
   function reference(raw, image) {
@@ -112,7 +114,8 @@ export function planArticle(input, html, responseUrl = input) {
     if (!['https:', 'http:', ...(!image ? ['mailto:', 'tel:'] : [])].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported link protocol or credentials.')
     const original = originalUpload(url)
     if (!original) { external.add(url.href); return url.href }
-    if (!media.has(original)) {
+    const key = uploadKey(original)
+    if (!media.has(key)) {
       const basename = decodeURIComponent(new URL(original).pathname.split('/').pop())
       const match = /^(.*)\.(png|jpe?g|gif|webp|pdf)$/i.exec(basename)
       if (!match || /[/\\\p{Cc}]/u.test(basename)) throw new Error(`Unsupported upload: ${original}`)
@@ -120,9 +123,9 @@ export function planArticle(input, html, responseUrl = input) {
       const ext = match[2].toLowerCase()
       let name = `${stem}.${ext}`
       for (let i = 2; names.has(name.toLowerCase()); i++) name = `${stem}-${i}.${ext}`
-      names.add(name.toLowerCase()); media.set(original, `${mediaDir}/${name}`)
+      names.add(name.toLowerCase()); media.set(key, { url: original, path: `${mediaDir}/${name}` })
     }
-    return '/' + media.get(original) + (image ? '' : url.hash)
+    return '/' + media.get(key).path + (image ? '' : url.hash)
   }
   function clean(node, parent) {
     if (node.type !== 'element') return node.type === 'text' ? [node] : []
@@ -143,7 +146,7 @@ export function planArticle(input, html, responseUrl = input) {
         if (linked && thumb.test(linked)) {
           const images = [...elements(node)].filter(n => n.tagName === 'img')
           const original = images.length === 1 && imageSource(images[0].properties, node)
-          if (original && originalUpload(absolute(original)) === linked.replace(thumb, '')) target = original
+          if (original && uploadKey(originalUpload(absolute(original))) === uploadKey(linked).replace(thumb, '')) target = original
           else blockers.add(`Review thumbnail link destination: ${target}`)
         }
         properties = { href: reference(target, false), ...(p.title ? { title: p.title } : {}) }
@@ -186,6 +189,6 @@ export function planArticle(input, html, responseUrl = input) {
   if (JSON.stringify(expected) !== JSON.stringify(retained)) blockers.add('Link or image reference occurrences differ after Markdown conversion.')
   const used = new Set(retained.map(([, url]) => url))
   const paths = new Set([...used].map(url => url.split('#')[0]))
-  const downloads = [...media].filter(([, path]) => paths.has('/' + path)).map(([url, path]) => ({ url, path }))
+  const downloads = [...media.values()].filter(({ path }) => paths.has('/' + path))
   return { ...address, title, mediaDir, media: downloads, external: [...external].filter(url => used.has(url)), warnings: [...warnings], blockers: [...blockers], first, last, markdown }
 }
