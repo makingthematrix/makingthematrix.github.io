@@ -348,7 +348,8 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.equal(status, 0, log)
   }
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
-  post(dir, '2026-11-1-newer.md', 'Newer article', 'Second published body')
+  const newer = join(dir, '_posts/2026-11-1-newer.md')
+  writeFileSync(newer, '---\ntitle: Newer article\npublished: true\ntags: [RetiredTag]\nlanguage: RetiredLanguage\n---\nSecond published body')
   writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
   generate()
   function verifyNoPrivateText(pattern) {
@@ -361,7 +362,8 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     }
   }
   const dump = readFileSync(join(output, '__nuxt_content/posts/sql_dump.txt'), 'utf8')
-  assert.match(gunzipSync(Buffer.from(dump, 'base64')).toString(), /Second published body/)
+  const sql = gunzipSync(Buffer.from(dump, 'base64')).toString()
+  for (const value of ['Second published body', 'RetiredTag', 'RetiredLanguage']) assert.ok(sql.includes(value))
   verifyNoPrivateText(/Never ship this draft|Hidden article|VeryPrivateTag|VeryPrivateLanguage/)
   const listing = readFileSync(join(output, 'blog/index.html'), 'utf8')
   assert.match(listing, /href="\/blog\/newer\/"/)
@@ -409,9 +411,10 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.match(html, /<a href="\/">Return to the homepage<\/a>/)
     assert.match(html, /<footer>/)
   }
-  for (const name of ['2026-3-1-older.md', '2026-11-1-newer.md']) post(dir, name, 'Hidden article', 'Private', false)
+  post(dir, '2026-3-1-older.md', 'Hidden article', 'Private', false)
+  writeFileSync(newer, readFileSync(newer, 'utf8').replace('published: true', 'published: false'))
   generate()
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
   for (const slug of ['older', 'newer', 'draft']) assert.ok(!existsSync(join(output, 'blog', slug)))
-  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Hidden article/)
+  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
 })

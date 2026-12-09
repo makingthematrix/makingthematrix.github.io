@@ -25,7 +25,8 @@ const matches = computed(() => posts.value.filter(post =>
   (!tag.value || post.meta.tags?.includes(tag.value)) && (!language.value || post.meta.language === language.value),
 ))
 function filter(nextTag, nextLanguage) {
-  return router.push({ path: route.path, query: { ...route.query, tag: nextTag || undefined, language: nextLanguage || undefined }, hash: route.hash })
+  const query = { ...route.query, tag: nextTag || undefined, language: nextLanguage || undefined }
+  return router.push(router.resolve({ path: route.path, query }).fullPath + window.location.hash)
 }
 </script>
 
