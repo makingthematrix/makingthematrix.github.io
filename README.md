@@ -100,11 +100,11 @@ Set `published: true` to include the article in the next build. Changing it back
 
 ## Migrate a WordPress post
 
-Use one post at a time. The worked example is [the WordPress introduction](https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/) → [its Markdown draft](_posts/2020-12-08-Programming-With-Functions-1-Introduction.md) and [its four original illustrations](assets/posts/programming-with-functions-1-introduction/).
+Use one post at a time. The worked example is [the WordPress introduction](https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/) → [its Markdown draft](_posts/2020-12-08-Programming-With-Functions-1-Introduction.md) and [its four original illustrations](assets/posts/programming-with-functions-1-introduction/). The second supported blog is [se mettre (1)](https://zabierzswegolwa.wordpress.com/2015/12/15/se-mettre-1/) → [its Markdown draft](_posts/2015-12-15-Se-Mettre-1.md) with [its cover](assets/posts/se-mettre-1/).
 
 ### Preview and create a draft
 
-From the repository root, give `post:import` a dated URL on **makingthematrix.wordpress.com**. Preview fetches the article HTML but downloads no images and writes nothing:
+From the repository root, give `post:import` a dated URL on **makingthematrix.wordpress.com** or **zabierzswegolwa.wordpress.com** (the Ostez Vostre Lion language blog). Preview fetches the article HTML but downloads no images and writes nothing:
 
 ```sh
 url='https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/'
@@ -113,7 +113,7 @@ npm run post:import -- "$url" --tags "programming,scala" --language English
 
 Both label flags are optional and independent. `--tags` accepts one or more comma-separated names, new or existing. Spaces around names are trimmed and a repeated tag is kept only once. `--language` takes one name for the language of the article; quote a name containing spaces. An omitted flag leaves its field out of the draft rather than guessing a value.
 
-Check **First** and **Last** against the original, then check **Copy locally** and **Keep remote**. For the example above, expect the opening YouTube/Twitter/Medium links, the closing subtitles invitation, four uploads and 18 remote destinations. This article already exists here: seeing its filename and media folder listed as **Blocked** is correct. Do not remove them to try the command.
+Check **First** and **Last** against the original, then check **Copy locally** and **Keep remote**. For the example above, expect the opening YouTube/Twitter/Medium links, the closing subtitles invitation, four uploads and 18 remote destinations. On the Ostez Vostre Lion blog the Scrawl theme puts the title above the article and sets a featured cover image in the page’s CSS; the importer uses that title and copies the cover in as the draft’s opening image, flagging it for alt text. This article already exists here: seeing its filename and media folder listed as **Blocked** is correct. Do not remove them to try the command.
 
 For a **new, unclaimed** article, review the warnings and run the following with the same URL and labels you previewed. Replace `ID_FROM_PREVIEW` with the printed 64-character ID. The ID is optional, but it pins the converted draft and reference plan shown by the importer. It does not pin the source HTML, WordPress styling or remote media bytes; a change that converts to the same plan can have the same ID.
 
