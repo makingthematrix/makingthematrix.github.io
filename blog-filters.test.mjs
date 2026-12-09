@@ -83,24 +83,33 @@ test('readers can share and clear filters on a static blog', async t => {
   assert.ok(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth))
   await page.goto(`${base}&tag=removed&language=English`); await expectRows([all[0], all[2]])
   assert.equal(await tag.inputValue(), ''); assert.equal(await language.inputValue(), 'English')
-  const unrelated = `${origin}/blog/?%3Ftag=programming#published-posts`
-  await page.goto(unrelated); await expectRows(all)
-  await language.selectOption('English')
-  await page.waitForURL(url => url.searchParams.get('language') === 'English')
-  async function expectUnrelatedKey(titles) {
-    const url = new URL(page.url())
+  async function expectUnrelatedKey(choice) {
+    await tag.waitFor(); assert.equal(await tag.inputValue(), '')
+    assert.equal(await language.inputValue(), choice)
+    await expectRows(choice ? [all[0], all[2]] : all)
+    const url = new URL(await page.evaluate(() => globalThis.location.href))
     assert.equal(url.searchParams.get('?tag'), 'programming'); assert.ok(!url.searchParams.has('tag'))
-    assert.equal(url.hash, '#published-posts'); assert.equal(await tag.inputValue(), '')
-    await expectRows(titles)
+    assert.equal(url.searchParams.get('language'), choice || null)
+    assert.equal(url.hash, '#published%2Dposts')
   }
-  await expectUnrelatedKey([all[0], all[2]])
-  await page.reload(); await expectUnrelatedKey([all[0], all[2]])
-  await clear.click(); await page.waitForURL(url => !url.searchParams.has('language'))
-  await expectUnrelatedKey(all)
-  await page.reload(); await expectUnrelatedKey(all)
+  for (const key of ['?tag', '%3Ftag']) {
+    await page.goto(`${origin}/blog/?${key}=programming#published%2Dposts`); await expectUnrelatedKey('')
+    await language.selectOption('English'); await page.waitForURL(url => url.searchParams.has('language'))
+    await expectUnrelatedKey('English')
+    await page.reload(); await expectUnrelatedKey('English')
+    await clear.click(); await page.waitForURL(url => !url.searchParams.has('language'))
+    await expectUnrelatedKey('')
+    await page.reload(); await expectUnrelatedKey('')
+  }
   await page.goto(`${base}#notes%20for%20100%25`); await expectRows(all)
   await language.selectOption('Polski'); await expectRows([all[1]])
   assert.equal(new URL(page.url()).hash, '#notes%20for%20100%25')
+  const escaped = '#section%3A~%3Atext%3Dpublished'
+  await page.evaluate(hash => { globalThis.location.hash = hash }, escaped)
+  await language.selectOption('English'); await expectRows([all[0], all[2]])
+  assert.equal(await page.evaluate(() => globalThis.location.hash), escaped)
+  await page.reload(); await expectRows([all[0], all[2]])
+  assert.equal(await page.evaluate(() => globalThis.location.hash), escaped)
   const plain = await open({ javaScriptEnabled: false }); await plain.goto(shared)
   assert.deepEqual(await rows(plain), all); assert.equal(await plain.locator('select').count(), 0)
   for (const [slug, title] of fixtures.slice(0, 4)) {

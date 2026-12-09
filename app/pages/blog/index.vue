@@ -13,7 +13,7 @@ if (error.value) {
 const route = useRoute()
 const router = useRouter()
 const interactive = ref(false)
-onMounted(() => { interactive.value = true })
+onNuxtReady(() => { interactive.value = true })
 
 const choices = values => [...new Set(values)].sort((a, b) => a.localeCompare(b))
 const tags = computed(() => choices(posts.value.flatMap(post => post.meta.tags ?? [])))
@@ -26,8 +26,8 @@ const matches = computed(() => posts.value.filter(post =>
 ))
 function filter(nextTag, nextLanguage) {
   const query = { ...route.query, tag: nextTag || undefined, language: nextLanguage || undefined }
-  const { hash } = router.resolve(window.location.hash)
-  return router.push({ path: route.path, query, hash })
+  const { fullPath } = router.resolve({ path: route.path, query })
+  return router.push(fullPath + window.location.hash)
 }
 </script>
 
