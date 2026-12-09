@@ -6,6 +6,7 @@ import { join } from 'node:path'
 import test from 'node:test'
 import { gunzipSync } from 'node:zlib'
 import httpServer from 'http-server'
+import { attr, elements, htmlNodes, text } from './verify/html.mjs'
 import { populateSiteFixture } from './site-fixture.mjs'
 import { preparePosts } from './site-inputs.mjs'
 import { parseFieldGuide } from './field-guide.mjs'
@@ -232,6 +233,22 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }
   assert.ok(!existsSync(join(output, 'signals3/SPEC.md')))
+  for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html']) {
+    const header = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'header')
+    const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'href') === '/')
+    assert.equal(text(home).trim(), 'makingthematrix', file)
+    const picture = elements(home).find(n => n.tagName === 'picture')
+    const img = elements(picture).find(n => n.tagName === 'img')
+    assert.equal(attr(img, 'alt'), '', file)
+    const urls = elements(picture).filter(n => n.tagName === 'source').map(n => attr(n, 'srcset'))
+    assert.equal(attr(img, 'src'), urls[0], file)
+    const originals = [40, 80, 100, 200, 400, 800, 1200]
+    assert.equal(urls.length, originals.length, file)
+    for (const [i, url] of urls.entries()) {
+      assert.ok(url.startsWith('/'), `${file}: ${url}`)
+      assert.deepEqual(readFileSync(join(output, url)), readFileSync(join(dir, `assets/avatar_${originals[i]}.png`)))
+    }
+  }
   const server = httpServer.createServer({ root: output, showDir: 'false', cache: -1 })
   await new Promise(resolve => server.listen(0, '127.0.0.1', resolve))
   t.after(() => server.close())

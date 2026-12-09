@@ -12,6 +12,8 @@ The Nuxt 4 application that renders the site: its shell and layout, and its page
 
 ## Public surface
 
+The shared header’s home link pairs the avatar with the visible site name, including on error pages. The PNG choice follows the avatar’s displayed size and pixel density (including page zoom), without requiring JavaScript.
+
 - The homepage introduces makingthematrix and links to the separate blog and signals3 docs. About gives a short factual introduction, without a placeholder biography or email address.
 - `/blog/` lists articles newest first. An empty list shows “No posts published yet.” If the published posts cannot be read, generation must fail rather than publish an empty blog. The date in a post's filename determines its order; the title part determines its address (for example, `2026-03-26-Scala-Learning-Roadmap.md` becomes `/blog/scala-learning-roadmap/`).
 - An article lookup returns 404 only when it succeeds and finds no post. A failed lookup returns 500 and stops generation.

@@ -68,7 +68,7 @@ async function run() {
   using project = mkdtempDisposableSync(join(tmpdir(), 'site-visual-'))
   const dir = project.path
   copyNuxtProject(dir)
-  for (const path of ['content', '_posts', 'assets', 'signals3', 'fxcalculator', '.well-known']) cpSync(join(root, path), join(dir, path), { recursive: true })
+  for (const path of ['content', '_posts', 'signals3', 'fxcalculator', '.well-known']) cpSync(join(root, path), join(dir, path), { recursive: true })
   const article = [...inspectPosts(dir)].filter(p => p.status === 'selected').sort((a, b) => b.date.localeCompare(a.date) || a.route.localeCompare(b.route))[0]?.route
   const note = article ? '' : 'No published articles: article capture skipped.'
   if (note) console.log(note)
