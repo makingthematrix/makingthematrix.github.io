@@ -16,7 +16,7 @@ export function postRoute(slug, name) {
   return `${blogPrefix}/${slug}/`
 }
 
-function toMetadata(doc, onFirstStringifiedKey) {
+function validateYamlConversion(doc, onFirstStringifiedKey) {
   let first = true
   visit(doc, { Pair(_, { key }) {
     if (!isNode(key)) return
@@ -29,7 +29,7 @@ function toMetadata(doc, onFirstStringifiedKey) {
       return result
     }
   } })
-  return doc.toJS()
+  doc.toJS()
 }
 
 function metadata(text, name, warnings) {
@@ -44,10 +44,10 @@ function metadata(text, name, warnings) {
     const doc = parseDocument(parts[1], { logLevel: 'error', prettyErrors: false, lineCounter: lines })
     for (const issue of doc.warnings) warnings.push(`YAML ${issue.code}${location(issue.pos)}`)
     if (doc.errors.length) throw doc.errors[0]
-    const meta = toMetadata(doc, key => {
+    validateYamlConversion(doc, key => {
       warnings.push(`YAML key converted to a string${location(key.range)}`)
     })
-    return { meta, doc, bodyOffset: parts[0].length }
+    return { meta: postFields(doc, warnings), bodyOffset: parts[0].length }
   } catch (error) {
     // eslint-disable-next-line preserve-caught-error -- The parser error can contain private draft text.
     throw new Error(`Invalid YAML metadata${location(error.pos)}: ${name}`)
@@ -57,29 +57,38 @@ function metadata(text, name, warnings) {
   }
 }
 
-function filterMetadata(doc, warnings) {
-  const labels = {}
+const postKeys = new Set(['published', 'title', 'tags', 'language'])
+const yamlType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}` || (type === 'str' && node.tag === '!')
+const yamlString = node => isScalar(node) && typeof node.value === 'string' && yamlType(node, 'str') ? node.value : undefined
+
+function postFields(doc, warnings) {
+  if (!isMap(doc.contents) || !yamlType(doc.contents, 'map')) return {}
   const resolve = node => isAlias(node) ? node.resolve(doc) : node
-  const plainType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}`
-  const label = node => {
-    const value = resolve(node)
-    return isScalar(value) && plainType(value, 'str') && typeof value.value === 'string' && value.value.trim()
+  const fields = new Map()
+  for (const pair of doc.contents.items) {
+    const key = yamlString(resolve(pair.key))
+    if (!postKeys.has(key)) continue
+    if (fields.has(key)) throw new Error('Duplicate post metadata field')
+    fields.set(key, resolve(pair.value))
   }
-  if (!isMap(doc.contents)) return labels
-  for (const { key, value } of doc.contents.items) {
-    if (!isScalar(key) || !plainType(key, 'str')) continue
-    if (key.value === 'tags') {
-      const seq = resolve(value)
-      const tags = isSeq(seq) && plainType(seq, 'seq') && seq.items.map(label)
-      if (tags && tags.length && tags.every(Boolean)) labels.tags = [...new Set(tags)]
-      else warnings.push('Ignoring tags: expected a list of non-empty strings')
-    } else if (key.value === 'language') {
-      const language = label(value)
-      if (language) labels.language = language
-      else warnings.push('Ignoring language: expected a non-empty string')
-    }
+  if (!fields.has('published')) return {}
+  const flag = fields.get('published')
+  const published = isScalar(flag) && yamlType(flag, 'bool') && typeof flag.value === 'boolean' ? flag.value : null
+  if (published !== true) return { published }
+
+  const meta = { published, title: yamlString(fields.get('title')) }
+  if (fields.has('tags')) {
+    const seq = fields.get('tags')
+    const tags = isSeq(seq) && yamlType(seq, 'seq') && seq.items.map(item => yamlString(resolve(item))?.trim())
+    if (tags && tags.length && tags.every(Boolean)) meta.tags = [...new Set(tags)]
+    else warnings.push('Ignoring tags: expected a list of non-empty strings')
   }
-  return labels
+  if (fields.has('language')) {
+    const language = yamlString(fields.get('language'))?.trim()
+    if (language) meta.language = language
+    else warnings.push('Ignoring language: expected a non-empty string')
+  }
+  return meta
 }
 
 export function* inspectPosts(root) {
@@ -101,9 +110,9 @@ export function* inspectPosts(root) {
       const source = join(dir, name)
       if (!statSync(source).isFile()) throw new Error(`Expected a regular file: ${name}`)
       const text = readFileSync(source, 'utf8')
-      const { meta, doc, bodyOffset } = metadata(text, name, warnings)
-      if (meta?.published !== true) {
-        const reason = meta?.published === false ? null : meta?.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'
+      const { meta, bodyOffset } = metadata(text, name, warnings)
+      if (meta.published !== true) {
+        const reason = meta.published === false ? null : meta.published === undefined ? 'missing published flag' : 'published flag is not a YAML boolean'
         yield { path, date, slug, warnings, status: 'unpublished', reason }
         continue
       }
@@ -114,7 +123,7 @@ export function* inspectPosts(root) {
         continue
       }
       owners.set(route, path)
-      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, ...filterMetadata(doc, warnings), body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, tags: meta.tags, language: meta.language, body: text.slice(bodyOffset) }
     } catch (error) {
       yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }

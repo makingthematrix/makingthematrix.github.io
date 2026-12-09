@@ -85,6 +85,9 @@ test('filter labels come from matching YAML keys and successfully resolved strin
   t.mock.method(console, 'warn', () => {})
   for (const [fields, labels] of [
     ['tags: [public]\n!!binary dGFncw==: [unrelated]', { tags: ['public'] }],
+    ['tags: [! 2026]\nlanguage: ! 123', { tags: ['2026'], language: '123' }],
+    ['field: &key language\n*key : English', { language: 'English' }],
+    ['field: &key !!binary bGFuZ3VhZ2U=\n*key : private', {}],
     ['tags: [public]\nlanguage: !!seq English', { tags: ['public'] }],
     ['tags: !!map [scala]\nlanguage: English', { language: 'English' }],
     ['tags: [scala, !!seq tools]\nlanguage: English', { language: 'English' }],
@@ -94,6 +97,26 @@ test('filter labels come from matching YAML keys and successfully resolved strin
     preparePosts(dir)
     assert.deepEqual(parseYaml(readFileSync(join(dir, '.site/posts/post.md'), 'utf8').split('---')[1]), { title: 'Post', date: '2026-03-26', ...labels })
   }
+})
+
+test('only typed string field names can select a post or supply its title', t => {
+  const dir = sandbox(t)
+  const source = join(dir, '_posts/2026-03-26-post.md')
+  const staged = join(dir, '.site/posts/post.md')
+  const write = fields => writeFileSync(source, `---\n${fields}\n---\nBody`)
+  write('key: &k published\n*k : true\ntitle: Public title\n!!binary dGl0bGU=: Private title')
+  preparePosts(dir)
+  assert.equal(parseYaml(readFileSync(staged, 'utf8').split('---')[1]).title, 'Public title')
+  for (const fields of ['published: false\n!!binary cHVibGlzaGVk: true', '!!binary cHVibGlzaGVk: true']) {
+    write(`${fields}\ntitle: Private title\ntags: [private]\nlanguage: Private`)
+    preparePosts(dir)
+    assert.equal(existsSync(staged), false)
+  }
+  write('published: true\n!!binary dGl0bGU=: Private title')
+  assert.throws(() => preparePosts(dir), /Missing post title/)
+  write('key: &k published\npublished: false\n*k : true\ntitle: Ambiguous')
+  assert.throws(() => preparePosts(dir), /Invalid YAML metadata/)
+  assert.equal(existsSync(staged), false)
 })
 
 test('unfinished posts do not stop editing; publication validates them', t => {
@@ -350,7 +373,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
   const newer = join(dir, '_posts/2026-11-1-newer.md')
   writeFileSync(newer, '---\ntitle: Newer article\npublished: true\ntags: [RetiredTag]\nlanguage: RetiredLanguage\n---\nSecond published body')
-  writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
+  writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
