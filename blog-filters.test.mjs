@@ -14,10 +14,11 @@ test('readers can share and clear filters on a static blog', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-blog-filters-'))
   populateSiteFixture(fixture.path)
   writeFileSync(join(fixture.path, 'content/field-guide.md'), '- **[Jump to articles](/blog/)**\n  Browse the published list.\n')
+  writeFileSync(join(fixture.path, 'content/pages/blog.md'), '# Blog\n\n[Jump to articles](#published-posts) or read [Legacy](/blog/legacy/).\n')
   const posts = join(fixture.path, '_posts')
   const fixtures = [
     ['both', all[0], 'tags: [writing, "C++ & Scala"]\nlanguage: English'],
-    ['polish', all[1], 'tags: ["C++ & Scala"]\nlanguage: Polski'],
+    ['polish', all[1], 'tags: ["C++ & Scala", programming]\nlanguage: Polski'],
     ['writing', all[2], 'tags: [writing]\nlanguage: English'],
     ['legacy', all[3], ''], ['draft', 'Private', 'tags: [hidden]\nlanguage: Secret'],
   ]
@@ -51,7 +52,7 @@ test('readers can share and clear filters on a static blog', async t => {
     assert.deepEqual(await rows(page), titles)
   }
   await page.goto(base); await expectRows(all)
-  assert.deepEqual(await tag.locator('option').allTextContents(), ['All tags', 'C++ & Scala', 'writing'])
+  assert.deepEqual(await tag.locator('option').allTextContents(), ['All tags', 'C++ & Scala', 'programming', 'writing'])
   assert.deepEqual(await language.locator('option').allTextContents(), ['All languages', 'English', 'Polski'])
   await tag.selectOption('writing'); await expectRows([all[0], all[2]])
   await tag.selectOption('C++ & Scala'); await expectRows(all.slice(0, 2))
@@ -70,7 +71,7 @@ test('readers can share and clear filters on a static blog', async t => {
   assert.equal(await recipient.getByRole('combobox', { name: 'Language', exact: true }).inputValue(), 'Polski')
   assert.deepEqual(await rows(recipient), [all[1]]); await recipient.close()
   await page.reload(); await expectRows([all[1]])
-  await page.getByRole('link', { name: 'Jump to articles' }).click()
+  await page.getByRole('complementary', { name: 'Site directory' }).getByRole('link', { name: 'Jump to articles', exact: true }).click()
   assert.equal(page.url(), `${shared}#published-posts`)
   await tag.selectOption('writing'); await expectRows([])
   await page.getByText('No articles match these filters.').waitFor()
@@ -82,10 +83,28 @@ test('readers can share and clear filters on a static blog', async t => {
   assert.ok(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth))
   await page.goto(`${base}&tag=removed&language=English`); await expectRows([all[0], all[2]])
   assert.equal(await tag.inputValue(), ''); assert.equal(await language.inputValue(), 'English')
+  const unrelated = `${origin}/blog/?%3Ftag=programming#published-posts`
+  await page.goto(unrelated); await expectRows(all)
+  await language.selectOption('English')
+  await page.waitForURL(url => url.searchParams.get('language') === 'English')
+  async function expectUnrelatedKey(titles) {
+    const url = new URL(page.url())
+    assert.equal(url.searchParams.get('?tag'), 'programming'); assert.ok(!url.searchParams.has('tag'))
+    assert.equal(url.hash, '#published-posts'); assert.equal(await tag.inputValue(), '')
+    await expectRows(titles)
+  }
+  await expectUnrelatedKey([all[0], all[2]])
+  await page.reload(); await expectUnrelatedKey([all[0], all[2]])
+  await clear.click(); await page.waitForURL(url => !url.searchParams.has('language'))
+  await expectUnrelatedKey(all)
+  await page.reload(); await expectUnrelatedKey(all)
+  await page.goto(`${base}#notes%20for%20100%25`); await expectRows(all)
+  await language.selectOption('Polski'); await expectRows([all[1]])
+  assert.equal(new URL(page.url()).hash, '#notes%20for%20100%25')
   const plain = await open({ javaScriptEnabled: false }); await plain.goto(shared)
   assert.deepEqual(await rows(plain), all); assert.equal(await plain.locator('select').count(), 0)
   for (const [slug, title] of fixtures.slice(0, 4)) {
-    const link = plain.getByRole('link', { name: title, exact: true })
+    const link = plain.locator('.posts').getByRole('link', { name: title, exact: true })
     assert.ok(await link.isVisible()); assert.equal(await link.getAttribute('href'), `/blog/${slug}/`)
   }
   await plain.close()

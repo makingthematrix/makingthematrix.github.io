@@ -26,7 +26,8 @@ const matches = computed(() => posts.value.filter(post =>
 ))
 function filter(nextTag, nextLanguage) {
   const query = { ...route.query, tag: nextTag || undefined, language: nextLanguage || undefined }
-  return router.push(router.resolve({ path: route.path, query }).fullPath + window.location.hash)
+  const { hash } = router.resolve(window.location.hash)
+  return router.push({ path: route.path, query, hash })
 }
 </script>
 
