@@ -1,3 +1,3 @@
 # Blog
 
-My articles on Scala, projects, and things I’ve learned along the way.
+My articles on Scala, my programming projects, and things I’ve learned along the way.

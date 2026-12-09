@@ -8,7 +8,7 @@ parent: site-goal
 
 ## Target topology
 
-Nuxt generates the website locally. GitHub Actions deployment below is the target for publication; no deployment workflow is configured yet.
+Nuxt generates the website locally for preview. The [GitHub Pages workflow](.github/workflows/deploy-pages.yml) builds with the `github_pages` preset, verifies the generated files, and uploads that same output for publication.
 
 ```
 content/pages/*.md ─────────┐
