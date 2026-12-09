@@ -367,6 +367,20 @@ test('direct upload aliases share one download and click target without allowing
   assert.deepEqual(requests, [url,alias,upload]); assert.equal(plan.media.length, 1); assert.equal(plan.markdown, `[![Map](/${plan.media[0].path})](/${plan.media[0].path})`)
 })
 
+test('a mixed-case optimizer hostname and percent-escape case variants identify one original', async () => {
+  using tmp = fixture()
+  const direct = cover.replace('cover.png', 'caf%C3%A9.png')
+  const alias = direct.replace('.wordpress.com/wp-content/uploads', '.files.wordpress.com').replace('%C3%A9', '%c3%a9')
+  const proxy = direct.replace(lion, 'https://i1.wp.com/ZabierzSwegoLwa.FILES.wordpress.com').replace('/wp-content/uploads', '')
+  const html = page(`<a href="${alias}"><img src="${proxy}?w=200" alt="Test"></a>`), calls = []
+  const { plan } = await importPost(tmp.path, lesson, {apply:true, print:()=>{}, request: dest => {
+    calls.push(dest)
+    return dest === lesson ? new Response(html, {headers:{'content-type':'text/html'}}) : dest === alias ? Response.redirect(direct) : new Response(png)
+  }})
+  assert.deepEqual(calls, [lesson, alias, direct]); assert.equal(plan.media.length, 1)
+  assert.equal(plan.markdown, `[![Test](/${plan.media[0].path})](/${plan.media[0].path})`)
+})
+
 test('both supported blogs copy only their own uploads and refuse cross-blog redirects', async () => {
   for (const [article, local, remote] of [[lesson, cover, upload], [url, upload, cover]]) {
     using tmp = fixture()
@@ -380,7 +394,7 @@ test('both supported blogs copy only their own uploads and refuse cross-blog red
       await assert.rejects(importPost(tmp.path, article, {apply:true, print:()=>{}, request: dest => {
         calls.push(dest)
         if (redirectArticle) return Response.redirect(article.replace(new URL(article).host, new URL(remote).host))
-        return dest === article ? new Response(html, {headers:{'content-type':'text/html'}}) : Response.redirect(remote)
+        return dest === article ? new Response(html, {headers:{'content-type':'text/html'}}) : Response.redirect(local.replace(new URL(local).host, new URL(remote).host))
       }}), /Refusing redirect/)
       assert.deepEqual(calls, redirectArticle ? [article] : [article, alias])
       assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])

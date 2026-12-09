@@ -7,13 +7,13 @@ const blogs = new Map(['makingthematrix', 'zabierzswegolwa'].map(name => {
     if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.port) return null
     if (/^i[012]\.wp\.com$/.test(url.hostname)) {
       const [, target, path] = /^\/([^/]+)(\/.*)$/.exec(url.pathname) ?? []
-      if (!allowProxy || (target !== host && target !== filesHost)) return null
+      if (!allowProxy || (target?.toLowerCase() !== host && target?.toLowerCase() !== filesHost)) return null
       url = new URL(`https://${target}${path}`)
     }
     if (!(url.hostname === host && url.pathname.startsWith('/wp-content/uploads/')) && !(url.hostname === filesHost && /^\/\d{4}\/\d{2}\//.test(url.pathname))) return null
     return `https://${url.hostname}${url.pathname}`
   }
-  const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${origin}/wp-content/uploads/`)
+  const uploadKey = direct => direct?.replace(`https://${filesHost}/`, `${origin}/wp-content/uploads/`).replace(/%[0-9a-f]{2}/gi, escape => escape.toUpperCase())
   return [origin, { name, origin, originalUpload, uploadKey }]
 }))
 
