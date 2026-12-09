@@ -20,6 +20,7 @@ const upload = `${blog}/wp-content/uploads/2020/12/map.png`
 const lion = 'https://zabierzswegolwa.wordpress.com'
 const lesson = `${lion}/2015/12/15/se-mettre-1/`
 const cover = `${lion}/wp-content/uploads/2016/03/cover.png`
+const scrawl = (body, rule = `background-image: url( ${cover}?w=1406&#038;h=818&#038;crop=1 );\n\t\t\tbackground-size: cover;`) => `<header>Site header</header><style type="text/css" id="scrawl-featured-header">.featured-header-image {\n\t\t\t${rule}\n\t\t}</style><div class="featured-header-image"><h1 class="entry-title"><a id="scroll-to-content" href="#post-107">se mettre (1)</a></h1></div><article id="post-107" class="post-107 post type-post status-publish format-standard has-post-thumbnail hentry tag-francuski"><div class="entry-content">${body}</div></article><footer>Comments</footer>`
 const video = 'https://youtu.be/example'
 const externalImage = 'https://example.org/screenshot?original=1'
 const page = body => `<header>Site header</header><article><h1 class="entry-title">Functions #1:&nbsp;Intro</h1><div class="entry-content">${body}</div></article><footer>Comments</footer>`
@@ -401,6 +402,42 @@ test('both supported blogs copy only their own uploads and refuse cross-blog red
     }
   }
   for (const origin of ['http://zabierzswegolwa.wordpress.com','https://zabierzswegolwa.wordpress.com.example.org','https://user@zabierzswegolwa.wordpress.com','https://other.wordpress.com']) assert.throws(() => postAddress(lesson.replace(lion, origin)))
+})
+
+test('the Scrawl featured title and background illustration become the draft opening', async () => {
+  using tmp = fixture()
+  const html = scrawl('<blockquote><p><strong>Transpercé</strong> par une épée, il <strong>s&rsquo;est mis à crier</strong>.</p></blockquote><p style="text-align:justify;">Słowo.</p>')
+  const request = async dest => dest === lesson ? new Response(html, { headers: { 'content-type': 'text/html' } }) : new Response(png)
+  const { plan, id } = await importPost(tmp.path, lesson, { print: () => {}, request })
+  assert.equal(plan.title, 'se mettre (1)'); assert.equal(plan.name, '2015-12-15-Se-Mettre-1.md')
+  assert.match(plan.first, /blockquote.*Transpercé/); assert.match(plan.last, /Słowo/)
+  assert.deepEqual(plan.media.map(m => m.path), ['assets/posts/se-mettre-1/cover.png'])
+  assert.ok(plan.markdown.startsWith(`![](/assets/posts/se-mettre-1/cover.png)\n\n> **Transpercé** par une épée, il **s’est mis à crier**.`))
+  assert.ok(plan.warnings.some(w => /Add alt text.*se-mettre-1/.test(w)))
+  await importPost(tmp.path, lesson, { apply: true, expect: id, print: () => {}, request })
+  const draft = readFileSync(join(tmp.path, '_posts/2015-12-15-Se-Mettre-1.md'), 'utf8')
+  assert.match(draft, /^---\nlayout: post\ntitle: "se mettre \(1\)"\npublished: false\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
+  assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/se-mettre-1/cover.png')), png)
+})
+
+test('featured illustrations are localized only when unambiguous and usable', () => {
+  for (const [rule, check] of [
+    [`background-image: url( ${cover} ); background-image: url( ${cover.replace('cover', 'other')} );`, p => { assert.match(p.blockers.join(' '), /several background images/); assert.deepEqual(p.media, []) }],
+    [`background-image: url( ${lion}/wp-content/uploads/2016/03/notes.txt );`, p => { assert.match(p.blockers.join(' '), /Unsupported upload/); assert.deepEqual(p.media, []) }],
+    [`background-image: url( https://example.org/painting.png );`, p => {
+      assert.deepEqual(p.blockers, []); assert.deepEqual(p.media, [])
+      assert.ok(p.markdown.startsWith('![](https://example.org/painting.png)'))
+      assert.ok(p.warnings.some(w => /featured illustration kept at its remote address/.test(w)))
+    }],
+    [`background-size: cover;`, p => { assert.deepEqual(p.blockers, []); assert.deepEqual(p.media, []); assert.ok(p.markdown.startsWith('Słowo.')) }],
+  ]) {
+    const p = planArticle(lesson, scrawl('<p>Słowo.</p>', rule))
+    assert.equal(p.title, 'se mettre (1)')
+    check(p)
+  }
+  const plain = planArticle(`${lion}/2019/05/25/fleur-de-lis/`, '<header>Site header</header><article id="post-8710"><header><h1 class="entry-title">Fleur de lis</h1></header><div class="entry-content"><p>Plain.</p></div></article><footer>Comments</footer>')
+  assert.equal(plain.title, 'Fleur de lis'); assert.deepEqual(plain.media, []); assert.ok(plain.markdown.startsWith('Plain.'))
+  assert.throws(() => planArticle(lesson, scrawl('<p>Słowo.</p>').replace('<header>Site header</header>', '<header>Site header<h1 class="entry-title">Duplicate</h1></header>')), /Expected one article title; found 2/)
 })
 
 test('apply checks readable media and rejects corrupt records before installing anything', async () => {

@@ -7,6 +7,8 @@ import remarkParse from 'remark-parse'
 import remarkMDC from 'remark-mdc'
 import remarkGfm from 'remark-gfm'
 import remarkEmoji from 'remark-emoji'
+import postcss from 'postcss'
+import valueParser from 'postcss-value-parser'
 import { checkedSrcsetUrls } from './srcset.mjs'
 import { postAddress, sourceBlog } from './wordpress-source.mjs'
 
@@ -75,12 +77,12 @@ export function planArticle(input, html, responseUrl = input) {
   const doc = fromParse5(parse(html))
   const article = one([...elements(doc, widget)].filter(n => n.tagName === 'article' && [...elements(n, widget)].some(el => has(el, 'entry-content'))), 'article with an authored entry-content body')
   const nodes = [...elements(article, widget)]
-  const heading = one(nodes.filter(n => n.tagName === 'h1' && has(n, 'entry-title')), 'article title')
   const body = one(nodes.filter(n => has(n, 'entry-content')), 'article body')
   const media = new Map(), names = new Set(), warnings = new Set(), blockers = new Set()
   const mediaDir = `assets/posts/${address.slug}`
   const all = [...elements(doc)]
   const visible = new Set(elements(doc, hidden))
+  const heading = one([...elements(doc, widget)].filter(n => n.tagName === 'h1' && has(n, 'entry-title')), 'article title')
   const removedWidget = new WeakSet()
   function authored(node, parent) {
     if (node.type !== 'element') return node.type === 'text' ? [node] : []
@@ -188,7 +190,36 @@ export function planArticle(input, html, responseUrl = input) {
     return n.tagName ? `<${n.tagName}> ${note}`.trim() : note
   }
   const first = excerpt(blocks[0]), last = excerpt(blocks.at(-1))
-  const tree = { type: 'root', children: content.flatMap(node => clean(node, body)) }
+  function featuredCover() {
+    const urls = [...new Set(all.flatMap(style => {
+      if (style.tagName !== 'style' || style.properties?.id !== 'scrawl-featured-header') return []
+      const found = []
+      try {
+        postcss.parse(text(style)).walkRules(rule => {
+          if (!rule.selector.includes('.featured-header-image')) return
+          rule.walkDecls(decl => {
+            if (decl.prop !== 'background-image') return
+            for (const node of valueParser(decl.value).nodes) {
+              if (node.type === 'function' && node.value === 'url') {
+                const url = valueParser.stringify(node.nodes).trim()
+                if (url) found.push(url)
+              }
+            }
+          })
+        })
+      } catch { blockers.add('Review the featured illustration markup.') }
+      return found
+    }))]
+    if (!urls.length) return []
+    if (urls.length > 1) { blockers.add('Review the featured illustration: several background images.'); return [] }
+    try {
+      const src = reference(urls[0], true)
+      if (!src.startsWith('/')) warnings.add('Review the featured illustration kept at its remote address.')
+      warnings.add(`Add alt text if informative: ${src}`)
+      return [{ type: 'element', tagName: 'img', properties: { src, alt: '' }, children: [] }]
+    } catch (error) { blockers.add(error.message); return [] }
+  }
+  const tree = { type: 'root', children: [...featuredCover(), ...content.flatMap(node => clean(node, body))] }
   const expected = []
   for (const n of elements(tree)) {
     if (n.tagName === 'img') expected.push(['image', n.properties.src])
