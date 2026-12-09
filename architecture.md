@@ -58,8 +58,8 @@ Run these commands from the repository root. None publishes the site or changes 
 | `npm run content:check` | Checks saved Markdown and shows where it appears and which posts are selected, without building or changing files. |
 | `npm run site:verify` | Builds once with the `github_pages` preset, then checks the served pages, local links, article listing, 404 response and copied files. |
 | `npm run dev` | Starts a local development server that refreshes as you edit. |
-| `npm run post:import -- <dated-wordpress-url>` | Previews one article and its media without writing. `--apply` creates a draft; optional `--expect <preview-id>` checks it still matches the reviewed plan. This command is separate from the site build. |
-| `npm run post:new -- "Article title"` | Creates one dated, unpublished Markdown draft and prints its future blog address. |
+| `npm run post:import -- <dated-wordpress-url> [--tags "programming,scala"] [--language English]` | Previews a WordPress article, its labels and its media without writing. Add `--apply` to save an unpublished Markdown draft using the original article date. Add `--expect <preview-id>` to require the plan, including the labels, to match the preview. See [migration details](_posts/SPEC.md#migrating-a-wordpress-post). |
+| `npm run post:new -- "Article title" [--tags "programming,scala"] [--language English]` | Creates an unpublished Markdown draft in `_posts/` using today’s local date. Prints the filename and future blog address; refuses to reuse an address already claimed by another post or draft. |
 | `npm run docs:refresh -- <upstream-folder>` | Previews a local Scaladoc replacement. Only `--apply` installs the verified files and removes stale ones while retaining the local spec. |
 | `npm run visual:check` | Captures mobile and desktop views from a temporary build for human comparison, and flags layout or loading failures. |
 | `npm run test:dev-edits` | Exercises saved Markdown edits, error recovery and post publication changes against one disposable development server. |
@@ -68,6 +68,8 @@ Run these commands from the repository root. None publishes the site or changes 
 | `./runLocal.sh` | Prints the local preview address and runs `npm run preview`. |
 | `npm run lint` | Checks the site's JavaScript and TypeScript for likely mistakes without building or modifying files. |
 | `npm test` | Tests the site, Markdown checker and finished-site verifier with disposable fixtures. |
+
+For both post commands, `--tags` accepts comma-separated tag names (new or existing), and `--language` takes one language name. Each flag is optional: omitting it leaves that field out of the draft header.
 
 Use the finished-site preview to check what a visitor would receive, including an actual 404 response for an unknown address rather than a successful response showing the homepage.
 

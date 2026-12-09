@@ -23,6 +23,16 @@ The author's blog posts: markdown files in `_posts/`, each with front matter car
 - Post bodies use Nuxt Content’s extended Markdown (MDC). In prose, `:rocket` names a component and `{{ $doc.title }}` inserts the post title. To show either example literally, put it in backticks or a fenced code block.
 - Malformed filenames or metadata, missing published titles, and duplicate addresses stop the final build. While writing locally, invalid files are skipped with a warning so an incomplete edit does not take the site down.
 
+## Migrating a WordPress post
+
+Use the WordPress permalink for the filename and the displayed article title for the reader. For example, `/2020/12/08/programming-with-functions-1-introduction/` became [`2020-12-08-Programming-With-Functions-1-Introduction.md`](2020-12-08-Programming-With-Functions-1-Introduction.md): the date is the original publication date, not the migration date, and each word from the slug is capitalized. The title `Programming with Functions #1: Introduction` goes in front matter, punctuation intact. The page already renders it as a heading, so do not repeat it in the body. Start the migration with `published: false`.
+
+Identify the first and last *authored* blocks in the original page before converting the body to Markdown. In the introduction, reader mode missed the opening YouTube, Twitter and Medium links. Those belonged to the article, as did the final invitation to translate the subtitles; the ad and sharing controls that followed did not. Preserve the wording, section order, emphasis, intentional line breaks and link destinations. A converter can transcribe the selected HTML, but it cannot decide what the author meant to include.
+
+For each embedded or linked file, check who hosts the original. The four WordPress illustrations were clickable previews: each full-size PNG was saved once under `assets/posts/programming-with-functions-1-introduction/`, and both the inline image and its click target were pointed to that local file. Third-party media stayed at its original URL. For the externally hosted tweet screenshot, the alt text gives the author and the words in the image so readers do not need to see it to follow the argument.
+
+Check both outcomes: the draft build must omit the article and its media; an isolated published preview must reproduce them. Compare the rendered body with WordPress, including the opening and closing blocks, links and image order, and check that clicking each local illustration opens the original bytes. The [migration procedure](../README.md#migrate-a-wordpress-post) gives the commands for doing this without publishing the working draft.
+
 ## Allowed dependencies
 
 None — content only.

@@ -2,8 +2,8 @@
 layout: post
 tags: [programming]
 language: English
-title: "Programming with Functions #2: Functions as Data"
-published: false
+title: "Programming with Functions #2: Functions as Data"
+published: true
 ---
 
 - [YouTube](https://youtu.be/RX1_EJp9Vxk)
