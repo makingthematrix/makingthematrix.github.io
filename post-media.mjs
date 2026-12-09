@@ -13,10 +13,6 @@ function directory(entries, name, path) {
 
 export function* postMedia(root, published, report) {
   const owners = new Map()
-  for (const name of readdirSync(join(root, '_posts'))) {
-    const slug = postFilenameParts(name)?.slug
-    if (slug) owners.set(slug, (owners.get(slug) ?? 0) + 1)
-  }
   function walk(dir, found) {
     for (const entry of readdirSync(join(root, dir), { withFileTypes: true })) {
       const file = `${dir}/${entry.name}`
@@ -29,6 +25,10 @@ export function* postMedia(root, published, report) {
   }
   let folders
   try {
+    for (const name of readdirSync(join(root, '_posts'))) {
+      const slug = postFilenameParts(name)?.slug
+      if (slug) owners.set(slug, (owners.get(slug) ?? 0) + 1)
+    }
     let parent = root
     for (const name of ['assets', 'posts']) {
       const entries = readdirSync(parent, { withFileTypes: true })

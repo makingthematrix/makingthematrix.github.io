@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { mkdirSync, mkdtempDisposableSync, rmSync, writeFileSync } from 'node:fs'
+import { chmodSync, mkdirSync, mkdtempDisposableSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { get } from 'node:http'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
@@ -39,7 +39,15 @@ async function main() {
   const pages = { home: '/', about: '/about/', blog: '/blog/' }
   for (const page of Object.keys(pages)) intro(page, `Initial ${page}`)
   guide('Initial directory')
-  post(false)
+  const media = 'assets/posts/test-article'
+  const restricted = `${media}/readable.svg`
+  const canTestPermissions = process.platform !== 'win32' && process.getuid() !== 0
+  if (canTestPermissions) {
+    mkdirSync(join(dir, media), { recursive: true })
+    write(restricted, '<svg><!-- repaired by chmod --></svg>')
+    chmodSync(join(dir, restricted), 0)
+  }
+  post(canTestPermissions)
 
   const port = await freePort()
   const child = spawn(process.execPath, [join(dir, 'node_modules/nuxt/bin/nuxt.mjs'), 'dev', '--host', host, '--port', String(port), '--strictPort', '--no-takeover', '--no-fork', '--no-tui'], {
@@ -80,6 +88,13 @@ async function main() {
 
   try {
     await expect('/about/', 200, '>Initial directory<')
+    if (canTestPermissions) {
+      await expect(`/${restricted}`, 404, '', 'Cannot stage assets/posts/test-article')
+      chmodSync(join(dir, restricted), 0o600)
+      await expect(`/${restricted}`, 200, 'repaired by chmod')
+      post(false)
+      await expect(`/${restricted}`, 404, '')
+    }
     guide('Edited directory')
     await expect('/about/', 200, '>Edited directory<')
     write('content/field-guide.md', '- **Missing description**\n')
@@ -103,13 +118,18 @@ async function main() {
     post(true)
     await expect('/blog/', 200, `href="${article}"`)
     await expect(article, 200, '>Live article body.<')
-    const media = 'assets/posts/test-article'
     mkdirSync(join(dir, media), { recursive: true })
     const figure = `${media}/-figure.svg`
     write(figure, '<svg><!-- first --></svg>')
     await expect(`/${figure}`, 200, 'first')
     write(figure, '<svg><!-- replacement --></svg>')
     await expect(`/${figure}`, 200, 'replacement')
+    for (const [correct, incorrect] of [['assets/posts', 'assets/Posts'], [media, 'assets/posts/Test-Article'], ['assets', 'Assets']]) {
+      renameSync(join(dir, correct), join(dir, incorrect))
+      await expect(`/${figure}`, 404, '', 'Media directory spelling')
+      renameSync(join(dir, incorrect), join(dir, correct))
+      await expect(`/${figure}`, 200, 'replacement')
+    }
     const conflict = '_posts/2025-01-01-Test-Article.MD'
     write(conflict, '---\npublished: false\n---\n')
     await expect(`/${figure}`, 404, '', 'Ambiguous post media owner')

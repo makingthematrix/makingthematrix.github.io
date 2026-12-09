@@ -22,10 +22,17 @@ export default defineNuxtConfig({
       return { code: `export default ${JSON.stringify(copy)}`, map: { mappings: '' } }
     },
   }] },
-  modules: [(_options, nuxt) => prepareSite(nuxt.options.rootDir, nuxt.options.dev), '@nuxt/content'],
+  modules: [(_options, nuxt) => {
+    const refreshMedia = prepareSite(nuxt.options.rootDir, nuxt.options.dev)
+    if (nuxt.options.dev) {
+      const timer = setInterval(refreshMedia, 1000)
+      timer.unref()
+      nuxt.hook('close', () => { clearInterval(timer) })
+    }
+  }, '@nuxt/content'],
   content: { experimental: { sqliteConnector: 'native' } },
   dir: { public: '.site/public' },
-  watch: [...copySources.map(source => `../${source.file}`), '../assets/posts', /^\.\.\/assets\/posts\//, '../_posts', /^\.\.\/_posts\/[^/]+\.md$/i],
+  watch: [...copySources.map(source => `../${source.file}`), '../_posts', /^\.\.\/_posts\/[^/]+\.md$/i],
   compatibilityDate: '2026-03-26',
   experimental: { prerenderErrorPages: [404] },
   nitro: { prerender: { ignore: ['/signals3/'] } },

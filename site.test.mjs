@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { pathToFileURL } from 'node:url'
 import { gunzipSync } from 'node:zlib'
 import httpServer from 'http-server'
 import { attr, elements, htmlNodes, text } from './verify/html.mjs'
@@ -137,6 +138,26 @@ test('ambiguous media and symlinks cannot expose draft files', t => {
 test('synthetic fixtures do not import working-tree post media', t => {
   const dir = siteFixture(t)
   assert.ok(!readdirSync(join(dir, 'assets')).some(name => name.toLowerCase() === 'posts'))
+})
+
+test('synthetic fixtures reject links in writable app and content inputs', async t => {
+  const source = siteFixture(t)
+  const helper = join(source, 'site-fixture.mjs')
+  copyFileSync(new URL('./site-fixture.mjs', import.meta.url), helper)
+  const { populateSiteFixture: populate } = await import(pathToFileURL(helper))
+  const original = join(source, 'original.txt')
+  writeFileSync(original, 'untouched')
+  for (const file of ['app/pages/index.vue', 'content/pages/about.md']) {
+    const input = join(source, file)
+    rmSync(input)
+    symlinkSync(original, input)
+    const dest = sandbox(t)
+    assert.throws(() => populate(dest), /symlink/i)
+    assert.equal(existsSync(join(dest, file)), false)
+    rmSync(input)
+    writeFileSync(input, 'independent')
+  }
+  assert.equal(readFileSync(original, 'utf8'), 'untouched')
 })
 
 test('media folder spelling must match the lowercase slug, regardless of filesystem', t => {

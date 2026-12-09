@@ -1,4 +1,4 @@
-import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { stringify } from 'yaml'
 import { postMedia } from './post-media.mjs'
@@ -22,25 +22,53 @@ export function preparePosts(root, dev = false) {
   return posts.keys()
 }
 
+function fileState(root, file) {
+  try {
+    const { ino, mode, size, mtimeMs, ctimeMs } = lstatSync(join(root, file))
+    return [file, ino, mode, size, mtimeMs, ctimeMs]
+  } catch (error) { return [file, error.code] }
+}
+
+function mediaUpdater(root, dest, published, dev) {
+  let previous = new Map()
+  let warnings = new Set()
+  const remove = dir => rmSync(join(dest, dir), { recursive: true, force: true })
+  return () => {
+    const current = new Map()
+    const issues = new Set()
+    const report = message => {
+      if (!dev) throw new Error(message)
+      issues.add(message)
+      if (!warnings.has(message)) console.warn(message)
+    }
+    for (const { dir, files } of postMedia(root, published, report)) {
+      const state = dev ? JSON.stringify(files.map(file => fileState(root, file))) : ''
+      current.set(dir, state)
+      if (previous.get(dir) === state) continue
+      remove(dir)
+      try {
+        for (const file of files) cpSync(join(root, file), join(dest, file))
+      } catch (error) {
+        remove(dir)
+        report(`Cannot stage ${dir}: ${error.message}`)
+      }
+    }
+    for (const dir of previous.keys()) if (!current.has(dir)) remove(dir)
+    previous = current
+    warnings = issues
+  }
+}
+
 export function prepareSite(root, dev) {
-  const published = preparePosts(root, dev)
+  const published = [...preparePosts(root, dev)]
   const dest = join(root, '.site/public')
   rmSync(dest, { recursive: true, force: true })
-  const report = message => {
-    if (!dev) throw new Error(message)
-    console.warn(message)
-  }
-  for (const { dir, files } of postMedia(root, published, report)) {
-    try {
-      for (const file of files) cpSync(join(root, file), join(dest, file))
-    } catch (error) {
-      rmSync(join(dest, dir), { recursive: true, force: true })
-      report(`Cannot stage ${dir}: ${error.message}`)
-    }
-  }
+  const refreshMedia = mediaUpdater(root, dest, published, dev)
+  refreshMedia()
   for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     cpSync(join(root, path), join(dest, path), {
       recursive: true, filter: file => !['SPEC.md', '.DS_Store'].includes(basename(file)),
     })
   }
+  return refreshMedia
 }
