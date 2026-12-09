@@ -12,6 +12,7 @@
     "generate": "nuxt generate",
     "site:verify": "nuxt build --preset github_pages && node verify/index.mjs",
     "preview": "npm run generate && http-server .output/public -a 127.0.0.1 -p 4173 -c-1 -d false",
+    "test:theme": "node --test theme.test.mjs",
     "test:dev-edits": "node dev-edits.mjs",
     "visual:check": "node visual-check.mjs",
     "docs:refresh": "node docs-refresh.mjs",

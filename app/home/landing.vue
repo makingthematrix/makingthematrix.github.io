@@ -9,5 +9,5 @@
 </template>
 
 <style scoped>
-.landing{text-align:center;background:radial-gradient(ellipse at 50% 0%,#183947,transparent 65%)}.landing .intro,.trace{margin-inline:auto}.landing .actions{justify-content:center}.landing em,.trace{color:#8be3be}.landing i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:#8be3be}.trace{display:block;width:min(100%,40rem);margin-top:1.6rem;background-image:linear-gradient(#74879629 1px,transparent 1px),linear-gradient(90deg,#74879629 1px,transparent 1px);background-size:22px 22px}
+.landing{text-align:center;background:radial-gradient(ellipse at 50% 0%,var(--glow,#183947),transparent 65%)}.landing .intro,.trace{margin-inline:auto}.landing .actions{justify-content:center}.landing em,.trace{color:var(--accent)}.landing i{display:inline-block;width:.6rem;height:.6rem;border-radius:50%;background:var(--accent)}.trace{display:block;width:min(100%,40rem);margin-top:1.6rem;background-image:linear-gradient(#74879629 1px,transparent 1px),linear-gradient(90deg,#74879629 1px,transparent 1px);background-size:22px 22px}
 </style>

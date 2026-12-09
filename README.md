@@ -13,6 +13,7 @@ Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. F
 - **Browse the finished website yourself:** Run `./runLocal.sh`. It prints the browser address (<http://localhost:4173/>), regenerates the site, and serves the finished files using `npm run preview`. Try a made-up address to see the 404 page. Stop either local server with Ctrl+C.
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
 - **Check JavaScript and TypeScript:** `npm run lint` reports likely code problems using ESLint and the recommended [typescript-eslint rules](https://typescript-eslint.io/getting-started/). It does not change files or build the site. This check excludes generated files, copied documentation and `.vue` files; it is not a TypeScript type check.
+- **Check the theme switch:** `npm run test:theme` uses Chrome and a disposable static build to check keyboard switching, saved choices, and fallback behavior on ordinary and error pages. It uses the same browser setup as `visual:check`.
 - **Run the checks:** `npm test` builds a disposable example site, including published and unpublished posts.
 
 ## Refresh the signals3 API documentation

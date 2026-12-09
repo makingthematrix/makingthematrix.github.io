@@ -8,11 +8,18 @@
   display: flex;
   flex-direction: column;
 }
-.site:has(> main > :is(.field-guide, .home.docus)) {
+:where(.site:has(> main > :is(.field-guide, .home.docus))) {
   --display-font: Georgia, serif;
   --display-weight: 500;
   --page: #f8f5ec; --ink: #34382e; --band: #3c4134; --accent: #665132; --rule: #c8b99b;
 }
+:root.dark { color-scheme: dark; background: #202124; color: #fff; }
+:root.dark .site {
+  --scheme: dark; --page: #202124; --ink: #fff; --band: #000; --on-band: #fff;
+  --accent: #eee; --detail-ink: #eee; --on-accent: #191a1c; --rule: #63666a; --tile: #303236; --tile-ink: #fff; --glow: transparent;
+}
+:where(:root.dark) .site > :is(header, footer) { background: var(--band); color: var(--on-band); }
+:where(:root.dark) .site a { color: inherit; }
 .site:has(> main > :is(.home, .field-guide)) > :is(header, footer) {
   background: var(--band);
   color: var(--on-band, #effaf3);

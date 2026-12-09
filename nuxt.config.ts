@@ -2,6 +2,7 @@ import { sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { prepareSite } from './site-inputs.mjs'
 import { copySources } from './copy-sources.mjs'
+import { restoreTheme } from './app/theme'
 
 const sourcesById = new Map(copySources.map(source => [fileURLToPath(new URL(source.file, import.meta.url)).split(sep).join('/'), source] as const))
 
@@ -29,5 +30,8 @@ export default defineNuxtConfig({
   experimental: { prerenderErrorPages: [404] },
   nitro: { prerender: { ignore: ['/signals3/'] } },
   devtools: { enabled: false },
-  app: { head: { htmlAttrs: { lang: 'en' }, titleTemplate: '%s · makingthematrix' } },
+  app: { head: {
+    htmlAttrs: { lang: 'en' }, titleTemplate: '%s · makingthematrix',
+    script: [{ key: 'restore-theme', innerHTML: restoreTheme, tagPosition: 'head', tagPriority: 'critical' }],
+  } },
 })
