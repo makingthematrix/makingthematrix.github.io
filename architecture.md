@@ -36,7 +36,7 @@ Other Markdown files are not website content. `README.md`, `AGENTS.md`, `archite
 ## Modules and edges
 
 - **[nuxt-app]** — the Nuxt application: site shell and pages (home, blog listing and posts, About, 404). Consumes blog content from [blog-content]; produces the static output.
-- **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. It owns article rendering. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing.
+- **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. It owns article rendering. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing. Staging and finished-site verification use the same published-media inventory so a draft’s local illustrations are excluded too; the [blog content contract](_posts/SPEC.md) defines ownership.
 - **Field guide** — `content/field-guide.md` is structured navigation, not an article or public route. The build uses Markdown-it to validate the list and extract entries so layout code can number them and identify mistakes by item. No Markdown parser runs in the browser for the guide.
 - **[Finished-site verifier](verify/SPEC.md)** — reads the selected post addresses and compares the generated artifact with its source inputs. It checks the served site from outside Nuxt; it neither stages content nor deploys it.
 - **[signals3-docs]** — the generated Scaladoc tree under `signals3/`. Deployment copies the upstream files without passing them through the Nuxt renderer.
