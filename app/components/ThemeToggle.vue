@@ -1,37 +1,46 @@
 <script setup>
-import { themeKey } from '../theme'
+import { readTheme, saveTheme, themeKey } from '../theme'
 
 const ready = ref(false)
-const dark = ref(false)
+const preference = ref(null)
+const systemDark = ref(false)
+const error = useError()
+const dark = computed(() => preference.value === 'dark' || (preference.value === null && !!error.value && systemDark.value))
+let scheme
 
 function apply(theme) {
-  dark.value = theme === 'dark'
+  preference.value = theme
   const classes = document.documentElement.classList
-  classes.toggle('dark', dark.value)
+  classes.toggle('dark', theme === 'dark')
   classes.toggle('light', theme === 'light')
 }
 
-function readPreference() {
-  try { apply(localStorage.getItem(themeKey)) }
-  catch { dark.value = document.documentElement.classList.contains('dark') }
+function updateSystemScheme() {
+  systemDark.value = scheme.matches
 }
 
 function toggle() {
   const theme = dark.value ? 'light' : 'dark'
   apply(theme)
-  try { localStorage.setItem(themeKey, theme) } catch { /* Storage is optional. */ }
+  saveTheme(theme)
 }
 
 function sync(event) {
-  if (event.key === themeKey || event.key === null) readPreference()
+  if (event.key === themeKey || event.key === null) apply(readTheme())
 }
 
 onMounted(() => {
-  readPreference()
+  scheme = window.matchMedia('(prefers-color-scheme: dark)')
+  updateSystemScheme()
+  scheme.addEventListener('change', updateSystemScheme)
+  apply(readTheme())
   window.addEventListener('storage', sync)
   ready.value = true
 })
-onBeforeUnmount(() => window.removeEventListener('storage', sync))
+onBeforeUnmount(() => {
+  scheme?.removeEventListener('change', updateSystemScheme)
+  window.removeEventListener('storage', sync)
+})
 </script>
 
 <template>
