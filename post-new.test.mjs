@@ -57,13 +57,40 @@ test('rejects unsupported titles and never consumes another writer’s pending f
   assert.deepEqual(readdirSync(join(root, '_posts')), ['.post-new-hello'])
 })
 
-test('CLI requires one title, has no publish flag, and prints only the draft path and prospective route on success', t => {
-  const root = fixture(t)
-  for (const file of ['post-new.mjs', 'post-inputs.mjs']) copyFileSync(join(import.meta.dirname, file), join(root, file))
+function fixtureCli(root) {
+  for (const file of ['post-new.mjs', 'post-inputs.mjs', 'post-labels.mjs']) copyFileSync(join(import.meta.dirname, file), join(root, file))
   mkdirSync(join(root, 'node_modules'))
   symlinkSync(join(import.meta.dirname, 'node_modules/yaml'), join(root, 'node_modules/yaml'), 'junction')
-  const cli = (...args) => spawnSync(process.execPath, [join(root, 'post-new.mjs'), ...args], { cwd: tmpdir(), encoding: 'utf8' })
-  assert.equal(cli('--help').status, 0)
+  return (...args) => spawnSync(process.execPath, [join(root, 'post-new.mjs'), ...args], { cwd: tmpdir(), encoding: 'utf8' })
+}
+
+test('CLI label flags are independently optional, normalized and written as YAML strings', t => {
+  const root = fixture(t), cli = fixtureCli(root)
+  for (const [title, flags, labels] of [
+    ['Both', ['--tags', ' programming,scala,programming ', '--language', ' English '], { tags: ['programming', 'scala'], language: 'English' }],
+    ['Tags', ['--tags', 'true, 2026, C#, new: tag'], { tags: ['true', '2026', 'C#', 'new: tag'] }],
+    ['Language', ['--language', 'Português do Brasil'], { language: 'Português do Brasil' }],
+  ]) {
+    const run = cli(title, ...flags)
+    assert.equal(run.status, 0, run.stderr)
+    const path = run.stdout.match(/^Created unpublished draft: (.+)\n/)[1]
+    const text = readFileSync(join(root, path), 'utf8')
+    assert.deepEqual(parse(text.match(/^---\n([\s\S]+?)\n---\n/)[1]), { title, published: false, ...labels })
+  }
+})
+
+test('CLI rejects malformed and repeated labels without leaving a draft or lock', t => {
+  const root = fixture(t), cli = fixtureCli(root)
+  for (const args of [['--tags', ''], ['--tags', 'a,,b'], ['--language', 'English,Polski'], ['--language', ' '], ['--tags', 'a', '--tags', 'b'], ['--language', 'English', '--language', 'Polski']]) {
+    const run = cli('Notes', ...args)
+    assert.equal(run.status, 1); assert.ok(run.stderr.includes(args[0]))
+    assert.deepEqual(readdirSync(join(root, '_posts')), [])
+  }
+})
+
+test('CLI requires one title, has no publish flag, and prints only the draft path and prospective route on success', t => {
+  const root = fixture(t), cli = fixtureCli(root)
+  const help = cli('--help'); assert.equal(help.status, 0); assert.match(help.stdout, /--tags.*--language/)
   for (const args of [[], ['Two', 'arguments'], ['--publish', 'Hello']]) assert.equal(cli(...args).status, 1)
   assert.deepEqual(readdirSync(join(root, '_posts')), [])
   const result = cli('true')

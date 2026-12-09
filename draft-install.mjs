@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { closeSync, fstatSync, linkSync, lstatSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, renameSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { basename, dirname, join, resolve } from 'node:path'
+import { labelLines } from './post-labels.mjs'
 import { postFilenameParts } from './post-inputs.mjs'
 
 function directory(parent, name, create) {
@@ -134,9 +135,7 @@ export function installDraft(root, p, downloads, commit = linkSync) {
     remember(root); check(); remember(posts)
     postStage = workspace(posts)
     locked = install(stage(postStage, Buffer.from(randomUUID())), join(posts, lockName))
-    const header = ['---', 'layout: post', `title: ${JSON.stringify(p.title)}`, 'published: false']
-    if (p.tags !== undefined) header.push(`tags: ${JSON.stringify(p.tags)}`)
-    if (p.language !== undefined) header.push(`language: ${JSON.stringify(p.language)}`)
+    const header = ['---', 'layout: post', `title: ${JSON.stringify(p.title)}`, 'published: false', ...labelLines(p)]
     const draft = stage(postStage, Buffer.from(`${header.join('\n')}\n---\n\n${p.markdown}\n`))
     check({ lock: lockName })
     if (p.media.length) {

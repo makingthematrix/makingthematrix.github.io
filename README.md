@@ -83,6 +83,8 @@ Use addresses starting with `/` for pages on this site, or full URLs for other s
 
 Run `npm run post:new -- "Notes on Scala streams"`, substituting your own title. It creates one Markdown draft using today’s local date and prints its filename and the address it would have **if published**. The command will not overwrite a file or reuse a blog address already claimed by a published post, a draft, or an unfinished dated file. It does not build or publish anything.
 
+To add labels, run `npm run post:new -- "Notes on Scala streams" --tags "programming,scala" --language English`. Both flags are optional: omit either to leave its field out. Tags can be new or existing; separate them with commas. Quote a multiword language name.
+
 The filename uses lowercase letters, digits and hyphens. Accents are removed where possible; the title inside the draft keeps its spelling and punctuation. If your title cannot form an ASCII address, create the file by hand with a short ASCII name. For example, `_posts/2026-03-26-Scala-Learning-Roadmap.md` gives the address `/blog/scala-learning-roadmap/`. The file format is:
 
 ```markdown

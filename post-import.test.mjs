@@ -160,7 +160,7 @@ test('interruption during downloads leaves no destination and all independent co
 
 test('CLI receiving SIGINT during final installation leaves a complete import, not a stranded lock', () => {
   using tmp = fixture()
-  for (const f of ['post-import.mjs', 'draft-install.mjs', 'import-media.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
+  for (const f of ['post-import.mjs', 'post-labels.mjs', 'draft-install.mjs', 'import-media.mjs', 'wordpress-article.mjs', 'post-inputs.mjs', 'srcset.mjs']) copyFileSync(join(import.meta.dirname, f), join(tmp.path, f))
   symlinkSync(join(import.meta.dirname, 'node_modules'), join(tmp.path, 'node_modules'), 'dir')
   const html = page(`<img src="${upload}"><img src="${upload.replace('map.png', 'other.png')}">`)
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';

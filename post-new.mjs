@@ -1,11 +1,12 @@
 import { closeSync, linkSync, lstatSync, openSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { parseArgs } from 'node:util'
+import { draftLabels, labelLines, labelUsage, parseDraftArgs } from './post-labels.mjs'
 import { postFilenameParts, postRoute } from './post-inputs.mjs'
 
-const usage = 'Usage: npm run post:new -- "Article title"'
+const usage = `Usage: npm run post:new -- "Article title" ${labelUsage}`
 
-export function createDraft(root, input, today = new Date()) {
+export function createDraft(root, input, today = new Date(), { tags, language } = {}) {
+  const labels = draftLabels(tags, language)
   if (/[\p{Cc}\u2028\u2029]/u.test(input)) throw new Error('Use a single-line article title without control characters.')
   const title = input.trim()
   const slug = title.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join('-')
@@ -25,7 +26,8 @@ export function createDraft(root, input, today = new Date()) {
   try {
     const conflict = readdirSync(dir).find(file => postFilenameParts(file)?.slug === slug)
     if (conflict) throw new Error(`Cannot create ${route}: _posts/${conflict} already uses that address.`)
-    writeFileSync(fd, `---\ntitle: ${JSON.stringify(title)}\npublished: false\n---\n\nWrite the article here.\n`)
+    const header = ['---', `title: ${JSON.stringify(title)}`, 'published: false', ...labelLines(labels), '---']
+    writeFileSync(fd, `${header.join('\n')}\n\nWrite the article here.\n`)
     linkSync(pending, join(dir, name))
   } finally {
     closeSync(fd)
@@ -36,11 +38,11 @@ export function createDraft(root, input, today = new Date()) {
 
 if (import.meta.main) {
   try {
-    const { values, positionals } = parseArgs({ allowPositionals: true, options: { help: { type: 'boolean' } } })
+    const { values, positionals } = parseDraftArgs()
     if (values.help) console.log(usage)
     else {
       if (positionals.length !== 1) throw new Error(usage)
-      const { path, route } = createDraft(import.meta.dirname, positionals[0])
+      const { path, route } = createDraft(import.meta.dirname, positionals[0], undefined, values)
       console.log(`Created unpublished draft: ${path}\nAddress if published: ${route}`)
     }
   } catch (err) { console.error(err.message); process.exitCode = 1 }
