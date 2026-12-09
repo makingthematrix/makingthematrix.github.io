@@ -429,6 +429,10 @@ test('featured illustrations are localized only when unambiguous and usable', ()
       assert.ok(p.markdown.startsWith('![](https://example.org/painting.png)'))
       assert.ok(p.warnings.some(w => /featured illustration kept at its remote address/.test(w)))
     }],
+    [`BACKGROUND-IMAGE: URL( "${cover}?w=2" );`, p => {
+      assert.deepEqual(p.blockers, []); assert.deepEqual(p.media.map(m => m.path), ['assets/posts/se-mettre-1/cover.png'])
+      assert.ok(p.markdown.startsWith('![](/assets/posts/se-mettre-1/cover.png)'))
+    }],
     [`background-size: cover;`, p => { assert.deepEqual(p.blockers, []); assert.deepEqual(p.media, []); assert.ok(p.markdown.startsWith('Słowo.')) }],
   ]) {
     const p = planArticle(lesson, scrawl('<p>Słowo.</p>', rule))

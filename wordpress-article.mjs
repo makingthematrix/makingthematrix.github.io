@@ -198,12 +198,12 @@ export function planArticle(input, html, responseUrl = input) {
         postcss.parse(text(style)).walkRules(rule => {
           if (!rule.selector.includes('.featured-header-image')) return
           rule.walkDecls(decl => {
-            if (decl.prop !== 'background-image') return
+            if (decl.prop.toLowerCase() !== 'background-image') return
             for (const node of valueParser(decl.value).nodes) {
-              if (node.type === 'function' && node.value === 'url') {
-                const url = valueParser.stringify(node.nodes).trim()
-                if (url) found.push(url)
-              }
+              if (node.type !== 'function' || node.value.toLowerCase() !== 'url') continue
+              const [inner] = node.nodes
+              const url = inner?.type === 'string' ? inner.value : valueParser.stringify(node.nodes).trim()
+              if (url) found.push(url)
             }
           })
         })
