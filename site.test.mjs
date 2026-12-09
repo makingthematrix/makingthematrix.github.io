@@ -349,7 +349,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
   post(dir, '2026-11-1-newer.md', 'Newer article', 'Second published body')
-  post(dir, '2026-12-1-draft.md', 'Hidden article', 'Never ship this draft', false)
+  writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -362,7 +362,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   const dump = readFileSync(join(output, '__nuxt_content/posts/sql_dump.txt'), 'utf8')
   assert.match(gunzipSync(Buffer.from(dump, 'base64')).toString(), /Second published body/)
-  verifyNoPrivateText(/Never ship this draft|Hidden article/)
+  verifyNoPrivateText(/Never ship this draft|Hidden article|VeryPrivateTag|VeryPrivateLanguage/)
   const listing = readFileSync(join(output, 'blog/index.html'), 'utf8')
   assert.match(listing, /href="\/blog\/newer\/"/)
   assert.match(listing, /href="\/blog\/older\/"/)

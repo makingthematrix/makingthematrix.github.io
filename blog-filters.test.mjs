@@ -1,0 +1,79 @@
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { once } from 'node:events'
+import { mkdtempDisposableSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import test from 'node:test'
+import httpServer from 'http-server'
+import { populateSiteFixture } from './site-fixture.mjs'
+import { openBrowser } from './visual-check.mjs'
+
+const all = ['Both tags', 'Other language', 'Just writing', 'Legacy']
+test('readers can share and clear filters on a static blog', async t => {
+  using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-blog-filters-'))
+  populateSiteFixture(fixture.path)
+  const posts = join(fixture.path, '_posts')
+  const fixtures = [
+    ['both', all[0], 'tags: [writing, "C++ & Scala"]\nlanguage: English'],
+    ['polish', all[1], 'tags: ["C++ & Scala"]\nlanguage: Polski'],
+    ['writing', all[2], 'tags: [writing]\nlanguage: English'],
+    ['legacy', all[3], ''], ['draft', 'Private', 'tags: [hidden]\nlanguage: Secret'],
+  ]
+  const paths = fixtures.map(([slug, title, fields], i) => {
+    const path = join(posts, `2020-01-0${5 - i}-${slug}.md`)
+    writeFileSync(path, `---\ntitle: ${title}\npublished: ${slug !== 'draft'}\n${fields}\n---\nArticle.`)
+    return path
+  })
+  const build = () => execFileSync(process.execPath, [join(fixture.path, 'node_modules/nuxt/bin/nuxt.mjs'), 'build', '--preset', 'github_pages'], { cwd: fixture.path, env: { ...process.env, HOME_LAYOUT: 'docs', NUXT_TELEMETRY_DISABLED: '1' }, timeout: 90000, stdio: 'pipe' })
+  build()
+  const { server } = httpServer.createServer({ root: join(fixture.path, '.output/public'), cache: -1, showDir: 'false' })
+  server.listen(0, '127.0.0.1'); await once(server, 'listening')
+  t.after(() => server.close())
+  const origin = `http://127.0.0.1:${server.address().port}`
+  const browser = await openBrowser()
+  t.after(() => browser.close())
+  async function open(options = {}) {
+    const page = await browser.newPage({ viewport: { width: 320, height: 800 }, serviceWorkers: 'block', ...options })
+    await page.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
+    return page
+  }
+  const base = `${origin}/blog/?campaign=test`
+  const page = await open()
+  const tag = page.getByRole('combobox', { name: 'Tag', exact: true })
+  const language = page.getByRole('combobox', { name: 'Language', exact: true })
+  const clear = page.getByRole('button', { name: 'Clear filters' })
+  const rows = p => p.locator('.posts a').allTextContents()
+  async function expectRows(titles) {
+    await page.getByRole('status').filter({ hasText: new RegExp(`^${titles.length} articles?$`) }).waitFor()
+    assert.deepEqual(await rows(page), titles)
+  }
+  await page.goto(base); await expectRows(all)
+  assert.deepEqual(await tag.locator('option').allTextContents(), ['All tags', 'C++ & Scala', 'writing'])
+  assert.deepEqual(await language.locator('option').allTextContents(), ['All languages', 'English', 'Polski'])
+  await tag.selectOption('C++ & Scala'); await expectRows(all.slice(0, 2))
+  await language.selectOption('Polski'); await expectRows([all[1]])
+  const shared = page.url()
+  assert.equal(new URL(shared).searchParams.get('tag'), 'C++ & Scala')
+  assert.equal(new URL(shared).searchParams.get('language'), 'Polski')
+  await page.reload(); await expectRows([all[1]])
+  await page.locator('aside a[href="#published-posts"]').click()
+  assert.equal(page.url(), `${shared}#published-posts`)
+  await tag.selectOption('writing'); await expectRows([])
+  await page.getByText('No articles match these filters.').waitFor()
+  await page.goBack(); await expectRows([all[1]])
+  await page.goForward(); await expectRows([])
+  await clear.click(); await expectRows(all)
+  assert.equal(page.url(), `${base}#published-posts`)
+  await language.selectOption('English'); await expectRows([all[0], all[2]])
+  assert.ok(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth))
+  const plain = await open({ javaScriptEnabled: false }); await plain.goto(shared)
+  assert.deepEqual(await rows(plain), all); assert.equal(await plain.locator('select').count(), 0)
+  await plain.close()
+  for (const path of paths.slice(0, 3)) rmSync(path)
+  build()
+  await page.goto(shared); await expectRows([all[3]])
+  assert.equal(await tag.inputValue(), ''); assert.equal(await language.inputValue(), '')
+  await clear.click(); await page.waitForURL(base)
+  await page.close()
+})
