@@ -1,6 +1,6 @@
 # makingthematrix.github.io
 
-A personal webpage on [GitHub Pages](https://docs.github.com/en/pages), built with [Nuxt 4]https://nuxt.com/docs/4.x/getting-started/introduction and managed using [Mistral AI](https://mistral.ai/), [ThinkRail](https://thinkrail.ai/), and [Spec-Driven Development](https://arxiv.org/html/2602.00180v1). It contains a blog, a documentation site for [signals3](https://github.com/makingthematrix/signals3), and a couple other sub-pages.
+A personal webpage on [GitHub Pages](https://docs.github.com/en/pages), built with [Nuxt 4](https://nuxt.com/docs/4.x/getting-started/introduction) and managed using [Mistral AI](https://mistral.ai/)'s Vibe agent — previously developed in [ThinkRail](https://thinkrail.ai/) — with [Spec-Driven Development](https://arxiv.org/html/2602.00180v1). It contains a blog, a documentation site for [signals3](https://github.com/makingthematrix/signals3), and a couple other sub-pages.
 
 ## Read context proportionally
 
@@ -36,6 +36,14 @@ rare one-line hazard note are acceptable; rationale and narrative belong in the 
 
 Local tests use disposable fixtures and have no production access. Run affected tests, fix failures
 caused by the requested change, and rerun them without asking for approval at each step.
+
+## Review
+
+Before declaring non-trivial work done, spawn the `reviewer` subagent (`.vibe/agents/reviewer.toml`).
+Give it the review target (changed files, diff range, or task description) and the intended behavior.
+It is read-only, reads the specs, re-runs the cheap checks itself, and returns findings
+(`BUG:`/`RISK:`/`DEBT:` with path, lines, and a concrete failure scenario) plus a fenced-JSON
+verdict. Address every finding and send the delta back to the same reviewer for a re-review.
 
 ## Stack
 

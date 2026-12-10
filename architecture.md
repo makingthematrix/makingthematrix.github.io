@@ -64,7 +64,10 @@ Run these commands from the repository root. None publishes the site or changes 
 | `npm run post:new -- "Article title" [--tags "programming,scala"] [--language English]` | Creates an unpublished Markdown draft in `_posts/` using today’s local date. Prints the filename and future blog address; refuses to reuse an address already claimed by another post or draft. |
 | `npm run docs:refresh -- <upstream-folder>` | Previews a local Scaladoc replacement. Only `--apply` installs the verified files and removes stale ones while retaining the local spec. |
 | `npm run visual:check` | Captures mobile and desktop views from a temporary build for human comparison, and flags layout or loading failures. |
+| `npm run test:blog-filters` | Checks the blog tag and language filters and their shareable addresses in Chrome against a disposable site. |
+| `npm run test:theme` | Checks the shared theme switch in Chrome against a disposable static build: keyboard switching, saved choices and fallback behavior on ordinary and error pages. |
 | `npm run test:dev-edits` | Exercises saved Markdown edits, error recovery and post publication changes against one disposable development server. |
+| `npm run test:layout` | Builds a disposable site and measures the field-guide geometry in Chrome: heading-and-directory relationships per page type, full-width article text below the directory, opening images beside it, narrow-screen stacking, and no horizontal overflow. |
 | `npm run generate` | Builds the static site in `.output/public/` without starting a server. |
 | `npm run preview` | Rebuilds the static site and serves the finished files at <http://localhost:4173/>. |
 | `./runLocal.sh` | Prints the local preview address and runs `npm run preview`. |

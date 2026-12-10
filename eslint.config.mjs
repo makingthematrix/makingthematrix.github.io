@@ -11,7 +11,7 @@ export default defineConfig(
     languageOptions: { globals: globals.nodeBuiltin },
   },
   {
-    files: ['visual-check.mjs'],
+    files: ['visual-check.mjs', 'layout.test.mjs'],
     languageOptions: { globals: { document: 'readonly' } },
   },
 )
