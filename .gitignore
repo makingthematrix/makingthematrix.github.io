@@ -1,17 +1,43 @@
-_site
-.DS_Store
-.jekyll
-.jekyll-metadata
-.bundle
-.sass-cache
-Gemfile
-Gemfile.lock
-node_modules
+# Nuxt dev/build outputs
 .nuxt/
 .output/
-/dist
+.nitro/
+.cache/
 .data/
+dist
 .site/
+
+# Node dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# TypeScript and tooling caches
+*.tsbuildinfo
+.eslintcache
+
+# Test coverage
+coverage/
+.nyc_output/
+
+# Local env files
+.env
+.env.*
+!.env.example
+
+# OS and editor
+.DS_Store
 .idea/
+.fleet/
+.vscode/*
+!.vscode/extensions.json
+*.code-workspace
+
+# Site-specific
 /.thinkrail/context/visual-check/
 /.signals3-refresh/
