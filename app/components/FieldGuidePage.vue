@@ -53,7 +53,7 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 .article .spread { display: block; }
 .article .column { display: flow-root; --notebook-w: clamp(13rem, 30%, 20rem); --notebook-gap: clamp(2rem, 7vw, 6rem); }
 .article .notebook { float: right; width: var(--notebook-w); margin: 2rem 0 2rem var(--notebook-gap); }
-.article .guide-body { max-width: none; }
+.article .guide-body { max-width: none; border-top: none; }
 /* 2px: the notebook border sits outside its content-box width */
 .article .guide-body :deep(img) { max-width: max(calc(100% - var(--notebook-w) - var(--notebook-gap) - 2px), 50%); }
 .guide-body :deep(a) { color: var(--accent); text-underline-offset: .16em; }
