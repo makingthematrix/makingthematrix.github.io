@@ -6,6 +6,7 @@ const number = value => String(value).padStart(2, '0')
 const props = defineProps({
   as: { type: String, default: 'section' },
   writingTo: { type: String, default: '/blog/' },
+  article: { type: Boolean, default: false },
 })
 
 const directory = computed(() => entries.map(entry => ({
@@ -16,7 +17,7 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 </script>
 
 <template>
-  <component :is="as" class="field-guide" :class="{ reading: !!$slots.body }">
+  <component :is="as" class="field-guide" :class="{ reading: !!$slots.body, article }">
     <div class="spread">
       <div class="column">
         <div class="guide-lead"><slot /></div>
@@ -44,6 +45,10 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 .spread { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 7vw, 6rem); }
 .reading .spread { grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr); align-items: start; }
 .column { min-width: 0; overflow-wrap: anywhere; }
+.article .column { display: contents; }
+.article .guide-lead { grid-column: 1 / -1; min-width: 0; overflow-wrap: anywhere; }
+.article .guide-body { grid-column: 1; min-width: 0; overflow-wrap: anywhere; }
+.article .notebook { grid-column: 2; grid-row: 2; align-self: start; margin-top: 2rem; }
 .guide-body { max-width: 65ch; margin-top: 2rem; border-top: 1px solid var(--rule); }
 .guide-body :deep(a) { color: var(--accent); text-underline-offset: .16em; }
 .notebook { min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: .6rem; box-shadow: 8px 8px 0 var(--rule); overflow: hidden; transform: rotate(1deg); }
@@ -57,6 +62,8 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 .directory small { grid-column: 2; }
 @media (max-width: 680px) {
   .spread, .reading .spread { grid-template-columns: minmax(0, 1fr); }
+  .article .column { display: block; }
+  .article .notebook { grid-column: auto; grid-row: auto; margin-top: 0; }
   .notebook { transform: none; }
 }
 </style>

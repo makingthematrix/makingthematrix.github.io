@@ -33,7 +33,7 @@
 .site:has(> main > :is(.home, .field-guide)) > main { flex: 1; padding: 0; }
 .site:has(> main > :is(.home, .field-guide)) a:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 :is(.home, .field-guide) { box-sizing: border-box; max-width: 66rem; margin: auto; padding: clamp(2.5rem, 7vw, 6rem) clamp(1rem, 4vw, 3rem); }
-.home h1, .guide-lead > h1 { font-family: var(--display-font, system-ui, sans-serif); font-size: calc(clamp(2.4rem, 6.7vw, 5.1rem) - 4px); font-weight: var(--display-weight, 720); line-height: 1.01; letter-spacing: -.05em; margin: .65rem 0 1.15rem; }
+.home h1, .guide-lead > h1 { font-family: var(--display-font, system-ui, sans-serif); font-size: calc(clamp(2.0rem, 6.7vw, 3.1rem)); font-weight: var(--display-weight, 720); line-height: 1.01; letter-spacing: -.05em; margin: .65rem 0 1.15rem; }
 :is(.home, .guide-lead) .overline { font: 700 .76rem/1.5 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0; }
 :is(.home, .guide-lead) .intro { max-width: 48ch; font-size: clamp(1rem, 1.5vw, 1.17rem); line-height: 1.6; }
 :is(.home, .guide-lead) .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.4rem; margin-top: 1.6rem; }

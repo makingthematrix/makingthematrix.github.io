@@ -11,7 +11,7 @@ useHead(() => ({ title: post.value?.title }))
 </script>
 
 <template>
-  <FieldGuidePage v-if="post" as="article">
+  <FieldGuidePage v-if="post" as="article" article>
     <p class="overline">Makingthematrix / <NuxtLink class="quiet" to="/blog/">Blog</NuxtLink></p>
     <h1>{{ post.title }}</h1>
     <time :datetime="post.meta.date">{{ post.meta.date }}</time>
