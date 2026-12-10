@@ -1,7 +1,11 @@
 <script setup>
-import copy from '../../../content/pages/blog.md'
+import variants from '../../../content/blog-variants.json?parsed'
 
-useHead({ title: 'Blog' })
+const route = useRoute()
+const router = useRouter()
+const interactive = ref(false)
+onNuxtReady(() => { interactive.value = true })
+
 const { data: posts, error } = await useAsyncData('blog-list', async () => {
   const rows = await queryCollection('posts').select('title', 'path', 'meta').all()
   return rows.sort((a, b) => String(b.meta.date).localeCompare(String(a.meta.date)))
@@ -10,17 +14,26 @@ if (error.value) {
   throw createError({ status: 500, statusText: 'Could not load blog posts', cause: error.value, fatal: true })
 }
 
-const route = useRoute()
-const router = useRouter()
-const interactive = ref(false)
-onNuxtReady(() => { interactive.value = true })
-
 const choices = values => [...new Set(values)].sort((a, b) => a.localeCompare(b))
 const tags = computed(() => choices(posts.value.flatMap(post => post.meta.tags ?? [])))
 const languages = computed(() => choices(posts.value.flatMap(post => post.meta.language ?? [])))
 const selected = (key, options) => interactive.value && options.includes(route.query[key]) ? route.query[key] : ''
 const tag = computed(() => selected('tag', tags.value))
 const language = computed(() => selected('language', languages.value))
+
+const defaultVariant = variants.find(variant => variant.default)
+const activeTags = computed(() => tag.value ? [tag.value] : [])
+const variant = computed(() => {
+  if (!interactive.value) return defaultVariant
+  const active = activeTags.value
+  return variants.find(entry => !entry.default && entry.tags.length === active.length && entry.tags.every(name => active.includes(name))) ?? defaultVariant
+})
+useHead({ title: computed(() => variant.value.title) })
+
+const header = useState('blog-header', () => null)
+watchEffect(() => { header.value = { name: variant.value.name, avatar: variant.value.avatar } })
+onUnmounted(() => { header.value = null })
+
 const matches = computed(() => posts.value.filter(post =>
   (!tag.value || post.meta.tags?.includes(tag.value)) && (!language.value || post.meta.language === language.value),
 ))
@@ -34,7 +47,7 @@ function filter(nextTag, nextLanguage) {
 <template>
   <FieldGuidePage writing-to="#published-posts">
     <p class="overline">Makingthematrix / Writing</p>
-    <PageIntro :copy="copy" />
+    <PageIntro :copy="{ headingHtml: variant.titleHtml, introHtml: variant.descriptionHtml }" />
     <template #body>
       <h2 id="published-posts">Published articles</h2>
       <div v-if="interactive && posts.length" class="filters" role="group" aria-label="Filter articles">

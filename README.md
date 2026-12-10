@@ -6,9 +6,9 @@ The personal site of makingthematrix. Nuxt 4 turns the pages and published Markd
 
 Use Node.js 24.15 or newer in the 24.x line, or Node.js 26 or newer, with npm. From this directory, run `npm ci` once to install the versions in the lockfile.
 
-- **Check Markdown edits:** `npm run content:check` lists the intended destination for each page introduction, the shared guide, and each selected post. It reads your saved edits without building, writing files, or publishing. `SELECTED` means selected for the next build, not live on the website. Drafts are normal. Warnings (for example, an unused Markdown file under `content/`) do not stop the check; errors give a nonzero exit code. Use `npm run generate` to check rendering: the source check doesn’t render articles or follow links.
+- **Check Markdown edits:** `npm run content:check` lists the intended destination for each page introduction, the blog variants file, the shared guide, and each selected post. It reads your saved edits without building, writing files, or publishing. `SELECTED` means selected for the next build, not live on the website. Drafts are normal. Warnings (for example, an unused Markdown file under `content/`) do not stop the check; errors give a nonzero exit code. Use `npm run generate` to check rendering: the source check doesn’t render articles or follow links.
 - **While writing:** `npm run dev` starts a local site. Open the address it prints. Editing a post refreshes the blog; there’s no need to edit TypeScript.
-- **Test the live editing cycle:** `npm run test:dev-edits` starts Nuxt on localhost with disposable Markdown, not your own drafts. It checks that saved changes appear on the page introductions and shared guide, that a broken guide or introduction reports an error and recovers after correction, and that publishing, editing and unpublishing a post updates both the blog list and article address. It uses one dev-server session, shuts it down automatically, and exits nonzero if a change never appears. This is a separate check from `npm test`; it checks the HTML served after each save, not automatic refresh in an open browser tab.
+- **Test the live editing cycle:** `npm run test:dev-edits` starts Nuxt on localhost with disposable Markdown, not your own drafts. It checks that saved changes appear on the page introductions, the shared guide, and the blog variants file, that a broken guide, introduction or variants file reports an error and recovers after correction, and that publishing, editing and unpublishing a post updates both the blog list and article address. It uses one dev-server session, shuts it down automatically, and exits nonzero if a change never appears. This is a separate check from `npm test`; it checks the HTML served after each save, not automatic refresh in an open browser tab.
 - **Verify the finished site:** Run `npm run site:verify` before publishing. This is the same command the GitHub Pages workflow runs before uploading `.output/public`. It builds once with Nuxt’s `github_pages` preset and serves those exact files on a temporary localhost port. It checks local links and HTML anchors, the blog listing and article addresses against published Markdown, the real 404 page, and the names and bytes of the copied Scaladoc, privacy policy, and Bluesky verification files. A failure names the affected route or file and exits nonzero. It stops the server automatically and never deploys. External links, JavaScript behavior, and links *within* upstream Scaladoc are not crawled. If another Nuxt process is using the same checkout — a running `npm run dev`, or a second build — the build step can stop early with `database is locked`, because Nuxt Content's database is held by the other process. That failure says nothing about your site: stop the other process, or wait for it to finish, and run the check again.
 - **Browse the finished website yourself:** Run `./runLocal.sh`. It prints the browser address (<http://localhost:4173/>), regenerates the site, and serves the finished files using `npm run preview`. Try a made-up address to see the 404 page. Stop either local server with Ctrl+C.
 - **Generate without serving:** `npm run generate`. The website is in `.output/public/`, ready for static hosting. None of these commands publishes it or changes GitHub Pages settings.
@@ -57,7 +57,7 @@ These are [local adaptations of five published designs](app/home/SPEC.md), not f
 
 ## Edit a page introduction
 
-Use [`home.md`](content/pages/home.md) for the default homepage, [`blog.md`](content/pages/blog.md) for the text above the article list, and [`about.md`](content/pages/about.md) for the About page. Write a heading, leave a blank line, then write one paragraph. For example:
+Use [`home.md`](content/pages/home.md) for the default homepage and [`about.md`](content/pages/about.md) for the About page. Write a heading, leave a blank line, then write one paragraph. For example:
 
 ```markdown
 # About
@@ -66,6 +66,31 @@ I write about Scala and maintain the *signals3* library.
 ```
 
 The current homepage uses `===` under its heading instead of `#` at the start. This lets the heading span two source lines: the backslash at the end of the first line puts the next word on a new line on the website. You can replace the whole heading with a single `#` line if you prefer. These files change the text readers see, not the page addresses, browser tab names, or field-guide box.
+
+## Configure the blog page
+
+Edit [`blog-variants.json`](content/blog-variants.json) to change the blog page's title, description, and the avatar and name shown in its header. Each entry in the JSON array has:
+
+- `tags` — the entry applies when the tags used to filter blog posts match these exactly. With the single-tag dropdown this means one tag per entry.
+- `title` and `description` — the heading and the paragraph above the article list. Inline Markdown works in both.
+- `avatar` — either a pattern like `avatar_<width>.png`, turned into a responsive set from the matching files in `assets/avatars/`, or a single file there, for example `avatar_cup_1200.jpg`.
+- `name` — the name beside the avatar in the header.
+- `default` — `true` on the entry used when the filters match no other entry, or when no tag is selected. Exactly one entry must have it, with empty `tags`.
+
+```json
+[
+  {
+    "tags": [],
+    "title": "Blog",
+    "description": "My articles on Scala, my programming projects, and things I’ve learned along the way.",
+    "avatar": "avatar_<width>.png",
+    "name": "makingthematrix",
+    "default": true
+  }
+]
+```
+
+The finished page is prerendered with the default entry; a reader filtering by a tag sees that tag's entry once the page loads. The language filter never selects an entry. Only the avatar files the entries reference are copied from `assets/avatars/` into the finished site. `npm run content:check` reports mistakes by entry number without building, and the build fails on the same errors.
 
 ## Edit the field guide
 

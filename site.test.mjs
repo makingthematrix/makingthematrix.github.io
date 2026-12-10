@@ -296,9 +296,12 @@ function buildSite(dir, homeLayout = '', args = ['generate']) {
 test('page Markdown edits change the corresponding introductions without creating posts', t => {
   const dir = siteFixture(t)
   const routes = { home: 'index.html', blog: 'blog/index.html', about: 'about/index.html' }
-  for (const page of Object.keys(routes)) {
+  for (const page of ['home', 'about']) {
     writeFileSync(join(dir, `content/pages/${page}.md`), `# Revised *${page}* title\n\nThe **${page}** introduction.\n`)
   }
+  writeFileSync(join(dir, 'content/blog-variants.json'), JSON.stringify([
+    { tags: [], title: 'Revised *blog* title', description: 'The **blog** introduction.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+  ]))
   const result = buildSite(dir)
   assert.equal(result.status, 0, result.log)
   for (const [page, route] of Object.entries(routes)) {
@@ -313,6 +316,10 @@ test('page Markdown edits change the corresponding introductions without creatin
   const invalid = buildSite(dir)
   assert.notEqual(invalid.status, 0)
   assert.match(invalid.log, /content\/pages\/about\.md: expected one level-one heading followed by one introduction paragraph/)
+  writeFileSync(join(dir, 'content/blog-variants.json'), '[{"tags":[]}]')
+  const brokenVariants = buildSite(dir)
+  assert.notEqual(brokenVariants.status, 0)
+  assert.match(brokenVariants.log, /content\/blog-variants\.json: entry 1: missing field "title"/)
 })
 
 test('editing the guide updates every directory and invalid entries stop generation', t => {
@@ -437,7 +444,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.equal(urls.length, originals.length, file)
     for (const [i, url] of urls.entries()) {
       assert.ok(url.startsWith('/'), `${file}: ${url}`)
-      assert.deepEqual(readFileSync(join(output, url)), readFileSync(join(dir, `assets/avatar_${originals[i]}.png`)))
+      assert.deepEqual(readFileSync(join(output, url)), readFileSync(join(dir, `assets/avatars/avatar_${originals[i]}.png`)))
     }
   }
   const server = httpServer.createServer({ root: output, showDir: 'false', cache: -1 })

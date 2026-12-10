@@ -1,6 +1,8 @@
-import { cpSync, lstatSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
+import { cpSync, lstatSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'
 import { basename, join } from 'node:path'
 import { stringify } from 'yaml'
+import { assetFiles } from './copy-sources.mjs'
+import { parseBlogVariants } from './blog-variants.mjs'
 import { postMedia } from './post-media.mjs'
 import { inspectPosts } from './post-inputs.mjs'
 
@@ -59,16 +61,51 @@ function mediaUpdater(root, dest, published, dev) {
   }
 }
 
+function avatarUpdater(root, dest, dev) {
+  const dir = join(dest, 'avatars')
+  let previous = ''
+  let warnings = new Set()
+  const report = error => {
+    const message = `Cannot stage header avatars: ${error.message}`
+    if (!dev) throw new Error(message, { cause: error })
+    if (!warnings.has(message)) console.warn(message)
+    warnings.add(message)
+  }
+  return () => {
+    let state
+    try {
+      const source = readFileSync(join(root, 'content/blog-variants.json'), 'utf8')
+      const files = parseBlogVariants(source, 'content/blog-variants.json', assetFiles())
+        .flatMap(entry => entry.avatar.files.map(file => file.file))
+      state = JSON.stringify([files, ...files.map(file => fileState(root, join('assets/avatars', file)))])
+      if (state === previous) return
+      previous = state
+      rmSync(dir, { recursive: true, force: true })
+      mkdirSync(dir, { recursive: true })
+      for (const file of new Set(files)) cpSync(join(root, 'assets/avatars', file), join(dir, file))
+    } catch (error) {
+      report(error)
+      return
+    }
+    warnings = new Set()
+  }
+}
+
 export function prepareSite(root, dev) {
   const published = [...preparePosts(root, dev)]
   const dest = join(root, '.site/public')
   rmSync(dest, { recursive: true, force: true })
   const refreshMedia = mediaUpdater(root, dest, published, dev)
+  const refreshAvatars = avatarUpdater(root, dest, dev)
   refreshMedia()
+  refreshAvatars()
   for (const path of ['signals3', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     cpSync(join(root, path), join(dest, path), {
       recursive: true, filter: file => !['SPEC.md', '.DS_Store'].includes(basename(file)),
     })
   }
-  return refreshMedia
+  return () => {
+    refreshMedia()
+    refreshAvatars()
+  }
 }

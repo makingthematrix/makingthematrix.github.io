@@ -11,7 +11,10 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   mkdirSync(join(root, '_posts'))
   mkdirSync(join(root, 'content/pages'), { recursive: true })
-  for (const page of ['home', 'blog', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
+  for (const page of ['home', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
+  writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
+    { tags: [], title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+  ]))
   writeFileSync(join(root, 'content/field-guide.md'), '- **[Writing](/blog/)**\n  Articles.')
   return root
 }
@@ -45,7 +48,7 @@ test('checks current Markdown without creating, updating or pruning files', t =>
   post(root, '2026-2-1-sample', 'published: false')
   const first = check(root, 0)
   assert.match(first, /home\.md → \/ \(Docs homepage only\)/)
-  assert.match(first, /blog\.md → \/blog\/ \(above the article list\)/)
+  assert.match(first, /blog-variants\.json → 1 variant for \/blog\/ \(title, description and header\)/)
   assert.match(first, /about\.md → \/about\//)
   assert.match(first, /1 entry on Docs home, About, blog index and articles/)
   assert.match(first, /0 posts selected · 1 draft · 0 warnings · 0 errors/)
@@ -94,6 +97,17 @@ test('one invalid source fails the check even without any warnings', t => {
   const result = check(root, 1)
   assert.match(result, /ERROR +content\/pages\/home.md.*Docs homepage only/)
   assert.match(result, /0 warnings · 1 error\n/)
+})
+
+test('reports an invalid blog variants file without building', t => {
+  const root = fixture(t)
+  writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
+    { tags: [], title: 'Blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: ['writing'], title: 'Writing', description: 'Notes.', avatar: 'ghost.png', name: 'mm', default: false },
+  ]))
+  const result = check(root, 1)
+  assert.match(result, /ERROR +content\/blog-variants\.json → entry 2: "avatar" names no file in assets\/avatars\/ \(found "ghost\.png"\); intended for \/blog\/ \(title, description and header\)/)
+  assert.match(result, /2 introductions · 0 variant files · 1 directory · 0 posts selected · 0 drafts · 0 warnings · 1 error\n/)
 })
 
 test('reports stringified YAML keys once per post without printing the keys', t => {

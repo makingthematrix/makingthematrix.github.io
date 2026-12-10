@@ -3,3 +3,4 @@
 !content/pages/*.md
 !assets/posts/**/*
 !.site/public/assets/posts/**/*
+!content/blog-variants.json

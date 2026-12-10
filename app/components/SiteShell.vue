@@ -1,25 +1,31 @@
 <script setup>
-defineProps({ reloadLinks: Boolean })
+import variants from '../../content/blog-variants.json?parsed'
 
-const images = import.meta.glob('../../assets/avatar_*.png', { eager: true, import: 'default', query: '?url&no-inline' })
-const avatars = Object.entries(images).map(([file, url]) => ({
-  width: Number(file.match(/avatar_(\d+)\.png$/)[1]), url,
-})).sort((a, b) => a.width - b.width)
+defineProps({ reloadLinks: Boolean })
 
 function avatarMedia(width) {
   return `(width < 600px) and (max-resolution: ${width / 40}dppx), (max-resolution: ${width / 50}dppx)`
 }
+
+const defaultVariant = variants.find(variant => variant.default)
+const header = useState('blog-header', () => null)
+const headerAvatar = computed(() => {
+  const avatar = header.value?.avatar ?? defaultVariant.avatar
+  return { kind: avatar.kind, images: avatar.files.map(({ width, file }) => ({ width, url: `/avatars/${file}` })) }
+})
+const headerName = computed(() => header.value?.name ?? defaultVariant.name)
 </script>
 
 <template>
   <div class="site">
     <header>
       <NuxtLink to="/" class="name" :external="reloadLinks">
-        <picture>
-          <source v-for="(avatar, i) in avatars" :key="avatar.width" :media="i < avatars.length - 1 ? avatarMedia(avatar.width) : undefined" :srcset="avatar.url">
-          <img :src="avatars[0].url" width="40" height="40" alt="">
+        <picture v-if="headerAvatar.kind === 'set'">
+          <source v-for="(avatar, i) in headerAvatar.images" :key="avatar.width" :media="i < headerAvatar.images.length - 1 ? avatarMedia(avatar.width) : undefined" :srcset="avatar.url">
+          <img :src="headerAvatar.images[0].url" width="40" height="40" alt="">
         </picture>
-        makingthematrix
+        <img v-else :src="headerAvatar.images[0].url" width="40" height="40" alt="">
+        {{ headerName }}
       </NuxtLink>
       <nav aria-label="Main">
         <ThemeToggle />

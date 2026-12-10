@@ -26,7 +26,7 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 ## Where Markdown appears on the website
 
 - [`content/pages/home.md`](content/pages/home.md) — Heading and introduction on the default Docs homepage (`/`). The optional alternative layouts keep their own copy.
-- [`content/pages/blog.md`](content/pages/blog.md) — Heading and introduction above the published articles at `/blog/`. This file is not an article.
+- [`content/blog-variants.json`](content/blog-variants.json) — The title, description, header avatar and header name of the blog listing at `/blog/`. One entry is the default; another entry applies when the tags actively filtering the posts equal its `tags` set exactly. Title and description render as inline Markdown. This file is not an article.
 - [`content/pages/about.md`](content/pages/about.md) — Heading and introduction on the About page (`/about/`).
 - [`content/field-guide.md`](content/field-guide.md) — Each list item becomes an entry in the **Field guide** box on the default Docs homepage (`/`), the About page (`/about/`), the blog index (`/blog/`), and every published article. Editing this file changes the box everywhere, not the introductions on those pages.
 - [`_posts/`](_posts/) — Each dated `.md` file marked `published: true` supplies a title and date for the **Published articles** list at `/blog/`, newest first. The title and Markdown body appear on the article’s own page. For example, [`2026-03-26-Scala-Learning-Roadmap.md`](_posts/2026-03-26-Scala-Learning-Roadmap.md) appears at `/blog/scala-learning-roadmap/`. Unpublished posts appear nowhere on the site.
@@ -35,7 +35,7 @@ Other Markdown files are not website content. `README.md`, `AGENTS.md`, `archite
 
 ## Modules and edges
 
-- **[nuxt-app]** — the Nuxt application: site shell and pages (home, blog listing and posts, About, 404). Consumes blog content from [blog-content]; produces the static output.
+- **[nuxt-app]** — the Nuxt application: site shell and pages (home, blog listing and posts, About, 404). Consumes blog content from [blog-content] and the blog variant configuration; produces the static output.
 - **[blog-content]** — the build selects only posts marked `published: true` from `_posts/` before passing them to Nuxt Content, the tool that turns Markdown into pages. It owns article rendering. Filtering before this step keeps draft text out of downloadable site data, not just out of the listing. Staging and finished-site verification use the same published-media inventory so a draft’s local illustrations are excluded too; the [blog content contract](_posts/SPEC.md) defines ownership.
 - **Field guide** — `content/field-guide.md` is structured navigation, not an article or public route. The build uses Markdown-it to validate the list and extract entries so layout code can number them and identify mistakes by item. No Markdown parser runs in the browser for the guide.
 - **[Finished-site verifier](verify/SPEC.md)** — reads the selected post addresses and compares the generated artifact with its source inputs. It checks the served site from outside Nuxt; it neither stages content nor deploys it.
@@ -56,7 +56,7 @@ Run these commands from the repository root. None publishes the site or changes 
 
 | Command | What it does |
 | --- | --- |
-| `npm run content:check` | Checks saved Markdown and shows where it appears and which posts are selected, without building or changing files. |
+| `npm run content:check` | Checks saved Markdown and the blog variants file, and shows where each appears and which posts are selected, without building or changing files. |
 | `npm run site:verify` | Builds once with the `github_pages` preset, then checks the served pages, local links, article listing, 404 response and copied files. |
 | `npm run dev` | Starts a local development server that refreshes as you edit. |
 | `npm run post:import -- <dated-wordpress-url> [--tags "programming,scala"] [--language English]` | Previews a WordPress article from either supported blog (makingthematrix or Ostez Vostre Lion), its labels and its media without writing. Omitted labels default to the source blog’s convention; explicit flags override. Add `--apply` to save an unpublished Markdown draft using the original article date; a Scrawl featured cover becomes the draft’s opening image. Add `--expect <preview-id>` to require the plan, including the labels, to match the preview. See [migration details](_posts/SPEC.md#migrating-a-wordpress-post). |

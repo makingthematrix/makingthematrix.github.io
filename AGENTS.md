@@ -2,6 +2,18 @@
 
 A personal webpage on [GitHub Pages](https://docs.github.com/en/pages), built with [Nuxt 4](https://nuxt.com/docs/4.x/getting-started/introduction) and managed using [Mistral AI](https://mistral.ai/)'s Vibe agent — previously developed in [ThinkRail](https://thinkrail.ai/) — with [Spec-Driven Development](https://arxiv.org/html/2602.00180v1). It contains a blog, a documentation site for [signals3](https://github.com/makingthematrix/signals3), and a couple other sub-pages.
 
+## Permissions
+
+- A tool or command that works only inside a temporary folder (e.g. under `/tmp`) is granted by
+  default; no need to ask.
+- A tool or command that works only within this project (`./`), does not run `rm`, `mv` or `chmod`,
+  does not touch the `.git` subfolder, and does not run state-changing git commands
+  (add, commit, push, reset, checkout, restore, rm, clean, etc.) is granted by default; no need to
+  ask. Read-only git (`status`, `diff`, `log`, `show`) counts as granted.
+- Everything else — commands and tools that write outside the project, network publications,
+  deployments, state-changing git, or destructive filesystem operations anywhere — requires asking
+  the user first and waiting for explicit approval.
+
 ## Read context proportionally
 
 - Use `goal-and-requirements.md` for the product's goal, principles, capabilities, and non-goals.

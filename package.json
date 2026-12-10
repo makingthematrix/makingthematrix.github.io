@@ -21,7 +21,7 @@
     "post:new": "node post-new.mjs",
     "post:import": "node post-import.mjs",
     "post:publish": "node post-publish.mjs",
-    "test": "node --test content-check.test.mjs docs-refresh.test.mjs post-import.test.mjs post-new.test.mjs post-publish.test.mjs site.test.mjs verify/verify.test.mjs tools/spec.test.ts",
+    "test": "node --test blog-variants.test.mjs content-check.test.mjs docs-refresh.test.mjs post-import.test.mjs post-new.test.mjs post-publish.test.mjs site.test.mjs verify/verify.test.mjs tools/spec.test.ts",
     "test:spec-graph": "node --test tools/spec.test.ts"
   },
   "dependencies": {

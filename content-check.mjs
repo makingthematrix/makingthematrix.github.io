@@ -18,13 +18,13 @@ function exactSource(root, file) {
 
 function inspectCopy(root) {
   return copySources.map(({ file, kind, destination, parse }) => {
-    const group = kind === 'intro' ? 'Page introductions' : 'Shared directory'
+    const group = kind === 'intro' ? 'Page introductions' : kind === 'variants' ? 'Blog variants' : 'Shared directory'
     try {
       const source = exactSource(root, file)
       if (!source) throw new Error('missing required source')
       if (!statSync(source).isFile()) throw new Error('expected a regular file')
       const value = parse(readFileSync(source, 'utf8'), file)
-      const detail = kind === 'intro' ? destination : `${counted(value.length, 'entry', 'entries')} on ${destination}`
+      const detail = kind === 'intro' ? destination : kind === 'variants' ? `${counted(value.length, 'variant')} for ${destination}` : `${counted(value.length, 'entry', 'entries')} on ${destination}`
       return { group, status: 'OK', path: file, detail }
     } catch (error) {
       const issue = error.code ? `cannot read file (${error.code})` : error.message.replace(`${file}: `, '')
@@ -110,7 +110,7 @@ function report(rows) {
   }
   const count = (status, group) => rows.filter(row => row.status === status && (!group || row.group === group)).length
   const errors = count('ERROR')
-  const summary = [counted(count('OK', 'Page introductions'), 'introduction'), counted(count('OK', 'Shared directory'), 'directory', 'directories'), `${counted(count('SELECTED'), 'post')} selected`, counted(count('DRAFT'), 'draft')]
+  const summary = [counted(count('OK', 'Page introductions'), 'introduction'), counted(count('OK', 'Blog variants'), 'variant file'), counted(count('OK', 'Shared directory'), 'directory', 'directories'), `${counted(count('SELECTED'), 'post')} selected`, counted(count('DRAFT'), 'draft')]
   if (count('SKIPPED')) summary.push(`${count('SKIPPED')} otherwise not selected`)
   summary.push(counted(count('WARN'), 'warning'), counted(errors, 'error'))
   console.log(`\n${summary.join(' · ')}`)

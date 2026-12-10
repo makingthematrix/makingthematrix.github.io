@@ -14,7 +14,11 @@ test('readers can share and clear filters on a static blog', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-blog-filters-'))
   populateSiteFixture(fixture.path)
   writeFileSync(join(fixture.path, 'content/field-guide.md'), '- **[Jump to articles](/blog/)**\n  Browse the published list.\n')
-  writeFileSync(join(fixture.path, 'content/pages/blog.md'), '# Blog\n\n[Jump to articles](#published-posts) or read [Legacy](/blog/legacy/).\n')
+  writeFileSync(join(fixture.path, 'assets/avatars/cup-fixture_1200.jpg'), '<svg><!-- single-file avatar fixture --></svg>')
+  writeFileSync(join(fixture.path, 'content/blog-variants.json'), JSON.stringify([
+    { tags: [], title: 'Blog', description: '[Jump to articles](#published-posts) or read [Legacy](/blog/legacy/).', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: ['writing'], title: 'Writing notes', description: 'Only the *writing*.', avatar: 'cup-fixture_1200.jpg', name: 'The writer', default: false },
+  ]))
   const posts = join(fixture.path, '_posts')
   const fixtures = [
     ['both', all[0], 'tags: [writing, "C++ & Scala"]\nlanguage: English'],
@@ -79,6 +83,19 @@ test('readers can share and clear filters on a static blog', async t => {
   await page.goForward(); await expectRows([])
   await clear.click(); await expectRows(all)
   assert.equal(page.url(), `${base}#published-posts`)
+  await tag.selectOption('writing'); await expectRows([all[0], all[2]])
+  await page.getByRole('heading', { level: 1, name: 'Writing notes' }).waitFor()
+  await page.locator('header .name').getByText('The writer').waitFor()
+  assert.equal(await page.locator('header .name picture').count(), 0)
+  assert.match(await page.locator('header .name img').getAttribute('src'), /cup-fixture/)
+  assert.match(await page.title(), /Writing notes/)
+  await language.selectOption('Polski'); await expectRows([])
+  await page.getByText('No articles match these filters.').waitFor()
+  await page.getByRole('heading', { level: 1, name: 'Writing notes' }).waitFor()
+  await clear.click(); await expectRows(all)
+  await page.getByRole('heading', { level: 1, name: 'Blog', exact: true }).waitFor()
+  assert.match(await page.locator('header .name').textContent(), /makingthematrix/)
+  assert.equal(await page.locator('header .name picture').count(), 1)
   await language.selectOption('English'); await expectRows([all[0], all[2]])
   assert.ok(await page.locator('html').evaluate(el => el.scrollWidth <= el.clientWidth))
   await page.goto(`${base}&tag=removed&language=English`); await expectRows([all[0], all[2]])
@@ -112,6 +129,7 @@ test('readers can share and clear filters on a static blog', async t => {
   assert.equal(await page.evaluate(() => globalThis.location.hash), escaped)
   const plain = await open({ javaScriptEnabled: false }); await plain.goto(shared)
   assert.deepEqual(await rows(plain), all); assert.equal(await plain.locator('select').count(), 0)
+  assert.ok(await plain.getByRole('heading', { name: 'Blog', exact: true }).isVisible())
   for (const [slug, title] of fixtures.slice(0, 4)) {
     const link = plain.locator('.posts').getByRole('link', { name: title, exact: true })
     assert.ok(await link.isVisible()); assert.equal(await link.getAttribute('href'), `/blog/${slug}/`)

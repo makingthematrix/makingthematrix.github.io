@@ -16,7 +16,7 @@ export default defineNuxtConfig({
     name: 'site-copy-markdown',
     enforce: 'pre',
     transform(source, id) {
-      const input = sourcesById.get(id)
+      const input = sourcesById.get(id.replace(/[?#].*$/, '').split(sep).join('/'))
       if (!input) return
       const copy = input.parse(source, input.file)
       return { code: `export default ${JSON.stringify(copy)}`, map: { mappings: '' } }

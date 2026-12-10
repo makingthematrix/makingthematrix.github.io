@@ -15,7 +15,7 @@ The author himself (the primary writer and maintainer) and incidental visitors: 
 
 ## Capabilities
 
-- **Blog** — the author writes and updates posts in Markdown in `_posts/`, without editing TypeScript. Readers see only published articles and can share a list narrowed by tag and language.
+- **Blog** — the author writes and updates posts in Markdown in `_posts/`, without editing TypeScript. Readers see only published articles and can share a list narrowed by tag and language. The blog page's title, description and header follow a per-tag variant configuration in `content/blog-variants.json`, with a default for unfiltered views.
 - **Local preview** — the maintainer can try the whole site on their computer, including the blog, project docs, privacy policy, and missing-page response, without publishing anything.
 - **signals3 API documentation** — the Scaladoc of the signals3 library, hosted under `/signals3/`, regenerated wholesale on each signals3 release (see [signals3-docs]).
 - **Sub-pages** — an About page, the Fx Calculator privacy policy served under `/fxcalculator/`, and the site's own 404 page.

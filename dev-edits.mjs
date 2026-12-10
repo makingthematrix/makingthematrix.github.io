@@ -35,9 +35,13 @@ async function main() {
   const write = (file, source) => writeFileSync(join(dir, file), source)
   const guide = label => write('content/field-guide.md', `- **${label}**\n  Guide description.\n`)
   const intro = (page, title) => write(`content/pages/${page}.md`, `# ${title}\n\nIntroduction to ${page}.\n`)
+  const variants = title => write('content/blog-variants.json', JSON.stringify([
+    { tags: [], title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+  ]))
   const post = (published, title = 'Test article', body = 'Live article body.') => write('_posts/2026-03-01-test-article.md', `---\ntitle: ${title}\npublished: ${published}\n---\n\n${body}\n`)
-  const pages = { home: '/', about: '/about/', blog: '/blog/' }
+  const pages = { home: '/', about: '/about/' }
   for (const page of Object.keys(pages)) intro(page, `Initial ${page}`)
+  variants('Initial blog')
   guide('Initial directory')
   const media = 'assets/posts/test-article'
   const restricted = `${media}/readable.svg`
@@ -107,10 +111,17 @@ async function main() {
       intro(page, `Edited ${page}`)
       await expect(path, 200, `<h1>Edited ${page}</h1>`)
     }
+    await expect('/blog/', 200, '<h1>Initial blog</h1>')
+    variants('Edited blog')
+    await expect('/blog/', 200, '<h1>Edited blog</h1>')
     write('content/pages/about.md', '# Missing paragraph\n')
     await expect('/about/', 500, '', 'content/pages/about.md: expected')
     intro('about', 'Repaired about')
     await expect('/about/', 200, '<h1>Repaired about</h1>')
+    write('content/blog-variants.json', '[{}]')
+    await expect('/blog/', 500, '', 'content/blog-variants.json: entry 1')
+    variants('Repaired blog')
+    await expect('/blog/', 200, '<h1>Repaired blog</h1>')
 
     const article = '/blog/test-article/'
     await expect('/blog/', 200, '>No posts published yet.<')

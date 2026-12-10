@@ -9,7 +9,7 @@ function independentInput(file) {
 export function copyNuxtProject(dir, { copyPostMedia = true } = {}) {
   const media = join(import.meta.dirname, 'assets/posts').toLowerCase()
   const syntheticInput = file => file.toLowerCase() !== media && independentInput(file)
-  for (const path of ['app', 'assets', '.nuxtignore', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'post-inputs.mjs', 'post-media.mjs', 'copy-sources.mjs', 'field-guide.mjs', 'page-intro.mjs', 'tsconfig.json', 'package.json']) {
+  for (const path of ['app', 'assets', '.nuxtignore', 'nuxt.config.ts', 'content.config.ts', 'site-inputs.mjs', 'post-inputs.mjs', 'post-media.mjs', 'copy-sources.mjs', 'blog-variants.mjs', 'field-guide.mjs', 'page-intro.mjs', 'tsconfig.json', 'package.json']) {
     cpSync(join(import.meta.dirname, path), join(dir, path), {
       recursive: true,
       filter: copyPostMedia ? undefined : syntheticInput,
