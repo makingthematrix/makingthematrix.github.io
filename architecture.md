@@ -20,7 +20,7 @@ signals3/ (opaque Scaladoc) ────────┤ copied verbatim into the
 fxcalculator/, .well-known/ ────────┘ served byte-exact, untouched
 ```
 
-- **Build & deploy**: for publication, use a GitHub Actions workflow triggered by pushes to `master` that runs the Nuxt 4 static build and deploys the output to GitHub Pages. Deploy the Nuxt output as a Pages artifact rather than committing it. The checked-in Scaladoc is an input to that artifact.
+- **Build & deploy**: for publication, use a GitHub Actions workflow triggered by pushes to `master` that runs the Nuxt 4 static build and deploys the output to GitHub Pages. Deploy the Nuxt output as a Pages artifact rather than committing it. The checked-in Scaladoc is an input to that artifact. A pull request targeting `master` runs the same `npm run site:verify` check — and uploads and deploys nothing.
 - **Serving**: Pages serves generated routes alongside static files that retain their public paths (`/signals3/...`, `/fxcalculator/privacyPolicy.html`, `/.well-known/atproto-did`).
 
 ## Where Markdown appears on the website
