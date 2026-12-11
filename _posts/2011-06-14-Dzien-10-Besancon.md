@@ -20,4 +20,4 @@ Stare miasto znajduje się w zakolu rzeki. Z trzech stron Besançon jest otoczon
 
 Z Besançon pojechaliśmy aleją wzdłuż rzeki Doubs na wschód i zatrzymaliśmy się w końcu na kempingu w L’Isle sur Doubs. Do Montbeliard brakuje nam może 30km. Jutro chcemy być ambitni i przejechać całą Alzację, więc trzeba wcześnie iść spać 😉
 
-[<– Dzień 9: Dole](https://makingthematrix.wordpress.com/2011/06/13/dzien-9-dole/ "Dzień 9: Dole") | [Strona główna](https://makingthematrix.wordpress.com/2011/06/14/category/rower) | [Dzień 11: Bazylea –>](https://makingthematrix.wordpress.com/2011/06/15/252/ "Dzień 11: Bazylea")
+[<– Dzień 9: Dole](/blog/dzien-9-dole/ "Dzień 9: Dole") | [Strona główna](https://makingthematrix.wordpress.com/2011/06/14/category/rower) | [Dzień 11: Bazylea –>](/blog/252/ "Dzień 11: Bazylea")

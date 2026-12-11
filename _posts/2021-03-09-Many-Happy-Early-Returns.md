@@ -243,7 +243,7 @@ And that’s it. Thanks for reading. I hope all this will be useful to you.
 ## A couple of links:
 
 - A [gist](https://gist.github.com/makingthematrix/98b2c4e168d2e77648f0bcbc74523e6d) with all the examples.
-- A [video](https://www.youtube.com/watch?v=83DmfRHQxfE) (and its [companion blog note](https://makingthematrix.wordpress.com/2021/02/09/programming-with-functions-4-the-unapply-method-and-the-newtype-pattern/)) about the `unapply` method.
-- [Another video](https://www.youtube.com/watch?v=RX1_EJp9Vxk) and a [blog note](https://makingthematrix.wordpress.com/2020/12/15/programming-with-functions-2-functions-as-data/) about partial functions.
+- A [video](https://www.youtube.com/watch?v=83DmfRHQxfE) (and its [companion blog note](/blog/programming-with-functions-4-the-unapply-method-and-the-newtype-pattern/)) about the `unapply` method.
+- [Another video](https://www.youtube.com/watch?v=RX1_EJp9Vxk) and a [blog note](/blog/programming-with-functions-2-functions-as-data/) about partial functions.
 
 [The cover photo](https://www.flickr.com/photos/lucian-f/50409684038/in/photolist-2jNwNPq-5fGemX-2kfZ1fh-p6fR58-2cB5d9K-tbSUku-tRixxy-2jFX2fQ-26oFLhW-RV79UJ-tRiy93-VwPLqk-Zb3RuG-KCyzGP-cTxypj-FNu2ih-jgZLQu-cM6sg7-2irxaoQ-EYj6Wg-2kASpXv-e4XpVS-2i1aP32-2hVrG7g-2i8p7CE-6aqKYa-G8HLT4-2ktepSS-eSaj9W-2gx78WG-2aZLS5D-EntzFH-S8s5W5-wBXnkt-2jrwvu6-2k2dRGw-2hGWzmX-zqYien-4MuqbD-2huW4ev-2i6f37D-8CXUBh-2gk9DyB-aageGi-27FfkR4-2dfGbjY-224CPPX-L4MpDK-23McGB2-9Z7MNB) made by Lucian from Flickr, [Creative Commons, some rights reserved](https://creativecommons.org/licenses/by-nc-nd/2.0/).

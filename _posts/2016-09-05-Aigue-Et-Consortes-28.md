@@ -33,7 +33,7 @@ No to jeszcze raz, na szybko:
 1. **aiguiller** = **zmieniać&#x20;**&#x73;tronę, kierunek; **wytwórca igieł**
 1. **aiguillage** (m) = **zwrotnica**
 
-Uff… Jak ja to wszystko wpiszę do [indeksu](https://zabierzswegolwa.wordpress.com/2016/05/29/indeks/)? Chciałem jeszcze napisać coś o tym, że **glaive** (m) nie przekłada się tak dosłownie na **miecz**, ale już wystarczy. O mieczach i ich nazewnictwie będzie następny wpis.
+Uff… Jak ja to wszystko wpiszę do [indeksu](/blog/indeks/)? Chciałem jeszcze napisać coś o tym, że **glaive** (m) nie przekłada się tak dosłownie na **miecz**, ale już wystarczy. O mieczach i ich nazewnictwie będzie następny wpis.
 
 PS. **aigrir** oznacza **gorzknieć** wyłącznie w przenośni, w znaczeniu człowieka, który gorzknieje np. w wyniku osobistej tragedii. Dosłownie przymiotnik **gorzki** to **amer**; **gorzknieć** = **devenir amer**, a **gorzko żałować** = **regretter amèrement**.
 

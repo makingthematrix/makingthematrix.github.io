@@ -6,7 +6,7 @@ tags: ["francuski"]
 language: "Polish"
 ---
 
-W poprzedniej notce pisałem o czasownikach [cocher, épargner i redouter](https://zabierzswegolwa.wordpress.com/2018/09/15/epargner-cocher-redouter-60/). Teraz czas na ich drugie połówki – słówka brzmiące podobnie, ale znaczące coś zupełnie innego.
+W poprzedniej notce pisałem o czasownikach [cocher, épargner i redouter](/blog/epargner-cocher-redouter-60/). Teraz czas na ich drugie połówki – słówka brzmiące podobnie, ale znaczące coś zupełnie innego.
 
 > Il a **comblé** la trou dans son âme avec cocaine.\
 > Dziurę w swojej duszy **zasypywał** kokainą.

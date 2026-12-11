@@ -41,6 +41,6 @@ Harald Hardrada zginął w Anglii w 1066 roku, zabity przez anglosaskie wojska H
 Spryciula Arduin nigdy więcej nie pojawia się w dokumentach historycznych. Wiemy, że zawarł z Normanami umowę o podziale łupów, prawdopodobnie więc resztę życia spędził w jakiejś wielkiej willi, mając w nosie wielką politykę. (Albo też zginął w jednej z bitew). Lombardowie nigdy nie mieli szczęścia do przywódców. Człowiekiem, który wzniecił ich powstanie w 1040 oku był Argyrus, syn pechowego Melusa z poprzedniej notki. W jednej z bitew z Grekami wsiadł on na konia, pognał w kierunku linii wroga i przyłączył się do nich, zostawiając swoich rodaków pod wodzą Normanów.\
 Georgios Maniakes w końcu wyszedł z więzienia, tylko po to, by w 1042 wywołać rebelię przeciwko cesarzowi Konstantynowi IX. Rok później zginął w bitwie pod Salonikami. Od jego nazwiska pochodzi nazwa wsi Maniace na Sycylii, niedaleko Mesyny.
 
-Poprzednia notka z serii o Normanach: [Normanowie na Południu](https://zabierzswegolwa.wordpress.com/2019/08/22/normanowie-na-poludniu/)
+Poprzednia notka z serii o Normanach: [Normanowie na Południu](/blog/normanowie-na-poludniu/)
 
 W następnym odcinku: wojna z papieżem.

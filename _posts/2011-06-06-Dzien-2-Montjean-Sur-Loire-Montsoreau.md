@@ -13,4 +13,4 @@ Wyjechaliśmy z Montjean o 9 rano po to tylko, by zaraz usiąść na śniadaniu 
 
 Za Angers EV6 prowadzi przez kamieniołomy. Jest to zapewne bardzo ciekawa droga, ale też wszędzie dookoła śmierdzi niemożebnie jakimiś chemikaliami i w końcu stwierdziliśmy, że wracamy na zwykłą drogę.
 
-[<– Dzień 1: Nantes, Montjean](https://makingthematrix.wordpress.com/2011/06/05/niedziela-5-czerwca-st-brevin-des-pins-montjean-sur-loire/ "Dzień 1: Montjean, Nantes")| [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 3: Amboise, Tours –>](https://makingthematrix.wordpress.com/2011/06/07/dzien-3-amboise-tours/ "Dzień 3: Amboise, Tours")
+[<– Dzień 1: Nantes, Montjean](/blog/niedziela-5-czerwca-st-brevin-des-pins-montjean-sur-loire/ "Dzień 1: Montjean, Nantes")| [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 3: Amboise, Tours –>](/blog/dzien-3-amboise-tours/ "Dzień 3: Amboise, Tours")

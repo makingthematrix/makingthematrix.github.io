@@ -14,7 +14,7 @@ language: "English"
 
 ## Try
 
-In [the previous entry](https://makingthematrix.wordpress.com/2021/07/13/programming-with-functions-8-that-dreaded-word/) we talked about `Option` and `Either` and how we can use them to avoid throwing exceptions. But much more often than throwing exceptions, we receive them from third-party libraries and try to handle them with `try/catch` clauses. And sometimes we rethrow them — which is something we try to avoid here, so you may think that using `Either` for those cases might make sense.
+In [the previous entry](/blog/programming-with-functions-8-that-dreaded-word/) we talked about `Option` and `Either` and how we can use them to avoid throwing exceptions. But much more often than throwing exceptions, we receive them from third-party libraries and try to handle them with `try/catch` clauses. And sometimes we rethrow them — which is something we try to avoid here, so you may think that using `Either` for those cases might make sense.
 
 ```
 def foo(data: Data): Either[Throwable, Result] = 
@@ -224,7 +224,7 @@ Uff. Enough about monads.
 
 There is one more topic only I want to cover in this series. It’s a bit on the sidelines of what Functional Programming is about, but I thought it was interesting enough to include it: **Composition over Inheritance** coming up next.
 
-**Previous entry:** <https://makingthematrix.wordpress.com/2021/07/13/programming-with-functions-8-that-dreaded-word/>
+**Previous entry:** </blog/programming-with-functions-8-that-dreaded-word/>
 
 Links:
 

@@ -46,7 +46,7 @@ W ramach przygotowań do egzaminu zacząłem przeglądać YouTube w poszukiwaniu
 
 **Rzuty**
 
-1. **IRIMINAGE \[[notka](https://makingthematrix.wordpress.com/2012/02/04/iriminage-delikatne-urwanie-glowy/ "Iriminage: Delikatne urwanie głowy")]**\
+1. **IRIMINAGE \[[notka](/blog/iriminage-delikatne-urwanie-glowy/ "Iriminage: Delikatne urwanie głowy")]**\
 
 
    - [Ueshiba Moriteru, shomen uchi, suwari waza](http://www.youtube.com/watch?v=Kw04xwDMAws)
@@ -67,7 +67,7 @@ W ramach przygotowań do egzaminu zacząłem przeglądać YouTube w poszukiwaniu
 1. **KOSHINAGE**
    - [Tissier, różne wersje](http://www.youtube.com/watch?v=n-FRjEfP94s)
 
-1. **SHIHONAGE \[[notka](https://makingthematrix.wordpress.com/2010/01/28/all-around-the-world-shihonage/ "All around the world: Shihonage")]**\
+1. **SHIHONAGE \[[notka](/blog/all-around-the-world-shihonage/ "All around the world: Shihonage")]**\
 
 
    - [Endo, katate-dori](http://www.youtube.com/watch?v=dTJSYId003c\&NR=1\&feature=fvwp)

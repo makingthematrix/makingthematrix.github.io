@@ -76,4 +76,4 @@ where destined atoms are each moment slain. : 1.0
 
 ![Ewolucja chromosomów reprezentujących pierwszych osiem linijek poematu "Mythopoeia" J. R. R. Tolkiena.](/assets/posts/algorytmy-ewolucyjne-przyklad-1/ag_mythopoeia.png)
 
-To jest tylko fragment artykułu. [Przejdź do pełnej wersji](https://makingthematrix.wordpress.com/2009/10/30/planeta-malp/ "Planeta małp").
+To jest tylko fragment artykułu. [Przejdź do pełnej wersji](/blog/planeta-malp/ "Planeta małp").

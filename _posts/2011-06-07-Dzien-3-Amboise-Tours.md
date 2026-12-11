@@ -19,4 +19,4 @@ Amboise
 
 Bardzo ładne są zamki nad Loara, zwłaszcza Amboise, pełne turystów i sklepów z pierdółkami. Gdzieś po drodze widziałem boisko do rugby 🙂
 
-[<– Dzień 2: Angers ](https://makingthematrix.wordpress.com/2011/06/06/dzien-2-montjean-sur-loire-montsoreau/ "Dzień 2: Angers")| [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 4: Orleans –>](https://makingthematrix.wordpress.com/2011/06/08/dzien-4-orleans/ "Dzień 4: Orleans")
+[<– Dzień 2: Angers ](/blog/dzien-2-montjean-sur-loire-montsoreau/ "Dzień 2: Angers")| [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 4: Orleans –>](/blog/dzien-4-orleans/ "Dzień 4: Orleans")

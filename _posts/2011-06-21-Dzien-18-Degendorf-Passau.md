@@ -16,4 +16,4 @@ Potem ruszyliśmy do Austrii. Droga tutaj to równiutki, gładki asfalt, prawie 
 
 [![](/assets/posts/dzien-18-degendorf-passau/211_kaiser.jpg)](/assets/posts/dzien-18-degendorf-passau/211_kaiser.jpg) Zamek na wzgórzu w pobliżu naszego kempingu w Kaizer
 
-[<– Dzień 16: Eining, Ratyzbona](https://makingthematrix.wordpress.com/2011/06/20/dzien-16-eining-ratyzbona/ "Dzień 16: Eining, Ratyzbona") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) |[ Dzień 18: Linz, Grein –>](https://makingthematrix.wordpress.com/2011/06/22/dzien-18-linz-grein/ "Dzień 18: Linz, Grein")
+[<– Dzień 16: Eining, Ratyzbona](/blog/dzien-16-eining-ratyzbona/ "Dzień 16: Eining, Ratyzbona") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) |[ Dzień 18: Linz, Grein –>](/blog/dzien-18-linz-grein/ "Dzień 18: Linz, Grein")

@@ -25,6 +25,6 @@ W St Nazaire przejechaliśmy jeszcze 14km, przez miasto i ten wieeelki most 🙂
 
 Straty: lusterko rowerowe i dużo nerwów.
 
-[Strona główna](https://makingthematrix.wordpress.com/category/rower)[ |](/assets/posts/dzien-0-warszawa-st-brevin/030_montjean_kemping.jpg)[ Dzień 1: Nantes, Montjean –>](https://makingthematrix.wordpress.com/2011/06/05/niedziela-5-czerwca-st-brevin-des-pins-montjean-sur-loire/ "Dzień 1: Nantes, Montjean")
+[Strona główna](https://makingthematrix.wordpress.com/category/rower)[ |](/assets/posts/dzien-0-warszawa-st-brevin/030_montjean_kemping.jpg)[ Dzień 1: Nantes, Montjean –>](/blog/niedziela-5-czerwca-st-brevin-des-pins-montjean-sur-loire/ "Dzień 1: Nantes, Montjean")
 
 Dystans: 21km

@@ -143,9 +143,9 @@ def petBlackCat(cat: Cat): Either[Throwable, Purr] =
 
 In the next video we will continue this topic with the `Try` monad, the `for/yield` syntax, and a bit of theory about what a monad exactly is. See you then.
 
-**The previous entry in the series**: [Expressions over statements](https://makingthematrix.wordpress.com/2021/05/25/programming-with-functions-7-expressions-over-statements/)
+**The previous entry in the series**: [Expressions over statements](/blog/programming-with-functions-7-expressions-over-statements/)
 
-**The next entry**: [Try, for-comprehensions, and monadic laws](https://makingthematrix.wordpress.com/2021/10/19/programming-with-functions-9-try-laws-and-for-comprehensions/)
+**The next entry**: [Try, for-comprehensions, and monadic laws](/blog/programming-with-functions-9-try-laws-and-for-comprehensions/)
 
 ## Links
 

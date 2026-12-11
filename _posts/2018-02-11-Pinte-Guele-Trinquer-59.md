@@ -8,7 +8,7 @@ language: "Polish"
 
 ![](/assets/posts/pinte-guele-trinquer-59/biere.jpeg)
 
-Kontynuuję tłumaczenie serii krótkich komiksów o dziwnych słówkach w języku francuskim. Autorem jest [Boulet](http://www.bouletcorp.com/), czyli [Gilles Roussel](https://fr.wikipedia.org/wiki/Boulet_\(auteur\)). Ja przetłumaczyłem z angielskiego na polski i po ciężkich bojach z Gimpem podmieniłem napisy w dymkach. [Oryginał tutaj](https://twitter.com/Bouletcorp/status/937918551142252544). Wcześniejsze dwa wpisy były [o całowaniu](https://zabierzswegolwa.wordpress.com/2017/12/23/embrasser-un-bisou-pelle-galoche-56/), oraz [o tyłeczkach](https://zabierzswegolwa.wordpress.com/2017/12/13/cul-cucul-la-praline-55/). Ten jest o piciu.
+Kontynuuję tłumaczenie serii krótkich komiksów o dziwnych słówkach w języku francuskim. Autorem jest [Boulet](http://www.bouletcorp.com/), czyli [Gilles Roussel](https://fr.wikipedia.org/wiki/Boulet_\(auteur\)). Ja przetłumaczyłem z angielskiego na polski i po ciężkich bojach z Gimpem podmieniłem napisy w dymkach. [Oryginał tutaj](https://twitter.com/Bouletcorp/status/937918551142252544). Wcześniejsze dwa wpisy były [o całowaniu](/blog/embrasser-un-bisou-pelle-galoche-56/), oraz [o tyłeczkach](/blog/cul-cucul-la-praline-55/). Ten jest o piciu.
 
 ![drink1](/assets/posts/pinte-guele-trinquer-59/drink1.jpg)
 

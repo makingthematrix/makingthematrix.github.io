@@ -22,4 +22,4 @@ Dunaj we Fridingen nie prezentuje się jakoś specjalnie, zwłaszcza w porównan
 
 Polecam [kemping](http://www.erlebnis-camp.de/privatkunden/campingplatz.html) w Sigmaringen. Położony na skraju miasteczka, zaraz obok EV6, dobrze wyposażony, z miłą obsługą. A zaraz obok jest hipermarket, oraz typowa niemiecka knajpa, w której podają świetne piwo pszeniczne 🙂
 
-[<– Dzień 12: Schaffhausen](https://makingthematrix.wordpress.com/2011/06/16/dzien-12-schaffhausen/ "Dzień 12: Schaffhausen") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 14: Ulm –>](https://makingthematrix.wordpress.com/2011/06/18/dzien-14-ulm/ "Dzień 14: Ulm")
+[<– Dzień 12: Schaffhausen](/blog/dzien-12-schaffhausen/ "Dzień 12: Schaffhausen") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 14: Ulm –>](/blog/dzien-14-ulm/ "Dzień 14: Ulm")

@@ -24,7 +24,7 @@ Kilka miesięcy temu amerykańska telewizja Fox News wypuściła materiał o tzw
 
 - **Francuzi nigdy nie pracują**
 
-To akurat trochę prawda 😛 Przekonałem się o tym boleśnie, gdy w 2011 roku jechałem przez Francję na rowerze i poszły mi szprychy w tylnym kole. [Podsumowanie tutaj](https://makingthematrix.wordpress.com/2011/06/13/dzien-9-dole).
+To akurat trochę prawda 😛 Przekonałem się o tym boleśnie, gdy w 2011 roku jechałem przez Francję na rowerze i poszły mi szprychy w tylnym kole. [Podsumowanie tutaj](/blog/dzien-9-dole/).
 
 - **Do tego od razu się poddają**
 

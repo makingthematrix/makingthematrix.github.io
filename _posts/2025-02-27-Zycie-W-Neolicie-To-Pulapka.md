@@ -12,7 +12,7 @@ language: "Polish"
 
 *Ten wpis to lekko zredagowana transkrypcja skryptu z powyższego filmu. Zachowałem w nim ten sam nieformalny ton i dygresje. Zdecydowana większość linków prowadzi do artykułów i grafik z anglojęzycznej Wikipedii. Polecam ich lekturę, jeżeli chcecie dowiedzieć się więcej, a jeśli macie ochotę zakopać się jeszcze głębiej, zarówno na końcu tego wpisu, jak i pod każdym artykułem na Wikipedii, znajdziecie kolejne linki, tym razem do konkretnych książek i artykułów naukowych.*
 
-Link do części 1: [„Życie w Paleolicie”](https://farewelltothesun.blog/2025/01/02/zycie-w-paleolicie/)
+Link do części 1: [„Życie w Paleolicie”](/blog/zycie-w-paleolicie/)
 
 ## Intro
 

@@ -94,4 +94,4 @@ This is all I have prepared for you about thread safety. In the next video we wi
 
 See you next time.
 
-By the way, if by any chance you’re interested in writing Scala on Android… <https://makingthematrix.wordpress.com/2021/03/17/scala-on-android/>
+By the way, if by any chance you’re interested in writing Scala on Android… </blog/scala-on-android/>

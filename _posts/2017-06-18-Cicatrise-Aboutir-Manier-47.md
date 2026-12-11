@@ -14,7 +14,7 @@ Dziś cytat z komiksu « Apostata ». Pomyślałem, że po tak długiej przerwie
 >
 > Poza kilkoma lekcjami udzielonymi mi przez brata, **których jedynym rezultatem** są blizny, nigdy nie **posługiwałem się** mieczem.
 
-**aboutir** = **doprowadzać do końca**, **dawać rezultat**. Pisałem o tym czasowniku w jednej [z pierwszych notek](https://zabierzswegolwa.wordpress.com/2016/01/11/rater-6/). Warto zwrócić uwagę na wyrażenie **il n’ont abouti que** (= **wynikło z tego wyłącznie**; **jedynym rezultatem jest**).
+**aboutir** = **doprowadzać do końca**, **dawać rezultat**. Pisałem o tym czasowniku w jednej [z pierwszych notek](/blog/rater-6/). Warto zwrócić uwagę na wyrażenie **il n’ont abouti que** (= **wynikło z tego wyłącznie**; **jedynym rezultatem jest**).
 
 **cicatrice** (f) = **blizna**. Z łac. *cicatrix*. Nie wiemy, od czego pochodzi *cicatrix*,. Z drugiej strony od **cicatrice&#x20;**&#x77;ywodzą się: **cicatrisant** (m) = środek pomagający w leczeniu ran (również jako przymiotnik:*&#x20;la crème **cicatrisante =&#x20;**&#x6D;aść na rany*), oraz **cicatriser** = **zostawić bliznę**, ale również **uleczyć&#x20;**(« zabliźnić »), zależnie od kontekstu.
 

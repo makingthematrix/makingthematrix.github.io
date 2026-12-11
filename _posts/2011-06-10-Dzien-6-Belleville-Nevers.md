@@ -16,4 +16,4 @@ Natomiast Decize jest poniżej oczekiwań. Kemping jak kemping, ale nigdzie nie 
 
 Moje tylne koło trochę nie daje rady. Dzisiaj tata musiał naprawić trzy szprychy, a wyregulować tylnego hamulca się nie udało, wiec jadę tylko z przednim i torpedo. Od dzisiaj żadnego jeżdżenia po kamieniach i zeskakiwania z krawężników.
 
-[<– Dzień 5: Germigny-des-Prés, Gien](https://makingthematrix.wordpress.com/2011/06/09/dzien-5-germigny-gien/ "Dzień 5: Germigny-des-Prés, Gien") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 7: Paray le Monial –>](https://makingthematrix.wordpress.com/2011/06/11/dzien-7-paray-le-monial/ "Dzień 7: Paray le Monial")\
+[<– Dzień 5: Germigny-des-Prés, Gien](/blog/dzien-5-germigny-gien/ "Dzień 5: Germigny-des-Prés, Gien") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 7: Paray le Monial –>](/blog/dzien-7-paray-le-monial/ "Dzień 7: Paray le Monial")\

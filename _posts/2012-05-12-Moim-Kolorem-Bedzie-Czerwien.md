@@ -12,6 +12,6 @@ Skończyłem pierwszą wersję tłumaczenia „Moim kolorem będzie czerwień”
 
 Tłumaczenie pójdzie teraz do mojej supermądrej dziewczyny do sprawdzenia, a potem jeszcze do nejtiw spikera. A potem zrobię e-publishing, zbiorę masę pieniędzy i będę mógł napisać resztę historii 🙂
 
-Polska wersja jest obecnie dostępna w plikach EPUB i MOBI ze strony [„Moim Kolorem Będzie Czerwień”](https://makingthematrix.wordpress.com/mkbc/ "Moim Kolorem Będzie Czerwień").
+Polska wersja jest obecnie dostępna w plikach EPUB i MOBI ze strony [„Moim Kolorem Będzie Czerwień”](/blog/mkbc/ "Moim Kolorem Będzie Czerwień").
 
 Jeśli jednak serwis [Virtualo.pl](http://virtualo.pl/) udostępni **MKBC** w swojej internetowej księgarni, to przynajmniej na jakiś czas zdejmę stąd pliki do ściągnięcia. Chciałbym zachęcić czytelników do korzystania z serwisów sprzedających ebooki, zwłaszcza jeśli te ebooki kosztują złotówkę. Jeśli się zarejestrujesz i kupisz choć jednego, istnieje spora szansa, że po jakimś czasie kupisz następną. Self-publishing się spopularyzuje, zacznie przynosić dochody i my, biedni artyści dotąd wyzyskiwani przez wydawnictwa, będziemy mieli za co pisać kolejne dzieła 🙂

@@ -18,4 +18,4 @@ Do Digoin droga była prosta i nudna. Pola, krowy, pola, krowy. Samo Digoin też
 
 Ponieważ Digoin było takie nudne zdecydowaliśmy się pojechać trochę dalej, do Paray le Monial, co okazało się bardzo dobrym pomysłem. Paray to jakaś ważna miejscowość pielgrzymkowa. Jest bazylika i jakaś kaplica w której podobno były objawienia. W efekcie jest tu dużo turystów, można dobrze zjeść i się napić. Bez problemu znaleźliśmy ładnie zorganizowany, duży kemping na obrzeżach miasteczka. [Polecam](http://www.campingdemambre.com/).
 
-[<– Dzień 6: Belleville sur Loire, Nevers](https://makingthematrix.wordpress.com/2011/06/10/dzien-6-belleville-nevers/ "Dzień 6: Belleville sur Loire, Nevers") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 8: Génelard –>](https://makingthematrix.wordpress.com/2011/06/12/dzien-8-genelard/ "Dzień 8: Génelard")
+[<– Dzień 6: Belleville sur Loire, Nevers](/blog/dzien-6-belleville-nevers/ "Dzień 6: Belleville sur Loire, Nevers") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 8: Génelard –>](/blog/dzien-8-genelard/ "Dzień 8: Génelard")

@@ -36,4 +36,4 @@ O 5:00 rano następnego dnia byliśmy w Krakowie. Tata pojechał do Sosnowca, a 
 
 I to by było na tyle. Na tak długą wyprawę pewnie szybko się znowu nie wybiorę. Ale na krótsze, kilkudniowe – jak najbardziej. Myślę, że nie istnieje lepszy sposób zwiedzania świata. Ilość wrażeń i wspomnień jest z niczym nie porównywalna.
 
-[<– Dzień 18: Linz, Grein](https://makingthematrix.wordpress.com/2011/06/22/dzien-18-linz-grein/ "Dzień 18: Linz, Grein") | [Strona główna](https://makingthematrix.wordpress.com/category/rower)
+[<– Dzień 18: Linz, Grein](/blog/dzien-18-linz-grein/ "Dzień 18: Linz, Grein") | [Strona główna](https://makingthematrix.wordpress.com/category/rower)

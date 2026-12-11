@@ -18,7 +18,7 @@ A tu jako [EPUB](https://docs.google.com/file/d/0B4HWDBpA0XFSR1FVdFYxMzBsMk0).
 
 Możecie też zajrzeć na oryginalną stronę opowiadania, gdzie znajdziecie również trzy krótkie teksty osadzone w tym samym świecie.
 
-> [Moim Kolorem Będzie Czerwień](https://makingthematrix.wordpress.com/mkbc/)
+> [Moim Kolorem Będzie Czerwień](/blog/mkbc/)
 
 [„Moim Kolorem Będzie Czerwień”](https://makingthematrix.github.io/blog/mkbc/)
 

@@ -10,7 +10,7 @@ language: "Polish"
 
 [![shihonage ura](/assets/posts/all-around-the-world-shihonage/aikido-shiho-nage.gif)](/assets/posts/all-around-the-world-shihonage/aikido-shiho-nage.gif)
 
-Na dzień dobry zapraszam do lektury krótkiego [wstępniaka](https://makingthematrix.wordpress.com/2010/01/28/aikido-wstepniak/ "Aikido - Wstępniak"), wyjaśniającego, że za nic nie jestem odpowiedzialny 🙂
+Na dzień dobry zapraszam do lektury krótkiego [wstępniaka](/blog/aikido-wstepniak/ "Aikido - Wstępniak"), wyjaśniającego, że za nic nie jestem odpowiedzialny 🙂
 
 Notka będzie dość długa, ponieważ abym w ogóle był w stanie zacząć pisać o dowolnej technice, najpierw powinienem zrobić małe wprowadzenie o ich cechach wspólnych, postawie, i tak dalej. A tak w ogóle to może najlepiej byłoby zacząć od tego, jak technika wykonywana na treningu ma się do takiej robionej w sytuacji zaskoczenia.
 

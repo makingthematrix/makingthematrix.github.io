@@ -8,7 +8,7 @@ language: "Polish"
 
 ![](/assets/posts/embrasser-un-bisou-pelle-galoche-56/97e51248f7fa244876d976789c8d7813-medieval-life-medieval-art.jpg)
 
-[Drugi](https://zabierzswegolwa.wordpress.com/2017/12/13/cul-cucul-la-praline-55/) z serii komiksów o dziwnych słówkach w języku francuskim. Autorem jest [Bouletcorp](http://www.bouletcorp.com/). Ja przetłumaczyłem z angielskiego na polski i po ciężkich bojach z Gimpem podmieniłem napisy w dymkach. Dzisiaj o całowaniu. [Oryginał tutaj](https://twitter.com/Bouletcorp/status/936771740784455680).
+[Drugi](/blog/cul-cucul-la-praline-55/) z serii komiksów o dziwnych słówkach w języku francuskim. Autorem jest [Bouletcorp](http://www.bouletcorp.com/). Ja przetłumaczyłem z angielskiego na polski i po ciężkich bojach z Gimpem podmieniłem napisy w dymkach. Dzisiaj o całowaniu. [Oryginał tutaj](https://twitter.com/Bouletcorp/status/936771740784455680).
 
 ![frenchkiss_1](/assets/posts/embrasser-un-bisou-pelle-galoche-56/frenchkiss_1.jpg)
 

@@ -16,4 +16,4 @@ Na obiad dojechaliśmy do Ratyzbony. Zamarudziliśmy tam aż do 15:00, ale było
 
 Gdy wyjechaliśmy z Ratyzbony zaczęło padać. Trasa rowerowa nie była dobrze oznaczona, al dzięki mapce wiedzieliśmy czego szukać i bez nerwów dotarliśmy do kempingu, cały czas jadąc asfaltem . Tylko pod sam koniec były problemy, bo w Degendorf nad Dunajem trwały jakieś prace budowlane i trudno było przejechać.
 
-[<– Dzień 15: Ingolstadt](https://makingthematrix.wordpress.com/2011/06/19/dzien-15-ingolstadt/ "Dzień 15: Ingolstadt") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 17: Degendorf, Passau –>](https://makingthematrix.wordpress.com/2011/06/21/dzien-18-degendorf-passau/ "Dzień 17: Degendorf, Passau")
+[<– Dzień 15: Ingolstadt](/blog/dzien-15-ingolstadt/ "Dzień 15: Ingolstadt") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 17: Degendorf, Passau –>](/blog/dzien-18-degendorf-passau/ "Dzień 17: Degendorf, Passau")

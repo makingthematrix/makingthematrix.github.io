@@ -114,7 +114,7 @@ Besides, you can always reach out and I’ll try to help the best I can.
 
 Thanks for reading through all this 😊
 
-**Next**: [How to build an Android app in Scala with GraalVM and JavaFX](https://makingthematrix.wordpress.com/2021/04/07/how-to-build-an-android-app-in-scala-2-13/)
+**Next**: [How to build an Android app in Scala with GraalVM and JavaFX](/blog/how-to-build-an-android-app-in-scala-2-13/)
 
 ## Links
 

@@ -12,5 +12,5 @@ Motywacją było otwarcie skansenu archeologicznego w Trzcinicy pod Jasłem, gdz
 
 A teraz bawię się w internetowy marketing… Kiedyś o tym napiszę 🙂
 
-- [Polska strona „Moim Kolorem Będzie Czerwień”](https://makingthematrix.wordpress.com/mkbc)
-- [Angielska strona „Red Will Be My Colour”](https://makingthematrix.wordpress.com/rwbmc)
+- [Polska strona „Moim Kolorem Będzie Czerwień”](/blog/mkbc/)
+- [Angielska strona „Red Will Be My Colour”](/blog/rwbmc/)

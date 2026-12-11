@@ -6,7 +6,7 @@ tags: ["other"]
 language: "Polish"
 ---
 
-[![](/assets/posts/smalldeity/greek_gods.png)](/assets/posts/smalldeity/greek_gods.png)Zainspirowany przez [Startup Weekend Warsaw](https://makingthematrix.wordpress.com/2011/11/20/startup-weekend-warsaw/ "Startup Weekend Warsaw") sprzed dwóch tygodni, postanowiłem, że ten weekend wykorzystam do napisania własnej aplikacji internetowej.
+[![](/assets/posts/smalldeity/greek_gods.png)](/assets/posts/smalldeity/greek_gods.png)Zainspirowany przez [Startup Weekend Warsaw](/blog/startup-weekend-warsaw/ "Startup Weekend Warsaw") sprzed dwóch tygodni, postanowiłem, że ten weekend wykorzystam do napisania własnej aplikacji internetowej.
 
 **Co robię po weekendach zamiast się opieprzać, jak Bozia przykazała:**
 

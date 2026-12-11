@@ -18,4 +18,4 @@ Niemcy, Szwajcaria, potem znowu Niemcy, potem Szwajcaria, i jeszcze raz Niemcy, 
 
 Potem jeszcze dwa razy przekraczaliśmy granicę, zęby w końcu zatrzymać się a nocleg na kempingu przy samym przejściu granicznym z Niemcami (naszym ostatnim!) w Stein am Rhein.
 
-[<– Dzień 11: Bazylea](https://makingthematrix.wordpress.com/2011/06/15/252/ "Dzień 11: Bazylea") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 13: Dolina Dunaju, Sigmaringen –>](https://makingthematrix.wordpress.com/2011/06/17/dzien-13-dolina-dunaju-sigmaringen/ "Dzień 13: Dolina Dunaju, Sigmaringen")
+[<– Dzień 11: Bazylea](/blog/252/ "Dzień 11: Bazylea") | [Strona główna](https://makingthematrix.wordpress.com/category/rower) | [Dzień 13: Dolina Dunaju, Sigmaringen –>](/blog/dzien-13-dolina-dunaju-sigmaringen/ "Dzień 13: Dolina Dunaju, Sigmaringen")

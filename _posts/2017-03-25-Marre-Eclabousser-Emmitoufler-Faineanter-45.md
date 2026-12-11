@@ -8,7 +8,7 @@ language: "Polish"
 
 ![](/assets/posts/marre-eclabousser-emmitoufler-faineanter-45/poissonrouge.png)
 
-W [poprzedniej notce](https://zabierzswegolwa.wordpress.com/2017/03/20/jai-en-marre/) Alizée śpiewała « J’en ai marre ». Skoncentrowanie się na tekście tej piosenki jest dość trudne, po pierwsze ze względu na to, że jest bez sensu, a po drugie ze względu na Alizée, ale jeśli Wam się to udało, to jest tam kilka ciekawych słówek. Pomyślałem, że o nich napiszę.
+W [poprzedniej notce](/blog/jai-en-marre/) Alizée śpiewała « J’en ai marre ». Skoncentrowanie się na tekście tej piosenki jest dość trudne, po pierwsze ze względu na to, że jest bez sensu, a po drugie ze względu na Alizée, ale jeśli Wam się to udało, to jest tam kilka ciekawych słówek. Pomyślałem, że o nich napiszę.
 
 **en avoir marre** = **mieć dość**; pochodzi podobno od starofr. *marir* (= *wściekły*) i jest powiązane z **se marrer**, z tym że se marrer obecnie oznacza **bawić się**, ale dawniej miało również znaczenie *nudzić się*. Widać zmiany nastroju ou Francuzów potrafią być bardzo płynne. Synonim **avoir assez**.
 

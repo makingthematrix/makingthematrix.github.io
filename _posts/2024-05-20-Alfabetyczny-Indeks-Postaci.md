@@ -6,24 +6,24 @@ tags: ["pozegnanie-slonca"]
 language: "Polish"
 ---
 
-Na tej stronie znajdziesz spis (niemal) wszystkich bohaterów, oraz postaci pobocznych, występujących w „Pożegnaniu Słońca”, ułożonych w kolejności alfabetycznej. Jeśli wolisz nie ryzykować spoilerów, spójrz na [Chronologiczny Indeks Postaci](https://farewelltothesun.blog/indeks-postaci-chronologicznie/).
+Na tej stronie znajdziesz spis (niemal) wszystkich bohaterów, oraz postaci pobocznych, występujących w „Pożegnaniu Słońca”, ułożonych w kolejności alfabetycznej. Jeśli wolisz nie ryzykować spoilerów, spójrz na [Chronologiczny Indeks Postaci](/blog/indeks-postaci-chronologicznie/).
 
 Mieszkańcy Doliny nie znają pisma, nie istnieje więc oficjalny sposób zapisu ich imion. Transkrypcja, której użyłem, jest zbliżona do polskiej: wszystkie samogłoski, oraz zdecydowaną większość spółgłosek wymawiamy tak jak w języku polskim. Jedynie dla kilku dźwięków zdecydowałem się zastosować zapis wzięty z języka angielskiego, z obawy że użycie polskiego zapisu może czytelnikom zasugerować zbyt duże podobieństwo kultury Doliny i kultury polskiej. Pomyślałem, że obco wyglądający zapis imion bohaterów pomoże w podkreśleniu, w jak innym świecie żyją. Różnice w wymowie dotyczą wyłącznie dwuznaków “sh” (opisującego dźwięk pomiędzy “ś” i “sz”) i “th” (czytanego jak “th” w wielu słowach języka angielskiego). We wszystkich innych miejscach literę “h” wymawiamy jak w języku polskim (nigdy nie jest nieme). Litery “v” używam po prostu zamiast polskiego “w”.
 
-1. [A](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#a)
-1. [B](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#b)
-1. [D](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#d)
-1. [G](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#g)
-1. [H](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#h)
-1. [I](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#i)
-1. [K](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#k)
-1. [L](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#l)
-1. [M](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#m)
-1. [N](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#n)
-1. [S](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#s)
-1. [T](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#t)
-1. [U](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#u)
-1. [Z](https://farewelltothesun.blog/alfabetyczny-indeks-postaci/#z)
+1. [A](/blog/alfabetyczny-indeks-postaci/#a)
+1. [B](/blog/alfabetyczny-indeks-postaci/#b)
+1. [D](/blog/alfabetyczny-indeks-postaci/#d)
+1. [G](/blog/alfabetyczny-indeks-postaci/#g)
+1. [H](/blog/alfabetyczny-indeks-postaci/#h)
+1. [I](/blog/alfabetyczny-indeks-postaci/#i)
+1. [K](/blog/alfabetyczny-indeks-postaci/#k)
+1. [L](/blog/alfabetyczny-indeks-postaci/#l)
+1. [M](/blog/alfabetyczny-indeks-postaci/#m)
+1. [N](/blog/alfabetyczny-indeks-postaci/#n)
+1. [S](/blog/alfabetyczny-indeks-postaci/#s)
+1. [T](/blog/alfabetyczny-indeks-postaci/#t)
+1. [U](/blog/alfabetyczny-indeks-postaci/#u)
+1. [Z](/blog/alfabetyczny-indeks-postaci/#z)
 
 ## A
 
