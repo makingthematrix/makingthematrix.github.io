@@ -12,7 +12,7 @@ Verify the files visitors would receive, not merely the inputs or the Nuxt devel
 
 Check first-party HTML and route payload filenames against the exact output paths for the site pages, error pages and selected articles. This catches files left behind even after their source is deleted. When adding a public page, update the verifier’s route inventory alongside it; a legitimate `404.html` does not make `404/index.html` legitimate.
 
-On the blog index, count entries only after the published-posts heading in its content region and before the next heading of equal or higher rank. A navigation list labelled by that heading belongs to the listing; unrelated navigation, sidebars and footers do not. A row cannot borrow a link or date from outside that range.
+On the blog index, the listing is the single element with id `published-posts` (the anchor the field guide jumps to; it is present even when the blog is empty). Count its `li` rows in document order; a row links exactly one article with its date, borrowed from nowhere else. The empty blog is the exact paragraph "No posts published yet." inside that region. A listing inside a sidebar or footer is rejected.
 
 A same-page navigation link can use the document the reader already has, even on a 404 page. A resource reference to that same URL must still pass the HTTP status check. If a page’s base URL is malformed or uses `data:` or `javascript:`, report it and resolve links against the document address instead.
 

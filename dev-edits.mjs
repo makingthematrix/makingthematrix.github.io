@@ -36,7 +36,7 @@ async function main() {
   const guide = label => write('content/field-guide.md', `- **${label}**\n  Guide description.\n`)
   const intro = (page, title) => write(`content/pages/${page}.md`, `# ${title}\n\nIntroduction to ${page}.\n`)
   const variants = title => write('content/blog-variants.json', JSON.stringify([
-    { tags: [], title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: [], title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   const post = (published, title = 'Test article', body = 'Live article body.') => write('_posts/2026-03-01-test-article.md', `---\ntitle: ${title}\npublished: ${published}\n---\n\n${body}\n`)
   const pages = { home: '/', about: '/about/' }

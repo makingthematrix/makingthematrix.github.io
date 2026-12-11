@@ -14,12 +14,19 @@ const headerAvatar = computed(() => {
   return { kind: avatar.kind, images: avatar.files.map(({ width, file }) => ({ width, url: `/avatars/${file}` })) }
 })
 const headerName = computed(() => header.value?.name ?? defaultVariant.name)
+const headerHome = computed(() => header.value?.href ?? defaultVariant.href)
+const iconTypes = { jpg: 'image/jpeg', png: 'image/png' }
+const headerIcon = computed(() => {
+  const href = headerAvatar.value.images[0].url
+  return { href, type: iconTypes[href.slice(href.lastIndexOf('.') + 1)] }
+})
+useHead(() => ({ link: [{ rel: 'icon', type: headerIcon.value.type, href: headerIcon.value.href }] }))
 </script>
 
 <template>
   <div class="site">
     <header>
-      <NuxtLink to="/" class="name" :external="reloadLinks">
+      <NuxtLink :to="headerHome" class="name" :external="reloadLinks">
         <picture v-if="headerAvatar.kind === 'set'">
           <source v-for="(avatar, i) in headerAvatar.images" :key="avatar.width" :media="i < headerAvatar.images.length - 1 ? avatarMedia(avatar.width) : undefined" :srcset="avatar.url">
           <img :src="headerAvatar.images[0].url" width="40" height="40" alt="">
@@ -32,7 +39,7 @@ const headerName = computed(() => header.value?.name ?? defaultVariant.name)
       </nav>
     </header>
     <main><slot /></main>
-    <footer><NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink></footer>
+    <footer><NuxtLink to="/" :external="reloadLinks">Home</NuxtLink><NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink><a class="license" href="https://github.com/makingthematrix/makingthematrix.github.io/blob/master/LICENSE">The MIT License (MIT)</a></footer>
   </div>
 </template>
 
@@ -49,7 +56,8 @@ header { justify-content: space-between; align-items: center; padding: 1.3rem 0;
 @media (width < 600px) { .name img { width: 40px; height: 40px; } }
 main { padding: 2rem 0; }
 h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
-footer { border-top: 1px solid gray; padding: 1rem 0; font-size: .85rem; }
+footer { border-top: 1px solid gray; padding: 1rem 0; font-size: .85rem; display: flex; gap: 1rem; }
+footer .license { margin-inline-start: auto; }
 img { max-width: 100%; } pre { overflow-x: auto; }
 </style>
 

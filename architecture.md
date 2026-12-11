@@ -26,7 +26,7 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 ## Where Markdown appears on the website
 
 - [`content/pages/home.md`](content/pages/home.md) — Heading and introduction on the default Docs homepage (`/`). The optional alternative layouts keep their own copy.
-- [`content/blog-variants.json`](content/blog-variants.json) — The title, description, header avatar and header name of the blog listing at `/blog/`. One entry is the default; another entry applies when the tags actively filtering the posts equal its `tags` set exactly. On an article page the header avatar and name come from the entry whose `tags` set equals that post's `tags` set, resolved at build time so the prerendered article carries it without JavaScript; a post matching no entry keeps the default header. Title and description render as inline Markdown. This file is not an article.
+- [`content/blog-variants.json`](content/blog-variants.json) — The title, description, header avatar, header name and header link of the blog listing at `/blog/`. One entry is the default; another entry applies when the tags actively filtering the posts equal its `tags` set exactly. On an article page the header avatar, name and link come from the entry whose `tags` set equals that post's `tags` set, resolved at build time so the prerendered article carries it without JavaScript; a post matching no entry keeps the default header. Title and description render as inline Markdown. This file is not an article.
 - [`content/pages/about.md`](content/pages/about.md) — Heading and introduction on the About page (`/about/`).
 - [`content/field-guide.md`](content/field-guide.md) — Each list item becomes an entry in the **Field guide** box on the default Docs homepage (`/`), the About page (`/about/`), the blog index (`/blog/`), and every published article. Editing this file changes the box everywhere, not the introductions on those pages.
 - [`_posts/`](_posts/) — Each dated `.md` file marked `published: true` supplies a title and date for the **Published articles** list at `/blog/`, newest first. The title and Markdown body appear on the article’s own page. For example, [`2026-03-26-Scala-Learning-Roadmap.md`](_posts/2026-03-26-Scala-Learning-Roadmap.md) appears at `/blog/scala-learning-roadmap/`. Unpublished posts appear nowhere on the site.
@@ -66,7 +66,7 @@ Everything in this section is for the maintainer of the site, not for the human 
 | `npm run post:new -- "Article title" [--tags "programming,scala"] [--language English]` | Creates an unpublished Markdown draft in `_posts/` using today’s local date. Prints the filename and future blog address; refuses to reuse an address already claimed by another post or draft. |
 | `npm run docs:refresh -- <upstream-folder>` | Previews a local Scaladoc replacement. Only `--apply` installs the verified files and removes stale ones while retaining the local spec. |
 | `npm run visual:check` | Captures mobile and desktop views from a temporary build for human comparison, and flags layout or loading failures. |
-| `npm run test:blog-filters` | Checks the blog tag and language filters and their shareable addresses in Chrome against a disposable site. |
+| `npm run test:blog-filters` | Checks the blog's shared tag and language views and their addresses in Chrome against a disposable site. |
 | `npm run test:theme` | Checks the shared theme switch in Chrome against a disposable static build: keyboard switching, saved choices and fallback behavior on ordinary and error pages. |
 | `npm run test:dev-edits` | Exercises saved Markdown edits, error recovery and post publication changes against one disposable development server. |
 | `npm run test:layout` | Builds a disposable site and measures the field-guide geometry in Chrome: heading-and-directory relationships per page type, full-width article text below the directory, opening images beside it, narrow-screen stacking, and no horizontal overflow. |
@@ -105,7 +105,7 @@ Use the finished-site preview to check what a visitor would receive, including a
 `npm test` builds a disposable example site, including published and unpublished posts. The browser-based checks need Google Chrome installed:
 
 - `npm run test:dev-edits` starts Nuxt on localhost with disposable Markdown, not your own drafts. It checks that saved changes appear on the page introductions, the shared guide, and the blog variants file, that a broken guide, introduction or variants file reports an error and recovers after correction, and that publishing, editing and unpublishing a post updates both the blog list and article address. It uses one dev-server session, shuts it down automatically, and exits nonzero if a change never appears. This is a separate check from `npm test`; it checks the HTML served after each save, not automatic refresh in an open browser tab.
-- `npm run test:blog-filters` checks the blog tag and language filters and shared links in Chrome against a disposable site.
+- `npm run test:blog-filters` checks the blog's shared tag and language views in Chrome against a disposable site.
 - `npm run test:theme` checks the shared theme switch in Chrome against a disposable static build: keyboard switching, saved choices and fallback behavior on ordinary and error pages. It uses the same browser setup as `visual:check`.
 - `npm run test:layout` uses Chrome and a disposable static build to measure the field-guide geometry instead of eyeballing screenshots. On article pages it checks that the title spans the full width, the directory sits beside the text level with its first line, a post opening with a picture shows it beside the directory, and the text takes the full width again below the directory. On the Docs homepage, the blog page and About it checks the heading stays beside the directory, and on narrow screens that everything stacks with the writing first. It fails on any page that scrolls sideways. It measures relationships, not pixel-exact rendering, and uses the same browser setup as `visual:check`.
 
@@ -160,12 +160,13 @@ The current homepage uses `===` under its heading instead of `#` at the start. T
 
 ### Configuring the blog page
 
-Edit [`blog-variants.json`](content/blog-variants.json) to change the blog page's title, description, and the avatar and name shown in its header. Each entry in the JSON array has:
+Edit [`blog-variants.json`](content/blog-variants.json) to change the blog page's title, description, the avatar and name shown in its header, and the target that header link points at. Each entry in the JSON array has:
 
 - `tags` — the entry applies when the tags used to filter blog posts match these exactly. With the single-tag dropdown this means one tag per entry.
 - `title` and `description` — the heading and the paragraph above the article list. Inline Markdown works in both.
 - `avatar` — either a pattern like `avatar_<width>.png`, turned into a responsive set from the matching files in `assets/avatars/`, or a single file there, for example `avatar_cup_1200.jpg`.
 - `name` — the name beside the avatar in the header.
+- `href` — the target of the header link, required on the default entry (which has no tag to derive it from) and on any entry without exactly one tag; it must be a site-internal address starting with `/`. An entry with exactly one tag must not set it: that entry's header link is derived as `/blog/?tag=<tag>` automatically.
 - `default` — `true` on the entry used when the filters match no other entry, or when no tag is selected. Exactly one entry must have it, with empty `tags`.
 
 ```json
@@ -176,12 +177,13 @@ Edit [`blog-variants.json`](content/blog-variants.json) to change the blog page'
     "description": "My articles on Scala, my programming projects, and things I’ve learned along the way.",
     "avatar": "avatar_<width>.png",
     "name": "makingthematrix",
+    "href": "/blog/?tag=programming",
     "default": true
   }
 ]
 ```
 
-The finished page is prerendered with the default entry; a reader filtering by a tag sees that tag's entry once the page loads. The language filter never selects an entry. Article pages pick their header the same way: a post whose `tags` set equals an entry's `tags` shows that entry's avatar and name, resolved at build time so it appears without JavaScript; a post matching no entry keeps the default header. Only the avatar files the entries reference are copied from `assets/avatars/` into the finished site. `npm run content:check` reports mistakes by entry number without building, and the build fails on the same errors.
+The finished page is prerendered with the default entry; a reader arriving at a tag-filtered address (`/blog/?tag=…`, from a header or field-guide link) sees that tag's entry once the page loads. The language parameter never selects an entry. Article pages pick their header the same way: a post whose `tags` set equals an entry's `tags` shows that entry's avatar and name, resolved at build time so it appears without JavaScript; a post matching no entry keeps the default header. Only the avatar files the entries reference are copied from `assets/avatars/` into the finished site. `npm run content:check` reports mistakes by entry number without building, and the build fails on the same errors.
 
 ### Editing the field guide
 

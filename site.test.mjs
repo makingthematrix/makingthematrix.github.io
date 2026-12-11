@@ -300,7 +300,7 @@ test('page Markdown edits change the corresponding introductions without creatin
     writeFileSync(join(dir, `content/pages/${page}.md`), `# Revised *${page}* title\n\nThe **${page}** introduction.\n`)
   }
   writeFileSync(join(dir, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'Revised *blog* title', description: 'The **blog** introduction.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: [], title: 'Revised *blog* title', description: 'The **blog** introduction.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   const result = buildSite(dir)
   assert.equal(result.status, 0, result.log)
@@ -405,6 +405,9 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   writeFileSync(newer, '---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n---\nSecond published body')
   writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
   writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), '---\ntitle: Sun article\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nArchaeology body')
+  writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), '---\ntitle: Lion article\npublished: true\ntags: [francuski]\nlanguage: Polish\n---\nFrench body')
+  writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), '---\ntitle: Old archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nOlder archaeology body')
+  writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), '---\ntitle: New archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nNewer archaeology body')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -435,16 +438,38 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   const [defaultVariant] = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).filter(entry => entry.default)
   const variant = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).find(entry => entry.tags.length === 1 && entry.tags[0] === 'archeologia')
   const sunArticle = readFileSync(join(output, 'blog/sun/index.html'), 'utf8')
-  const sunHome = elements(htmlNodes(sunArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'href') === '/')
+  const sunHome = elements(htmlNodes(sunArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
   assert.equal(text(sunHome).trim(), variant.name)
+  assert.equal(attr(sunHome, 'href'), '/blog/?tag=archeologia')
   const sunPicture = elements(sunHome).find(n => n.tagName === 'picture')
   assert.equal(attr(elements(sunPicture).find(n => n.tagName === 'img'), 'src'), '/avatars/cup_40.png')
+  const lionArticle = readFileSync(join(output, 'blog/lion/index.html'), 'utf8')
+  const lionHome = elements(htmlNodes(lionArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
+  assert.equal(attr(lionHome, 'href'), '/blog/?tag=francuski')
+  const articleNav = file => {
+    const nav = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Previous and next articles')
+    return nav ? elements(nav).filter(n => n.tagName === 'a').map(n => `${text(n)}:${attr(n, 'href')}`) : null
+  }
+  assert.deepEqual(articleNav('blog/sun/index.html'), ['<- Previous:/blog/arch-old/', 'Next ->:/blog/arch-newest/'])
+  assert.deepEqual(articleNav('blog/arch-old/index.html'), ['Next ->:/blog/sun/'])
+  assert.deepEqual(articleNav('blog/arch-newest/index.html'), ['<- Previous:/blog/sun/'])
+  assert.equal(articleNav('blog/newer/index.html'), null)
+  assert.equal(articleNav('blog/lion/index.html'), null)
   for (const file of ['cup_40.png', 'cup_80.png', 'cup_100.png', 'cup_200.png', 'cup_400.png', 'cup_800.png', 'cup_1200.png'])
     assert.deepEqual(readFileSync(join(output, 'avatars', file)), readFileSync(join(dir, 'assets/avatars', file)))
+  const iconHref = file => {
+    const link = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'link' && attr(n, 'rel') === 'icon')
+    return link && attr(link, 'href')
+  }
+  for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html'])
+    assert.equal(iconHref(file), '/avatars/avatar_40.png', file)
+  assert.equal(iconHref('blog/sun/index.html'), '/avatars/cup_40.png')
+  assert.equal(iconHref('blog/lion/index.html'), '/avatars/fleur-de-lis_40.png')
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html']) {
     const header = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'header')
-    const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'href') === '/')
+    const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
     assert.equal(text(home).trim(), defaultVariant.name, file)
+    assert.equal(attr(home, 'href'), defaultVariant.href, file)
     const picture = elements(home).find(n => n.tagName === 'picture')
     const img = elements(picture).find(n => n.tagName === 'img')
     assert.equal(attr(img, 'alt'), '', file)
@@ -478,8 +503,14 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   writeFileSync(newer, readFileSync(newer, 'utf8').replace('---\n', '---\npublished: false\n'))
   const sunFile = join(dir, '_posts/2026-10-1-sun.md')
   writeFileSync(sunFile, readFileSync(sunFile, 'utf8').replace('published: true', 'published: false'))
+  const lionFile = join(dir, '_posts/2026-9-1-lion.md')
+  writeFileSync(lionFile, readFileSync(lionFile, 'utf8').replace('published: true', 'published: false'))
+  for (const name of ['2026-8-1-arch-old.md', '2026-12-1-arch-newest.md']) {
+    const file = join(dir, '_posts', name)
+    writeFileSync(file, readFileSync(file, 'utf8').replace('published: true', 'published: false'))
+  }
   generate()
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
-  for (const slug of ['older', 'newer', 'draft', 'sun']) assert.ok(!existsSync(join(output, 'blog', slug)))
-  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
+  for (const slug of ['older', 'newer', 'draft', 'sun', 'lion', 'arch-old', 'arch-newest']) assert.ok(!existsSync(join(output, 'blog', slug)))
+  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Older archaeology body|Newer archaeology body|French body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
 })

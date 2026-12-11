@@ -8,6 +8,19 @@ if (error.value) {
 }
 if (!post.value) throw createError({ status: 404, fatal: true, statusText: 'Page not found' })
 useHead(() => ({ title: post.value?.title }))
+
+const { data: posts } = await useAsyncData('blog-list', async () => {
+  const rows = await queryCollection('posts').select('title', 'path', 'meta').all()
+  return rows.sort((a, b) => String(b.meta.date).localeCompare(String(a.meta.date)))
+})
+const categoryOf = p => [...(p.meta.tags ?? [])].sort().join('\u0000')
+const neighbours = computed(() => {
+  const current = post.value
+  if (!current) return {}
+  const same = (posts.value ?? []).filter(p => categoryOf(p) === categoryOf(current))
+  const at = same.findIndex(p => p.path === current.path)
+  return at < 0 ? {} : { previous: same[at + 1], next: same[at - 1] }
+})
 </script>
 
 <template>
@@ -16,8 +29,17 @@ useHead(() => ({ title: post.value?.title }))
     <h1>{{ post.title }}</h1>
     <time :datetime="post.meta.date">{{ post.meta.date }}</time>
     <template #body>
+      <nav v-if="neighbours.previous || neighbours.next" class="post-nav" aria-label="Previous and next articles">
+        <NuxtLink v-if="neighbours.previous" :to="`${neighbours.previous.path}/`">&lt;- Previous</NuxtLink>
+        <NuxtLink v-if="neighbours.next" :to="`${neighbours.next.path}/`" class="next">Next -&gt;</NuxtLink>
+      </nav>
       <ContentRenderer :value="post" />
       <p><NuxtLink to="/blog/">← All articles</NuxtLink></p>
     </template>
   </FieldGuidePage>
 </template>
+
+<style scoped>
+.post-nav { display: flex; gap: 1rem; }
+.post-nav .next { margin-inline-start: auto; }
+</style>

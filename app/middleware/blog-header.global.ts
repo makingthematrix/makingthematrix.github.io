@@ -11,5 +11,5 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const tags = post.value?.meta?.tags ?? []
   const variant = variants.find(entry =>
     !entry.default && entry.tags.length === tags.length && entry.tags.every(name => tags.includes(name)))
-  header.value = variant ? { name: variant.name, avatar: variant.avatar } : null
+  header.value = variant ? { name: variant.name, avatar: variant.avatar, href: variant.href } : null
 })

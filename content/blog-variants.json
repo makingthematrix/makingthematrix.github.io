@@ -5,6 +5,7 @@
     "description": "My articles on Scala, my programming projects, and things I\u2019ve learned along the way.",
     "avatar": "avatar_<width>.png",
     "name": "making the matrix",
+    "href": "/blog/?tag=programming",
     "default": true
   },
   {

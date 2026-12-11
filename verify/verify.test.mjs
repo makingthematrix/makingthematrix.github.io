@@ -19,7 +19,7 @@ function fixture(t) {
   const output = (file, data) => write(`.output/public/${file}`, data)
   mkdirSync(join(root, '_posts'))
   output('index.html', '<a href="https://makingthematrix.github.io/blog/#published-posts">Blog</a><a href="https://example.invalid/">External</a>')
-  output('blog/index.html', '<h1>Blog</h1><h2 id="published-posts">Published articles</h2><p>No posts published yet.</p>')
+  output('blog/index.html', '<h1>Blog</h1><div id="published-posts"><p>No posts published yet.</p></div>')
   output('about/index.html', '<h1>About</h1>')
   output('404.html', notFound)
   for (const [file, data] of [['signals3/index.html', '<base href="http://["><p id="100%">API</p><a href="upstream-only">Untouched</a>'], ['fxcalculator/privacyPolicy.html', 'Policy'], ['.well-known/atproto-did', 'did:example:abc\n']]) {
@@ -92,7 +92,7 @@ test('checks the listing and article files against selected posts, including ord
     output(`blog/${slug}/index.html`, `<article><h1>${slug}</h1><time datetime="${date}">${date}</time></article>`)
   }
   write('_posts/2026-06-03-draft.md', '---\npublished: false\n---\nNot selected.')
-  const listing = rows => output('blog/index.html', `<h2 id="published-posts">Published articles</h2><ul class="posts">${rows.join('')}</ul>`)
+  const listing = rows => output('blog/index.html', `<ul id="published-posts" class="posts">${rows.join('')}</ul>`)
   listing(items)
   assert.deepEqual((await verifySite(root)).errors, [])
   write('assets/posts/newer/map.png', 'original')
@@ -122,15 +122,15 @@ test('checks retired routes, orphan article payloads and repeated lists independ
   write(`_posts/${date}-sample.md`, '---\npublished: true\ntitle: "Two\\rwords"\n---\nPost.')
   write(`_posts/${date}-about.md`, '---\npublished: false\n---\nDraft whose slug matches a site page.')
   output('blog/sample/index.html', `<article><h1>Two\nwords</h1><time datetime="${date}">${date}</time></article>`)
-  const heading = '<h2 id="published-posts">Published articles</h2>'
-  const list = `<ul class="new-design"><li><time datetime="${date}">${date}</time><a href="/blog/sample/">Two words</a></li></ul>`
-  output('blog/index.html', heading + list)
+  const row = `<li><time datetime="${date}">${date}</time><a href="/blog/sample/">Two words</a></li>`
+  const list = `<ul id="published-posts" class="new-design">${row}</ul>`
+  output('blog/index.html', list)
   output('blog/_payload.json', '{}')
   output('blog/sample/_payload.json', '{}')
   assert.deepEqual((await verifySite(root)).errors, [])
   output('sample/index.html', '<article>Retired</article>')
   output('blog/removed/_payload.json', '{"content":"PRIVATE_FIXTURE"}')
-  output('blog/index.html', heading + list + list)
+  output('blog/index.html', `<ul id="published-posts" class="new-design">${row}${row}</ul>`)
   const { errors } = await verifySite(root)
   assert.deepEqual(errors, ['/blog/: duplicate article listing entry: /blog/sample/', 'Retired article address must return 404: /sample/', 'Unexpected article file: /sample/index.html', 'Unexpected article payload: /blog/removed/_payload.json'])
 })
@@ -167,7 +167,7 @@ test('reads a wrapped listing in document order and preserves significant title 
   const date = '2026-02-02'
   write(`_posts/${date}-post.md`, '---\npublished: true\ntitle: My post\n---\nText.')
   const time = `<time datetime="${date}">${date}</time>`
-  const listing = title => `<main><section><header><h2 id="published-posts">Published articles</h2></header><div><ul><li>${time}<a href="/blog/post/">${title}</a></li></ul></div><aside><ul><li>Directory</li></ul></aside><div><h2>Other entries</h2><ul><li>Unrelated</li></ul></div></section></main>`
+  const listing = title => `<main><section><header><h2>Writing</h2></header><div><ul id="published-posts"><li>${time}<a href="/blog/post/">${title}</a></li></ul></div><aside><ul><li>Directory</li></ul></aside><div><h2>Other entries</h2><ul><li>Unrelated</li></ul></div></section></main>`
   const article = title => `<article><h1>${title}</h1>${time}</article>`
   output('blog/index.html', listing(' My\npost '))
   output('blog/post/index.html', article('\tMy post\n'))
@@ -178,15 +178,14 @@ test('reads a wrapped listing in document order and preserves significant title 
   assert.deepEqual(errors, ['/blog/: listing title or date differs from source for /blog/post/', '/blog/post/: article heading or date differs from its source'])
 })
 
-const listingHeading = '<h2 id="published-posts">Published articles</h2>'
 const listingDate = '<time datetime="2026-03-01">2026-03-01</time>'
 const listingEntry = `${listingDate}<a href="/blog/sample/">Sample</a>`
-const listingRow = `<ul><li>${listingEntry}</li></ul>`
+const listingRow = `<ul id="published-posts"><li>${listingEntry}</li></ul>`
 
 for (const [name, html, expected] of [
-  ['accepts listing-labelled navigation', `${listingHeading}<nav aria-labelledby="other published-posts">${listingRow}</nav><nav aria-labelledby="published-posts-extra"><ul><li>Directory</li></ul></nav>`, []],
-  ['rejects a misplaced listing heading', `${listingRow}<aside>${listingHeading}</aside>`, ['misplaced published-posts heading', 'missing listing entry for /blog/sample/']],
-  ['ignores entries beyond a row’s nested heading', `${listingHeading}<ul><li><h2>Other entries</h2>${listingEntry}</li></ul>`, ['missing listing entry for /blog/sample/', 'unexpected article listing entry: (missing link)']],
+  ['accepts a listing inside navigation', `<nav aria-label="Articles">${listingRow}</nav><nav aria-labelledby="published-posts-extra"><ul><li>Directory</li></ul></nav>`, []],
+  ['rejects a misplaced listing', `<aside>${listingRow}</aside>`, ['misplaced published-posts listing', 'missing listing entry for /blog/sample/']],
+  ['rejects a row with two links', `<ul id="published-posts"><li>${listingEntry}<a href="/about/">extra</a></li></ul>`, ['missing listing entry for /blog/sample/', 'unexpected article listing entry: /blog/sample/']],
 ]) {
   test(name, async t => {
     const { root, write, output } = fixture(t)

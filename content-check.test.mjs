@@ -13,7 +13,7 @@ function fixture(t) {
   mkdirSync(join(root, 'content/pages'), { recursive: true })
   for (const page of ['home', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: [], title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   writeFileSync(join(root, 'content/field-guide.md'), '- **[Writing](/blog/)**\n  Articles.')
   return root
@@ -102,7 +102,7 @@ test('one invalid source fails the check even without any warnings', t => {
 test('reports an invalid blog variants file without building', t => {
   const root = fixture(t)
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'Blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', default: true },
+    { tags: [], title: 'Blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
     { tags: ['writing'], title: 'Writing', description: 'Notes.', avatar: 'ghost.png', name: 'mm', default: false },
   ]))
   const result = check(root, 1)

@@ -9,31 +9,22 @@ const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ | $/g, '
 const siteRoutes = ['/', '/about/', `${blogPrefix}/`]
 
 function inListing(node) {
-  if (node.tagName === 'nav') return attr(node, 'aria-labelledby')?.split(/[\t\n\f\r ]+/).includes('published-posts') ?? false
   return node.tagName !== 'aside' && node.tagName !== 'footer'
 }
 
 function listingSection(page, errors) {
-  const headings = page.nodes.filter(n => n.tagName === 'h2' && attr(n, 'id') === 'published-posts')
-  if (headings.length !== 1) errors.add('/blog/: expected one published-posts heading')
-  if (!headings.length) return []
-  const heading = headings[0]
-  let region
-  for (let parent = heading.parentNode; parent; parent = parent.parentNode) {
-    if (!inListing(parent)) {
-      errors.add('/blog/: misplaced published-posts heading')
-      return []
-    }
-    if (!region && ['section', 'article', 'main', 'body'].includes(parent.tagName)) region = parent
-  }
-  if (!region) {
-    errors.add('/blog/: misplaced published-posts heading')
+  const anchors = page.nodes.filter(n => attr(n, 'id') === 'published-posts')
+  if (anchors.length !== 1) {
+    errors.add('/blog/: expected one published-posts listing')
     return []
   }
-  const nodes = elements(region, inListing)
-  const after = nodes.slice(nodes.indexOf(heading) + 1)
-  const end = after.findIndex(n => /^h[12]$/.test(n.tagName))
-  return end < 0 ? after : after.slice(0, end)
+  for (let parent = anchors[0].parentNode; parent; parent = parent.parentNode) {
+    if (!inListing(parent)) {
+      errors.add('/blog/: misplaced published-posts listing')
+      return []
+    }
+  }
+  return elements(anchors[0], inListing)
 }
 
 export async function verifyArticles(root, files, pages, errors, load) {
@@ -93,7 +84,7 @@ export async function verifyArticles(root, files, pages, errors, load) {
     lastDate = post.date
   }
   for (const route of posts.keys()) if (!seen.has(route)) errors.add(`${index}: missing listing entry for ${route}`)
-  const empty = section.some(n => n.tagName === 'p' && text(n).trim() === 'No posts published yet.')
+  const empty = section.some(n => n.tagName === 'p' && visible(text(n)) === 'No posts published yet.')
   if (empty !== (posts.size === 0)) errors.add(`${index}: empty-list message does not match published inputs`)
   return posts.size
 }
