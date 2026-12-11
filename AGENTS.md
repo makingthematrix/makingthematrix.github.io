@@ -57,6 +57,11 @@ It is read-only, reads the specs, re-runs the cheap checks itself, and returns f
 (`BUG:`/`RISK:`/`DEBT:` with path, lines, and a concrete failure scenario) plus a fenced-JSON
 verdict. Address every finding and send the delta back to the same reviewer for a re-review.
 
+A task that needs no significant change to the software — for example importing a new blog post
+through the existing pipeline — does not use the reviewer. The reviewer is for work that changes
+how the software behaves; run the affected checks yourself and verify the result against the
+existing specs instead.
+
 ## Stack
 
 Nuxt 4
