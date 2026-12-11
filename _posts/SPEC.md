@@ -35,7 +35,7 @@ Identify the first and last *authored* blocks in the original page before conver
 
 For each embedded or linked file, check who hosts the original. The four WordPress illustrations were clickable previews: each full-size PNG was saved once under `assets/posts/programming-with-functions-1-introduction/`, and both the inline image and its click target were pointed to that local file. Third-party media stayed at its original URL. For the externally hosted tweet screenshot, the alt text gives the author and the words in the image so readers do not need to see it to follow the argument.
 
-Check both outcomes: the draft build must omit the article and its media; an isolated published preview must reproduce them. Compare the rendered body with WordPress, including the opening and closing blocks, links and image order, and check that clicking each local illustration opens the original bytes. The [migration procedure](../README.md#migrate-a-wordpress-post) gives the commands for doing this without publishing the working draft.
+Check both outcomes: the draft build must omit the article and its media; an isolated published preview must reproduce them. Compare the rendered body with WordPress, including the opening and closing blocks, links and image order, and check that clicking each local illustration opens the original bytes. The [migration procedure](../architecture.md#migrating-a-wordpress-post) gives the commands for doing this without publishing the working draft.
 
 ## Allowed dependencies
 
