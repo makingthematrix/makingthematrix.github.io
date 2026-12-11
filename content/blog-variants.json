@@ -1,10 +1,26 @@
 [
   {
     "tags": [],
-    "title": "Blog",
+    "title": "making the matrix",
     "description": "My articles on Scala, my programming projects, and things I\u2019ve learned along the way.",
     "avatar": "avatar_<width>.png",
-    "name": "makingthematrix",
+    "name": "making the matrix",
     "default": true
+  },
+  {
+    "tags": ["francuski"],
+    "title": "Zabierz Swego Lwa",
+    "description": "Nauka francuskiego na poziomie średnio-zaawansowanym z wykorzystaniem trebuszy i trubadurów",
+    "avatar": "fleur-de-lis_<width>.png",
+    "name": "Ostez Vostre Lion",
+    "default": false
+  },
+  {
+    "tags": ["archeologia"],
+    "title": "Pożegnanie Słońca",
+    "description": "Archeologia prehistoryczna i pierwsze cywilizacje",
+    "avatar": "cup_<width>.png",
+    "name": "Farewell to the Sun",
+    "default": false
   }
 ]
