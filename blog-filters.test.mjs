@@ -54,12 +54,20 @@ test('readers can share filtered views on a static blog', async t => {
   }
   const expectIcon = href => page.waitForFunction(value => globalThis.document.querySelector('link[rel="icon"]')?.getAttribute('href') === value, href)
   const expectHome = href => page.waitForFunction(value => globalThis.document.querySelector('header a.name')?.getAttribute('href') === value, href)
+  const expectMeta = (key, value) => page.waitForFunction(([k, v]) => globalThis.document.querySelector(`meta[property="${k}"], meta[name="${k}"]`)?.getAttribute('content') === v, [key, value])
+  const expectNoMeta = key => page.waitForFunction(k => !globalThis.document.querySelector(`meta[property="${k}"], meta[name="${k}"]`), key)
   const expectHeading = name => page.getByRole('heading', { level: 1, name, exact: true }).waitFor()
 
   await page.goto(base); await expectRows(all)
   await expectHeading('Blog')
   await expectIcon('/avatars/avatar_40.png')
   await expectHome('/')
+  await expectMeta('og:title', 'Blog')
+  await expectMeta('og:description', '[Jump to articles](#published-posts) or read [Legacy](/blog/legacy/).')
+  await expectMeta('og:image', 'https://makingthematrix.github.io/avatars/avatar_1200.png')
+  await expectMeta('og:image:width', '1200')
+  await expectMeta('og:type', 'website')
+  await expectMeta('twitter:card', 'summary')
   assert.equal(await page.getByRole('combobox').count(), 0)
   assert.equal(await page.getByRole('button', { name: 'Clear filters' }).count(), 0)
 
@@ -71,6 +79,10 @@ test('readers can share filtered views on a static blog', async t => {
   assert.match(await page.locator('header .name img').getAttribute('src'), /cup-fixture/)
   await expectIcon('/avatars/cup-fixture_1200.jpg')
   await expectHome('/blog/?tag=writing')
+  await expectMeta('og:title', 'Writing notes')
+  await expectMeta('og:description', 'Only the *writing*.')
+  await expectMeta('og:image', 'https://makingthematrix.github.io/avatars/cup-fixture_1200.jpg')
+  await expectNoMeta('og:image:width')
   assert.match(await page.title(), /Writing notes/)
 
   await page.locator('.posts').getByRole('link', { name: all[2], exact: true }).click()
@@ -80,6 +92,9 @@ test('readers can share filtered views on a static blog', async t => {
   assert.match(await page.locator('header .name img').getAttribute('src'), /cup-fixture/)
   await expectIcon('/avatars/cup-fixture_1200.jpg')
   await expectHome('/blog/?tag=writing')
+  await expectMeta('og:title', all[2])
+  await expectMeta('og:image', 'https://makingthematrix.github.io/avatars/cup-fixture_1200.jpg')
+  await expectMeta('og:type', 'article')
 
   const shared = `${base}?tag=${encodeURIComponent('C++ & Scala')}&language=Polski`
   await page.goto(shared); await expectRows([all[1]])

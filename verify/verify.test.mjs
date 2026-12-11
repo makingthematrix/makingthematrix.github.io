@@ -68,12 +68,12 @@ test('standalone verifier checks the same artifact and exits nonzero without rep
 
 test('checks local URLs, responsive images and script-free links without crawling opaque HTML', async t => {
   const { root, output } = fixture(t)
-  output('index.html', '<a href="/signals3/">Docs</a><a href="/signals3/#100%">API</a><a href="https://example.invalid/">External</a>')
+  output('index.html', '<a href="/signals3/">Docs</a><a href="/signals3/#100%">API</a><a href="https://example.invalid/">External</a><meta property="og:image" content="data:image/png;base64,AAAA">')
   assert.deepEqual((await verifySite(root)).errors, [])
-  output('index.html', '<noscript><a href="/missing.html">Fallback</a></noscript><picture><source srcset="/none-a.png 2x"><img srcset="data:image/png;base64,AAAA 1x, /none-b.png 2x"></picture><a href="https://makingthematrix.github.io/blog/#absent">Blog</a>')
+  output('index.html', '<noscript><a href="/missing.html">Fallback</a></noscript><picture><source srcset="/none-a.png 2x"><img srcset="data:image/png;base64,AAAA 1x, /none-b.png 2x"></picture><meta property="og:image" content="/none-og.png"><a href="https://makingthematrix.github.io/blog/#absent">Blog</a>')
   const { errors } = await verifySite(root)
-  assert.equal(errors.length, 4, errors.join('\n'))
-  for (const path of ['/missing.html', '/none-a.png', '/none-b.png']) assert.ok(errors.includes(`/ → ${path}: HTTP 404`))
+  assert.equal(errors.length, 5, errors.join('\n'))
+  for (const path of ['/missing.html', '/none-a.png', '/none-b.png', '/none-og.png']) assert.ok(errors.includes(`/ → ${path}: HTTP 404`))
   assert.ok(errors.includes('/ → https://makingthematrix.github.io/blog/#absent: missing HTML anchor'))
 })
 

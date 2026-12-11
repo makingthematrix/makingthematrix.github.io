@@ -466,6 +466,38 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.equal(iconHref(file), '/avatars/avatar_40.png', file)
   assert.equal(iconHref('blog/sun/index.html'), '/avatars/cup_40.png')
   assert.equal(iconHref('blog/lion/index.html'), '/avatars/fleur-de-lis_40.png')
+  const origin = 'https://makingthematrix.github.io'
+  const tagline = defaultVariant.previewDescription
+  const metaContents = (file, key) =>
+    htmlNodes(readFileSync(join(output, file), 'utf8'))
+      .filter(n => n.tagName === 'meta' && (attr(n, 'property') === key || attr(n, 'name') === key))
+      .map(n => attr(n, 'content'))
+  for (const file of ['index.html', 'about/index.html', 'blog/index.html', '404.html']) {
+    assert.deepEqual(metaContents(file, 'og:title'), [defaultVariant.name], file)
+    assert.deepEqual(metaContents(file, 'og:description'), [tagline], file)
+    assert.deepEqual(metaContents(file, 'og:image'), [`${origin}/avatars/avatar_1200.png`], file)
+    assert.deepEqual(metaContents(file, 'og:image:type'), ['image/png'], file)
+    assert.deepEqual(metaContents(file, 'og:image:width'), ['1200'], file)
+    assert.deepEqual(metaContents(file, 'og:image:height'), ['1200'], file)
+    assert.deepEqual(metaContents(file, 'og:type'), ['website'], file)
+    assert.deepEqual(metaContents(file, 'og:site_name'), [defaultVariant.name], file)
+    assert.deepEqual(metaContents(file, 'twitter:card'), ['summary'], file)
+  }
+  assert.deepEqual(metaContents('blog/index.html', 'og:title'), [defaultVariant.title], 'blog/index.html')
+  assert.deepEqual(metaContents('index.html', 'og:url'), [`${origin}/`], 'index.html')
+  assert.deepEqual(metaContents('about/index.html', 'og:url'), [`${origin}/about/`], 'about/index.html')
+  assert.deepEqual(metaContents('blog/index.html', 'og:url'), [`${origin}/blog/`], 'blog/index.html')
+  assert.deepEqual(metaContents('blog/newer/index.html', 'og:url'), [`${origin}/blog/newer/`], 'blog/newer/index.html')
+  assert.deepEqual(metaContents('404.html', 'og:url'), [`${origin}/404.html`], '404.html')
+  assert.deepEqual(metaContents('blog/newer/index.html', 'og:title'), ['Newer article'], 'blog/newer/index.html')
+  assert.deepEqual(metaContents('blog/newer/index.html', 'og:type'), ['article'], 'blog/newer/index.html')
+  assert.deepEqual(metaContents('blog/newer/index.html', 'og:description'), [tagline], 'blog/newer/index.html')
+  assert.deepEqual(metaContents('blog/sun/index.html', 'og:title'), ['Sun article'], 'blog/sun/index.html')
+  assert.deepEqual(metaContents('blog/sun/index.html', 'og:type'), ['article'], 'blog/sun/index.html')
+  assert.deepEqual(metaContents('blog/sun/index.html', 'og:description'), [variant.description], 'blog/sun/index.html')
+  assert.deepEqual(metaContents('blog/sun/index.html', 'og:image'), [`${origin}/avatars/cup_1200.png`], 'blog/sun/index.html')
+  assert.deepEqual(metaContents('blog/lion/index.html', 'og:image'), [`${origin}/avatars/fleur-de-lis_400.png`], 'blog/lion/index.html')
+  assert.deepEqual(metaContents('blog/lion/index.html', 'og:image:width'), ['400'], 'blog/lion/index.html')
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html']) {
     const header = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'header')
     const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))

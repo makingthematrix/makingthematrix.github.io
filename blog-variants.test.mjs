@@ -13,7 +13,9 @@ test('parses the default entry and resolves its responsive avatar set', () => {
   assert.deepEqual(parsed.tags, [])
   assert.equal(parsed.title, 'Blog')
   assert.equal(parsed.titleHtml, 'Blog')
+  assert.equal(parsed.description, 'My articles on *Scala*.')
   assert.equal(parsed.descriptionHtml, 'My articles on <em>Scala</em>.')
+  assert.equal(parsed.previewDescription, 'My articles on *Scala*.')
   assert.equal(parsed.name, 'makingthematrix')
   assert.equal(parsed.href, '/')
   assert.equal(parsed.default, true)
@@ -26,6 +28,15 @@ test('derives the header link from a single tag and keeps an explicit one on the
   const [defaultEntry, scala] = parse(`[${entry()},${variant({ tags: ['C++ & Scala'] })}]`)
   assert.equal(defaultEntry.href, '/')
   assert.equal(scala.href, '/blog/?tag=C%2B%2B%20%26%20Scala')
+})
+
+test('resolves the preview description, overridden per entry when set', () => {
+  const [withPreview] = parse(`[${entry({ previewDescription: 'An electric impulse interpreted by your brain.' })}]`)
+  assert.equal(withPreview.previewDescription, 'An electric impulse interpreted by your brain.')
+  assert.equal(withPreview.description, 'Intro.')
+  const [withoutPreview, scala] = parse(`[${entry()},${variant()}]`)
+  assert.equal(withoutPreview.previewDescription, 'Intro.')
+  assert.equal(scala.previewDescription, 'Notes.')
 })
 
 test('resolves a single-file avatar and renders links in the description', () => {
@@ -41,6 +52,7 @@ test('rejects malformed configurations by entry number', () => {
     ['[]', /expected a JSON array with at least the default entry/],
     ['[1]', /entry 1: expected an object/],
     [`[${entry({ description: undefined })}]`, /entry 1: missing field "description"/],
+    [`[${entry({ previewDescription: '' })}]`, /entry 1: "previewDescription" must be a non-empty string/],
     [`[${entry({ colour: 'red' })}]`, /entry 1: unknown field "colour"/],
     [`[${entry({ tags: 'scala' })}]`, /entry 1: "tags" must be an array of strings/],
     [`[${entry({ tags: ['scala', 'scala'] })}]`, /entry 1: "tags" repeats a tag/],

@@ -39,6 +39,7 @@ export function documentInfo(nodes, route) {
     const href = attr(n, 'href')
     if (href !== undefined && ['a', 'area'].includes(n.tagName)) navigation.add(href)
     if (href !== undefined && n.tagName === 'link') resources.add(href)
+    if (n.tagName === 'meta' && attr(n, 'property') === 'og:image' && attr(n, 'content') !== undefined) resources.add(attr(n, 'content'))
     if (attr(n, 'src') !== undefined) resources.add(attr(n, 'src'))
     const preload = n.tagName === 'link' && attr(n, 'as')?.toLowerCase() === 'image' && attr(n, 'rel')?.toLowerCase().split(/\s+/).includes('preload')
     if (preload || ['img', 'source'].includes(n.tagName)) {

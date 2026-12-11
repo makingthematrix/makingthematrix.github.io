@@ -14,7 +14,7 @@ Check first-party HTML and route payload filenames against the exact output path
 
 On the blog index, the listing is the single element with id `published-posts` (the anchor the field guide jumps to; it is present even when the blog is empty). Count its `li` rows in document order; a row links exactly one article with its date, borrowed from nowhere else. The empty blog is the exact paragraph "No posts published yet." inside that region. A listing inside a sidebar or footer is rejected.
 
-A same-page navigation link can use the document the reader already has, even on a 404 page. A resource reference to that same URL must still pass the HTTP status check. If a page’s base URL is malformed or uses `data:` or `javascript:`, report it and resolve links against the document address instead.
+A same-page navigation link can use the document the reader already has, even on a 404 page. A resource reference to that same URL must still pass the HTTP status check. A page's `og:image` meta tag is a resource reference like any other: its address, absolute, must exist as a first-party file. If a page’s base URL is malformed or uses `data:` or `javascript:`, report it and resolve links against the document address instead.
 
 ## Boundary
 

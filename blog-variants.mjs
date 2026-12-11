@@ -2,7 +2,7 @@ import MarkdownIt from 'markdown-it'
 
 const markdown = new MarkdownIt({ html: false })
 
-const fields = ['tags', 'title', 'description', 'avatar', 'name', 'default', 'href']
+const fields = ['tags', 'title', 'description', 'previewDescription', 'avatar', 'name', 'default', 'href']
 
 function inlineHtml(text, label, field) {
   const html = markdown.renderInline(text).trim()
@@ -51,7 +51,7 @@ function parseEntry(entry, index, file, assets) {
   if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) throw new Error(`${label}: expected an object`)
   const unknown = Object.keys(entry).filter(key => !fields.includes(key))
   if (unknown.length) throw new Error(`${label}: unknown field${unknown.length === 1 ? '' : 's'} ${unknown.map(key => `"${key}"`).join(', ')}`)
-  for (const field of fields) if (field !== 'href' && !(field in entry)) throw new Error(`${label}: missing field "${field}"`)
+  for (const field of fields) if (field !== 'href' && field !== 'previewDescription' && !(field in entry)) throw new Error(`${label}: missing field "${field}"`)
   const text = field => {
     const value = entry[field]
     if (typeof value !== 'string' || !value.trim()) throw new Error(`${label}: "${field}" must be a non-empty string`)
@@ -60,6 +60,8 @@ function parseEntry(entry, index, file, assets) {
   if (typeof entry.default !== 'boolean') throw new Error(`${label}: "default" must be true or false`)
   const title = text('title')
   const tags = parseTags(entry, label)
+  const description = text('description')
+  const previewDescription = 'previewDescription' in entry ? text('previewDescription') : description
   let href
   if ('href' in entry) {
     if (tags.length === 1) throw new Error(`${label}: "href" is derived from the single tag; remove it`)
@@ -74,7 +76,9 @@ function parseEntry(entry, index, file, assets) {
     tags,
     title,
     titleHtml: inlineHtml(title, label, 'title'),
-    descriptionHtml: inlineHtml(text('description'), label, 'description'),
+    description,
+    descriptionHtml: inlineHtml(description, label, 'description'),
+    previewDescription,
     avatar: parseAvatar(text('avatar'), assets, label),
     name: text('name'),
     href,

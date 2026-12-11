@@ -8,19 +8,45 @@ function avatarMedia(width) {
 }
 
 const defaultVariant = variants.find(variant => variant.default)
+const siteOrigin = 'https://makingthematrix.github.io'
+const route = useRoute()
 const header = useState('blog-header', () => null)
 const headerAvatar = computed(() => {
   const avatar = header.value?.avatar ?? defaultVariant.avatar
   return { kind: avatar.kind, images: avatar.files.map(({ width, file }) => ({ width, url: `/avatars/${file}` })) }
 })
 const headerName = computed(() => header.value?.name ?? defaultVariant.name)
+const headerDescription = computed(() => header.value?.description ?? defaultVariant.previewDescription)
 const headerHome = computed(() => header.value?.href ?? defaultVariant.href)
 const iconTypes = { jpg: 'image/jpeg', png: 'image/png' }
+const mediaType = url => iconTypes[url.slice(url.lastIndexOf('.') + 1)]
 const headerIcon = computed(() => {
   const href = headerAvatar.value.images[0].url
-  return { href, type: iconTypes[href.slice(href.lastIndexOf('.') + 1)] }
+  return { href, type: mediaType(href) }
 })
-useHead(() => ({ link: [{ rel: 'icon', type: headerIcon.value.type, href: headerIcon.value.href }] }))
+const socialImage = computed(() => {
+  const images = headerAvatar.value.images
+  const largest = images[images.length - 1]
+  const meta = [
+    { property: 'og:image', content: `${siteOrigin}${largest.url}` },
+    { property: 'og:image:type', content: mediaType(largest.url) },
+  ]
+  return headerAvatar.value.kind === 'set'
+    ? [...meta, { property: 'og:image:width', content: String(largest.width) }, { property: 'og:image:height', content: String(largest.width) }]
+    : meta
+})
+useHead(() => ({
+  link: [{ rel: 'icon', type: headerIcon.value.type, href: headerIcon.value.href }],
+  meta: [
+    { property: 'og:title', content: headerName.value },
+    { property: 'og:description', content: headerDescription.value },
+    ...socialImage.value,
+    { property: 'og:url', content: `${siteOrigin}${route.path === '/' || route.path.endsWith('/') || route.path.endsWith('.html') ? route.path : `${route.path}/`}` },
+    { property: 'og:type', content: 'website' },
+    { property: 'og:site_name', content: defaultVariant.name },
+    { name: 'twitter:card', content: 'summary' },
+  ],
+}))
 </script>
 
 <template>

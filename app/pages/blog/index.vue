@@ -27,10 +27,15 @@ const variant = computed(() => {
   const active = activeTags.value
   return variants.find(entry => !entry.default && entry.tags.length === active.length && entry.tags.every(name => active.includes(name))) ?? defaultVariant
 })
-useHead({ title: computed(() => variant.value.title) })
+useHead({
+  title: computed(() => variant.value.title),
+  meta: [{ property: 'og:title', content: computed(() => variant.value.title) }],
+})
 
 const header = useState('blog-header', () => null)
-watchEffect(() => { header.value = { name: variant.value.name, avatar: variant.value.avatar, href: variant.value.href } })
+watchEffect(() => {
+  header.value = { name: variant.value.name, avatar: variant.value.avatar, href: variant.value.href, description: variant.value.previewDescription }
+})
 
 const matches = computed(() => posts.value.filter(post =>
   (!tag.value || post.meta.tags?.includes(tag.value)) && (!language.value || post.meta.language === language.value),

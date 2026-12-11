@@ -7,7 +7,13 @@ if (error.value) {
   throw createError({ status: 500, statusText: 'Could not load blog post', cause: error.value, fatal: true })
 }
 if (!post.value) throw createError({ status: 404, fatal: true, statusText: 'Page not found' })
-useHead(() => ({ title: post.value?.title }))
+useHead(() => ({
+  title: post.value?.title,
+  meta: [
+    { property: 'og:title', content: post.value?.title },
+    { property: 'og:type', content: 'article' },
+  ],
+}))
 
 const { data: posts } = await useAsyncData('blog-list', async () => {
   const rows = await queryCollection('posts').select('title', 'path', 'meta').all()
