@@ -1,0 +1,11 @@
+---
+layout: post
+title: "Mes aides d’enseignement sont arrivées!"
+published: true
+tags: ["francuski"]
+language: "Polish"
+---
+
+[![gunnm2](/assets/posts/mes-aides-denseignement-sont-arrivees/gunnm2.jpg)](https://zabierzswegolwa.wordpress.com/2016/03/21/mes-aides-denseignement-sont-arrivees/gunnm2/)
+
+[![gunnm1](/assets/posts/mes-aides-denseignement-sont-arrivees/gunnm1.jpg)](https://zabierzswegolwa.wordpress.com/2016/03/21/mes-aides-denseignement-sont-arrivees/gunnm1/)

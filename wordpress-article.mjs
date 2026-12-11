@@ -2,6 +2,7 @@ import { parse } from 'parse5'
 import { fromParse5 } from 'hast-util-from-parse5'
 import { defaultHandlers, toMdast } from 'hast-util-to-mdast'
 import { toMarkdown } from 'mdast-util-to-markdown'
+import { gfmToMarkdown } from 'mdast-util-gfm'
 import { unified } from 'unified'
 import remarkParse from 'remark-parse'
 import remarkMDC from 'remark-mdc'
@@ -13,14 +14,14 @@ import { checkedSrcsetUrls } from './srcset.mjs'
 import { postAddress, sourceBlog } from './wordpress-source.mjs'
 
 export { postAddress }
-const types = new Set('a b blockquote br cite code div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li ol p pre span strong ul'.split(' '))
+const types = new Set('a b blockquote br cite code del div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img ins li ol p pre span strong table tbody td th thead tfoot tr ul'.split(' '))
 const text = node => node.type === 'text' ? node.value : node.tagName === 'br' ? ' ' : (node.children ?? []).map(text).join('')
 const widget = n => /^(?:atatags-|more-\d+$)/.test(n.properties?.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(n.properties?.id) || has(n, 'sharedaddy')
 const thumb = /-\d+x\d+(?=\.[^./]+$)/
 const compact = value => value.replace(/\s+/gu, ' ').trim()
 const space = value => value.replaceAll('\u00a0', ' ')
 const has = (node, name) => node.properties?.className?.includes(name)
-const commonmark = unified().use(remarkParse)
+const commonmark = unified().use(remarkParse).use(remarkGfm)
 const nuxtMarkdown = unified().use(remarkParse).use(remarkMDC).use(remarkGfm).use(remarkEmoji)
 const formatting = new Set('div section p span strong b em i'.split(' '))
 const substantive = n => n.type === 'text' ? Boolean(compact(n.value)) : !formatting.has(n.tagName) || n.children.some(substantive)
@@ -158,6 +159,27 @@ export function planArticle(input, html, responseUrl = input) {
     const { tagName: tag, properties: p } = node
     if ((tag === 'pre' || tag === 'code') && [...elements(node)].some(n => ['a', 'img'].includes(n.tagName))) { blockers.add('Review a link or image inside code.'); return [] }
     if ((tag === 'ol' && (p.reversed || (p.type && p.type !== '1') || p.start < 0 || p.start > 999999999)) || (tag === 'li' && (p.value !== undefined || (p.type && p.type !== '1')))) blockers.add('Review custom list numbering.')
+    if (tag === 'td' || tag === 'th') {
+      const inCell = [...elements(node)]
+      if ((p.colSpan ?? 1) > 1 || (p.rowSpan ?? 1) > 1) {
+        blockers.add('Review a table cell spanning several columns or rows; split it before import.')
+        return []
+      }
+      const blocks = inCell.filter(n => n.tagName && ['h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'ul', 'ol', 'pre', 'blockquote', 'table', 'figure', 'div', 'hr'].includes(n.tagName))
+      const paragraphs = inCell.filter(n => n.tagName === 'p' && (compact(text(n)) || [...elements(n)].some(el => el.tagName === 'img')))
+      if (blocks.length || paragraphs.length > 1 || (paragraphs.length === 1 && node.children.some(child => child !== paragraphs[0] && substantive(child)))) {
+        blockers.add('Review a table cell holding a block element, several paragraphs, or content beside its paragraph; split it before import.')
+        return []
+      }
+    }
+    if (tag === 'ins') warnings.add('Review an <ins> correction kept as plain text.')
+    if (tag === 'iframe') {
+      const video = /^https:\/\/www\.youtube\.com\/embed\/([a-zA-Z0-9_-]+)(?:[/?#]|$)/.exec(absolute(p.src ?? ''))?.[1]
+      if (!video) { blockers.add(`Inspect unsupported <iframe> block: ${p.src || ''}`); return [] }
+      const url = `https://www.youtube.com/watch?v=${video}`
+      warnings.add(`Review an embedded video kept as a link: ${url}`)
+      return [{ ...node, tagName: 'a', properties: { href: reference(url, false) }, children: [{ type: 'text', value: space(p.title || '') || 'YouTube video' }] }]
+    }
     if (!types.has(tag)) { blockers.add(`Inspect unsupported <${tag}> block${p.src ? `: ${p.src}` : ''}.`); return [] }
     if (p.id || (tag === 'div' && !has(node, 'wp-block-image'))) warnings.add(`Review <${tag}> wrapper or anchor: ${p.id || p.className?.join(' ') || '(unlabelled)'}`)
     try {
@@ -236,7 +258,7 @@ export function planArticle(input, html, responseUrl = input) {
   const headings = mdast.children.filter(n => n.type === 'heading')
   const firstLevel = headings.reduce((min, n) => Math.min(min, n.depth), 6)
   for (const h of headings) h.depth = Math.min(6, h.depth - firstLevel + 2)
-  const options = { bullet: '-', fences: true, incrementListMarker: false }
+  const options = { bullet: '-', fences: true, incrementListMarker: false, extensions: [gfmToMarkdown()] }
   const markdown = toMarkdown(mdast, options).trim()
   if (!markdown) blockers.add('No convertible article body.')
   const rendered = nuxtMarkdown.runSync(nuxtMarkdown.parse(markdown))

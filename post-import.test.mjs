@@ -649,11 +649,10 @@ test('counts lost reference occurrences even if the destination survives elsewhe
   assert.match(p.blockers.join(' '), /reference/i); assert.deepEqual(p.external, [video]); assert.deepEqual(p.media.map(m => m.url), [upload])
 })
 
-test('planner checks GFM syntax and emoji transforms, including newly generated links', () => {
-  for (const prose of ['Write ~~old~~ here', 'www.example.org', ':+1:']) {
-    assert.match(planArticle(url, page(`<p>${prose}</p>`)).blockers.join(' '), /syntax/)
-    assert.deepEqual(planArticle(url, page(`<code>${prose}</code>`)).blockers, [])
-  }
+test('planner checks emoji transforms, accepting GFM syntax as baseline, including newly generated links', () => {
+  assert.match(planArticle(url, page('<p>:+1:</p>')).blockers.join(' '), /syntax/)
+  assert.deepEqual(planArticle(url, page('<code>:+1:</code>')).blockers, [])
+  assert.deepEqual(planArticle(url, page('<p>Write ~~old~~ here</p>')).blockers, [])
   const p = planArticle(url, page('<p>Write ~~old~~ at www.example.org :+1:.</p>'))
   assert.deepEqual(p.external, ['http://www.example.org']); assert.match(p.blockers.join(' '), /reference/)
 })
@@ -753,9 +752,44 @@ test('a citation converts to an emphasized attribution line, keeping its links',
   assert.match(p.markdown, />\s*\*\[„Odyseja” w tłum\. Lucjana Siemieńskiego\]\(https:\/\/example\.org\/src\.pdf\)\*/)
 })
 
+test('tables, corrections and YouTube embeds convert without losing content', () => {
+  const p = planArticle(url, page(`<table><thead><tr><th>Français</th><th>Polski</th></tr></thead><tbody><tr><td>faire</td><td><a href="https://example.org/x">zrobić</a></td></tr></tbody></table><p>a nie: <del><em>kazał swoich jeńców zjeść</em></del> oraz <ins>nowa wersja</ins>.</p><p><iframe title="YouTube video player" src="https://www.youtube.com/embed/mgfyVxtNMxU?version=3&amp;rel=1"></iframe></p>`))
+  assert.deepEqual(p.blockers, [])
+  assert.match(p.markdown, /^\| Français \| Polski.*\|$/m)
+  assert.match(p.markdown, /\| faire\s+\| \[zrobić\]\(https:\/\/example\.org\/x\)\s+\|$/m)
+  assert.match(p.markdown, /~~\*kazał swoich jeńców zjeść\*~~ oraz nowa wersja\./)
+  assert.match(p.markdown, /\[YouTube video player\]\(https:\/\/www\.youtube\.com\/watch\?v=mgfyVxtNMxU\)/)
+  assert.ok(p.warnings.includes('Review an <ins> correction kept as plain text.'))
+  assert.ok(p.warnings.some(w => /Review an embedded video kept as a link: https:\/\/www\.youtube\.com\/watch\?v=mgfyVxtNMxU/.test(w)))
+})
+
+test('table cells spanning several rows or columns block instead of corrupting the table', () => {
+  const p = planArticle(url, page('<table><tbody><tr><td colspan="2">wide</td></tr></tbody></table>'))
+  assert.match(p.blockers.join('\n'), /spanning several/)
+})
+
+test('table cells with block-level content or several paragraphs block instead of corrupting the table', () => {
+  for (const cell of ['<h3>Heading</h3>', '<ul><li>item</li></ul>', '<div><ul><li>item</li></ul></div>', '<p>one</p><p>two</p>', '<blockquote>quote</blockquote>', '<pre><code>val x = 1</code></pre>', '<div>one</div><div>two</div>', '<hr>', 'intro<p>one</p>', '<p><img src="/wp-content/uploads/2020/12/map.png" alt="Map"></p><p>Flickr: author</p>']) {
+    const p = planArticle(url, page(`<table><tbody><tr><td>${cell}</td></tr></tbody></table>`))
+    assert.match(p.blockers.join('\n'), /block element, several paragraphs, or content beside/, cell)
+  }
+})
+
+test('a table cell with one paragraph and line breaks converts cleanly', () => {
+  const p = planArticle(url, page('<table><thead><tr><th>Français</th></tr></thead><tbody><tr><td><p>faire<br>ou faire</p><p></p></td></tr></tbody></table>'))
+  assert.deepEqual(p.blockers, [])
+  assert.match(p.markdown, /^\| Français\s*\|$/m)
+  assert.match(p.markdown, /\| faire ou faire\s*\|$/m)
+})
+
+test('an iframe that is not a YouTube embed still blocks the import', () => {
+  const p = planArticle(url, page('<iframe src="https://example.org/embed/x"></iframe>'))
+  assert.match(p.blockers.join('\n'), /<iframe>/)
+})
+
 test('requires an unambiguous page and flags unsupported content rather than silently dropping it', () => {
   for (const input of [url.replace('wordpress.com', 'example.com'), url.replace('12/08','02/30'), url.replace('functions-part-1', 'index')]) assert.throws(() => postAddress(input))
   for (const html of ['no article', example + example]) assert.throws(() => planArticle(url, html), /Expected one article/)
-  const p = planArticle(url, page('<p>Text</p><iframe src="https://www.youtube.com/embed/example"></iframe><a href="javascript:void(0)">Bad</a>'))
+  const p = planArticle(url, page('<p>Text</p><iframe src="https://example.org/embed/example"></iframe><a href="javascript:void(0)">Bad</a>'))
   assert.match(p.blockers.join('\n'), /iframe/); assert.match(p.blockers.join('\n'), /protocol/)
 })

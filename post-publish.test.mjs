@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
-import { publishPost } from './post-publish.mjs'
+import { publishPost, publishPosts } from './post-publish.mjs'
 
 const file = '2020-12-08-Test-Draft.md'
 
@@ -49,4 +49,33 @@ test('refuses non-draft names, missing files and already published posts', t => 
   assert.throws(() => publishPost(root, '2020-12-09-Missing.md', {}), /no such file/)
   publishPost(root, file, {})
   assert.throws(() => publishPost(root, file, {}), /Already published/)
+})
+
+test('publishes several drafts with one check and one verification', t => {
+  const root = fixture(t)
+  const other = '2020-12-09-Second-Draft.md'
+  writeFileSync(join(root, '_posts', other), '---\nlayout: post\ntitle: "Second"\npublished: false\n---\n\nBody two.\n')
+  let checks = 0, verifies = 0
+  const result = publishPosts(root, [file, other], { check: () => checks++, verify: () => verifies++ })
+  assert.deepEqual(result.files, [file, other])
+  assert.equal(checks, 1)
+  assert.equal(verifies, 1)
+  for (const name of [file, other]) assert.match(readFileSync(join(root, '_posts', name), 'utf8'), /published: true/)
+})
+
+test('reverts the whole batch when the verification fails', t => {
+  const root = fixture(t)
+  const other = '2020-12-09-Second-Draft.md'
+  writeFileSync(join(root, '_posts', other), '---\nlayout: post\ntitle: "Second"\npublished: false\n---\n\nBody two.\n')
+  const before = [read(root), readFileSync(join(root, '_posts', other), 'utf8')]
+  assert.throws(() => publishPosts(root, [file, other], { check: () => 0, verify: () => 1 }), /verification failed.*reverted/)
+  assert.equal(read(root), before[0])
+  assert.equal(readFileSync(join(root, '_posts', other), 'utf8'), before[1])
+})
+
+test('refuses a batch when one file is not a valid draft, writing nothing', t => {
+  const root = fixture(t)
+  const before = read(root)
+  assert.throws(() => publishPosts(root, [file, '2020-12-09-Notes.txt'], {}), /dated post filename/)
+  assert.equal(read(root), before)
 })
