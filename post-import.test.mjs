@@ -782,6 +782,36 @@ test('a table cell with one paragraph and line breaks converts cleanly', () => {
   assert.match(p.markdown, /\| faire ou faire\s*\|$/m)
 })
 
+test('the planner blocks malformed percent escapes in link URLs before they can break a build', () => {
+  for (const href of ['https://example.org/ma%B3p', 'https://example.org/x?mot=r%E2ler', 'https://example.org/100%zz']) {
+    const p = planArticle(url, page(`<a href="${href}">link</a>`))
+    assert.match(p.blockers.join('\n'), /malformed percent escape/, href)
+  }
+  const good = planArticle(url, page('<a href="https://example.org/ma%C5%82p">link</a>'))
+  assert.deepEqual(good.blockers, [])
+})
+
+test('truly empty anchors are dropped without blocking the import', () => {
+  const p = planArticle(url, page('<p>Text <a></a> and <a class="sd-link-color"></a> more.</p>'))
+  assert.deepEqual(p.blockers, [])
+  assert.equal(p.markdown, 'Text and more.')
+})
+
+test('an href-less anchor wrapping an iframe is not silently dropped', () => {
+  const p = planArticle(url, page('<p>Before <a><iframe src="https://www.youtube.com/embed/x"></iframe></a> after.</p>'))
+  assert.match(p.blockers.join('\n'), /Anchor has no destination/)
+})
+
+test('the syntax-difference blocker also names an emoticon inside an image alt', () => {
+  const p = planArticle(url, page('<p><img src="https://example.org/x.png" alt=":D"></p>'))
+  assert.match(p.blockers.join('\n'), /syntax changes this draft \(a image node differs from a image node around ":D"\)/)
+})
+
+test('the syntax-difference blocker names the offending Markdown', () => {
+  const p = planArticle(url, page('<p>zajebisty francuski akcent :D) jak w starym dowcipie.</p>'))
+  assert.match(p.blockers.join('\n'), /syntax changes this draft \(a text node differs around "[^"]*akcent :D\)[^"]*" versus "[^"]*akcent "\)/)
+})
+
 test('an iframe that is not a YouTube embed still blocks the import', () => {
   const p = planArticle(url, page('<iframe src="https://example.org/embed/x"></iframe>'))
   assert.match(p.blockers.join('\n'), /<iframe>/)

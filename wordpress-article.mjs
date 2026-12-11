@@ -139,6 +139,7 @@ export function planArticle(input, html, responseUrl = input) {
     if (!raw) throw new Error('Missing link or image URL.')
     const url = new URL(absolute(raw))
     if (!['https:', 'http:', ...(!image ? ['mailto:', 'tel:'] : [])].includes(url.protocol) || url.username || url.password) throw new Error('Unsupported link protocol or credentials.')
+    try { decodeURIComponent(url.href) } catch { throw new Error(`Review a link with a malformed percent escape: ${url.href}`) }
     const original = originalUpload(url)
     if (!original) return url.href
     const key = uploadKey(original)
@@ -173,6 +174,7 @@ export function planArticle(input, html, responseUrl = input) {
       }
     }
     if (tag === 'ins') warnings.add('Review an <ins> correction kept as plain text.')
+    if (tag === 'a' && !p.href && !compact(text(node)) && !elements(node).some(n => n.tagName === 'img' || n.properties?.src !== undefined)) return []
     if (tag === 'iframe') {
       const video = /^https:\/\/www\.youtube\.com\/embed\/([a-zA-Z0-9_-]+)(?:[/?#]|$)/.exec(absolute(p.src ?? ''))?.[1]
       if (!video) { blockers.add(`Inspect unsupported <iframe> block: ${p.src || ''}`); return [] }
@@ -262,7 +264,31 @@ export function planArticle(input, html, responseUrl = input) {
   const markdown = toMarkdown(mdast, options).trim()
   if (!markdown) blockers.add('No convertible article body.')
   const rendered = nuxtMarkdown.runSync(nuxtMarkdown.parse(markdown))
-  if (semantics(rendered) !== semantics(commonmark.parse(markdown))) blockers.add('Nuxt Markdown syntax changes this draft; review prose and image labels or quote literal syntax as code.')
+  if (semantics(rendered) !== semantics(commonmark.parse(markdown))) {
+    function firstDivergence(a, b) {
+      if (a.type !== b.type || (a.url ?? '') !== (b.url ?? '') || (a.name ?? '') !== (b.name ?? '') || (a.alt ?? '') !== (b.alt ?? '') || (a.title ?? '') !== (b.title ?? '')) {
+        const spot = String(b.value ?? a.value ?? b.alt ?? a.alt ?? b.title ?? a.title ?? b.name ?? a.url ?? b.url ?? b.type)
+        return `a ${a.type} node differs from a ${b.type} node around ${JSON.stringify(spot.slice(0, 80))}`
+      }
+      if ((a.value ?? '') !== (b.value ?? '')) {
+        const va = String(a.value ?? ''), vb = String(b.value ?? '')
+        let at = 0
+        while (at < Math.min(va.length, vb.length) && va[at] === vb[at]) at++
+        const around = (value, from) => JSON.stringify(value.slice(Math.max(0, from - 30), Math.max(0, from - 30) + 60))
+        return `a ${a.type} node differs around ${around(vb, at)} versus ${around(va, at)}`
+      }
+      const ac = a.children ?? [], bc = b.children ?? []
+      for (let i = 0; i < Math.max(ac.length, bc.length); i++) {
+        const ca = ac[i], cb = bc[i]
+        if (!ca || !cb) return `a ${a.type} node splits around ${JSON.stringify(text(ca ?? cb).slice(0, 80))}`
+        const found = firstDivergence(ca, cb)
+        if (found) return found
+      }
+      return null
+    }
+    const found = firstDivergence(rendered, commonmark.parse(markdown))
+    blockers.add(`Nuxt Markdown syntax changes this draft${found ? ` (${found})` : ''}; review prose and image labels or quote literal syntax as code.`)
+  }
   const retained = [], renderedCode = []
   function inspect(n) {
     if (n.type === 'code') renderedCode.push(n.value)
