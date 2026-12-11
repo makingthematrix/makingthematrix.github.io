@@ -39,7 +39,7 @@ useHead(() => ({ link: [{ rel: 'icon', type: headerIcon.value.type, href: header
       </nav>
     </header>
     <main><slot /></main>
-    <footer><NuxtLink to="/" :external="reloadLinks">Home</NuxtLink><NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink><a class="license" href="https://github.com/makingthematrix/makingthematrix.github.io/blob/master/LICENSE">The MIT License (MIT)</a></footer>
+    <footer><NuxtLink to="/" :external="reloadLinks">Home</NuxtLink><NuxtLink to="/about/" :external="reloadLinks">About</NuxtLink><a class="license" href="https://github.com/makingthematrix/makingthematrix.github.io/blob/master/LICENSE">The MIT License (MIT)</a><a class="github" href="https://github.com/makingthematrix/makingthematrix.github.io" aria-label="This site on GitHub"><svg aria-hidden="true" viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z"/></svg></a></footer>
   </div>
 </template>
 
@@ -58,6 +58,8 @@ main { padding: 2rem 0; }
 h1, h2 { font-family: Georgia, serif; line-height: 1.2; }
 footer { border-top: 1px solid gray; padding: 1rem 0; font-size: .85rem; display: flex; gap: 1rem; }
 footer .license { margin-inline-start: auto; }
+footer .github { align-self: center; }
+footer .github svg { display: block; width: 1.1em; height: 1.1em; }
 img { max-width: 100%; } pre { overflow-x: auto; }
 </style>
 

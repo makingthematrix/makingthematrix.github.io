@@ -8,7 +8,7 @@ parent: nuxt-app
 
 ## Responsibility
 
-Five local Vue layouts present the same personal site. Every design introduces the author and links directly to `/blog/` and `/signals3/`. Each build includes only the selected Vue layout and its component styles, plus the shared homepage stylesheet containing the palettes. `HOME_LAYOUT` selects it at startup; an unknown value fails the build rather than silently using another design. The one-time random choice, `docs`, is the stable default.
+Five local Vue layouts present the same personal site. Every design introduces the author and links directly to `/blog/`; the alternative layouts also link `/signals3/` from their own copy, while the Docs homepage links the blog through its field-guide entries and no longer links `/signals3/` directly (the guide entry was removed). Each build includes only the selected Vue layout and its component styles, plus the shared homepage stylesheet containing the palettes. `HOME_LAYOUT` selects it at startup; an unknown value fails the build rather than silently using another design. The one-time random choice, `docs`, is the stable default.
 
 ## Design sources
 
