@@ -90,7 +90,7 @@ Edit [`blog-variants.json`](content/blog-variants.json) to change the blog page'
 ]
 ```
 
-The finished page is prerendered with the default entry; a reader filtering by a tag sees that tag's entry once the page loads. The language filter never selects an entry. Only the avatar files the entries reference are copied from `assets/avatars/` into the finished site. `npm run content:check` reports mistakes by entry number without building, and the build fails on the same errors.
+The finished page is prerendered with the default entry; a reader filtering by a tag sees that tag's entry once the page loads. The language filter never selects an entry. Article pages pick their header the same way: a post whose `tags` set equals an entry's `tags` shows that entry's avatar and name, resolved at build time so it appears without JavaScript; a post matching no entry keeps the default header. Only the avatar files the entries reference are copied from `assets/avatars/` into the finished site. `npm run content:check` reports mistakes by entry number without building, and the build fails on the same errors.
 
 ## Edit the field guide
 
@@ -126,11 +126,11 @@ Set `published: true` to include the article in the next build. Changing it back
 
 ## Migrate a WordPress post
 
-Use one post at a time. The worked example is [the WordPress introduction](https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/) → [its Markdown draft](_posts/2020-12-08-Programming-With-Functions-1-Introduction.md) and [its four original illustrations](assets/posts/programming-with-functions-1-introduction/). The second supported blog is [se mettre (1)](https://zabierzswegolwa.wordpress.com/2015/12/15/se-mettre-1/) → [its Markdown draft](_posts/2015-12-15-Se-Mettre-1.md) with [its cover](assets/posts/se-mettre-1/).
+Use one post at a time. The worked example is [the WordPress introduction](https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/) → [its Markdown draft](_posts/2020-12-08-Programming-With-Functions-1-Introduction.md) and [its four original illustrations](assets/posts/programming-with-functions-1-introduction/). The second supported blog is [se mettre (1)](https://zabierzswegolwa.wordpress.com/2015/12/15/se-mettre-1/) → [its Markdown draft](_posts/2015-12-15-Se-Mettre-1.md) with [its cover](assets/posts/se-mettre-1/). The third is [Czemu nie da się nakręcić idealnych ekranizacji „Iliady” i „Odysei”?](https://farewelltothesun.blog/2026/07/30/ekranizacje-iliady-i-odysei/) → [its Markdown draft](_posts/2026-07-30-Ekranizacje-Iliady-I-Odysei.md) with [its six illustrations](assets/posts/ekranizacje-iliady-i-odysei/).
 
 ### Preview and create a draft
 
-From the repository root, give `post:import` a dated URL on **makingthematrix.wordpress.com** or **zabierzswegolwa.wordpress.com** (the Ostez Vostre Lion language blog). Preview fetches the article HTML but downloads no images and writes nothing:
+From the repository root, give `post:import` a dated URL on **makingthematrix.wordpress.com**, **zabierzswegolwa.wordpress.com** (the Ostez Vostre Lion language blog), or **farewelltothesun.blog** (the Pożegnanie Słońca archaeology blog, on its own domain). Preview fetches the article HTML but downloads no images and writes nothing:
 
 ```sh
 url='https://makingthematrix.wordpress.com/2020/12/08/programming-with-functions-1-introduction/'

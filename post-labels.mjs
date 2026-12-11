@@ -38,6 +38,7 @@ export function labelLines(labels) {
 const blogConventions = new Map([
   ['makingthematrix', { tags: ['programming'], language: 'English' }],
   ['zabierzswegolwa', { tags: ['francuski'], language: 'Polish' }],
+  ['farewelltothesun', { tags: ['archeologia'], language: 'Polish' }],
 ])
 
 export function applyBlogConvention(explicit, blog) {

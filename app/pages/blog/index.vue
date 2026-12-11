@@ -32,7 +32,6 @@ useHead({ title: computed(() => variant.value.title) })
 
 const header = useState('blog-header', () => null)
 watchEffect(() => { header.value = { name: variant.value.name, avatar: variant.value.avatar } })
-onUnmounted(() => { header.value = null })
 
 const matches = computed(() => posts.value.filter(post =>
   (!tag.value || post.meta.tags?.includes(tag.value)) && (!language.value || post.meta.language === language.value),

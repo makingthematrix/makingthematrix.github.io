@@ -404,6 +404,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   const newer = join(dir, '_posts/2026-11-1-newer.md')
   writeFileSync(newer, '---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n---\nSecond published body')
   writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
+  writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), '---\ntitle: Sun article\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nArchaeology body')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -431,10 +432,19 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }
   assert.ok(!existsSync(join(output, 'signals3/SPEC.md')))
+  const [defaultVariant] = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).filter(entry => entry.default)
+  const variant = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).find(entry => entry.tags.length === 1 && entry.tags[0] === 'archeologia')
+  const sunArticle = readFileSync(join(output, 'blog/sun/index.html'), 'utf8')
+  const sunHome = elements(htmlNodes(sunArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'href') === '/')
+  assert.equal(text(sunHome).trim(), variant.name)
+  const sunPicture = elements(sunHome).find(n => n.tagName === 'picture')
+  assert.equal(attr(elements(sunPicture).find(n => n.tagName === 'img'), 'src'), '/avatars/cup_40.png')
+  for (const file of ['cup_40.png', 'cup_80.png', 'cup_100.png', 'cup_200.png', 'cup_400.png', 'cup_800.png', 'cup_1200.png'])
+    assert.deepEqual(readFileSync(join(output, 'avatars', file)), readFileSync(join(dir, 'assets/avatars', file)))
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html']) {
     const header = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'header')
     const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'href') === '/')
-    assert.equal(text(home).trim(), 'makingthematrix', file)
+    assert.equal(text(home).trim(), defaultVariant.name, file)
     const picture = elements(home).find(n => n.tagName === 'picture')
     const img = elements(picture).find(n => n.tagName === 'img')
     assert.equal(attr(img, 'alt'), '', file)
@@ -466,8 +476,10 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   post(dir, '2026-3-1-older.md', 'Hidden article', 'Private', false)
   writeFileSync(newer, readFileSync(newer, 'utf8').replace('---\n', '---\npublished: false\n'))
+  const sunFile = join(dir, '_posts/2026-10-1-sun.md')
+  writeFileSync(sunFile, readFileSync(sunFile, 'utf8').replace('published: true', 'published: false'))
   generate()
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
-  for (const slug of ['older', 'newer', 'draft']) assert.ok(!existsSync(join(output, 'blog', slug)))
-  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
+  for (const slug of ['older', 'newer', 'draft', 'sun']) assert.ok(!existsSync(join(output, 'blog', slug)))
+  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
 })

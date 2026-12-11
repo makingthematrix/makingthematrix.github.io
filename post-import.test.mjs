@@ -91,9 +91,36 @@ test('imports the optional labels supplied, defaulting omitted ones from the sou
 test('per-blog conventions supply default labels; explicit flags override field by field', () => {
   assert.deepEqual(applyBlogConvention({}, 'makingthematrix'), { labels: { tags: ['programming'], language: 'English' }, defaulted: ['tags', 'language'], recorded: true })
   assert.deepEqual(applyBlogConvention({}, 'zabierzswegolwa'), { labels: { tags: ['francuski'], language: 'Polish' }, defaulted: ['tags', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'farewelltothesun'), { labels: { tags: ['archeologia'], language: 'Polish' }, defaulted: ['tags', 'language'], recorded: true })
   assert.deepEqual(applyBlogConvention({ tags: ['scala'] }, 'makingthematrix'), { labels: { tags: ['scala'], language: 'English' }, defaulted: ['language'], recorded: true })
   assert.deepEqual(applyBlogConvention({ tags: ['notes'], language: 'Polski' }, 'zabierzswegolwa'), { labels: { tags: ['notes'], language: 'Polski' }, defaulted: [], recorded: true })
   assert.deepEqual(applyBlogConvention({}, 'a-future-blog'), { labels: {}, defaulted: [], recorded: false })
+})
+
+test('imports from the farewelltothesun.blog custom domain with its convention labels and own-domain uploads', async () => {
+  const sun = 'https://farewelltothesun.blog', article = `${sun}/2026/07/30/ekranizacje-iliady-i-odysei/`
+  const address = postAddress(article)
+  assert.equal(address.name, '2026-07-30-Ekranizacje-Iliady-I-Odysei.md')
+  assert.equal(address.slug, 'ekranizacje-iliady-i-odysei')
+  for (const origin of ['https://farewelltothesun.wordpress.com', 'http://farewelltothesun.blog']) assert.throws(() => postAddress(article.replace(sun, origin)))
+  const cover = `${sun}/wp-content/uploads/2026/07/cover.png`
+  const html = page(`<p><img src="https://i0.wp.com/farewelltothesun.blog/wp-content/uploads/2026/07/cover.png?resize=600%2C338" data-orig-file="${cover}" alt="Okładka"></p><p>Ostatni akapit. <a href="https://farewelltothesun.files.wordpress.com/2026/07/other.png">Other</a></p>`)
+  using tmp = fixture()
+  const requests = [], lines = []
+  const options = { print: line => lines.push(line), request: async destination => {
+    requests.push(destination)
+    if (destination === article) return new Response(html, { headers: { 'content-type': 'text/html' } })
+    if (destination === cover) return new Response(png, { headers: { 'content-type': 'image/png' } })
+    throw new Error(`Unexpected request: ${destination}`)
+  } }
+  const preview = await importPost(tmp.path, article, options)
+  assert.deepEqual(preview.plan.media, [{ url: cover, path: 'assets/posts/ekranizacje-iliady-i-odysei/cover.png' }])
+  assert.match(preview.plan.markdown, /!\[Okładka\]\(\/assets\/posts\/ekranizacje-iliady-i-odysei\/cover\.png\)/)
+  assert.match(preview.plan.markdown, /https:\/\/farewelltothesun\.files\.wordpress\.com\/2026\/07\/other\.png/)
+  for (const line of ['tags: ["archeologia"]', 'language: "Polish"', "Labels applied from the farewelltothesun blog's convention: tags, language"]) assert.ok(lines[0].split('\n').includes(line))
+  await importPost(tmp.path, article, { ...options, apply: true, expect: preview.id })
+  assert.deepEqual(requests, [article, article, cover])
+  assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', title: preview.plan.title, published: false, tags: ['archeologia'], language: 'Polish' })
 })
 
 test('preview ID pins normalized tags and language before media downloads or writes', async () => {
@@ -718,6 +745,12 @@ test('recognizes owned CDN images and linked-only attachments, disambiguates nam
   const p = planArticle(url, page(`<img src="https://i0.wp.com/makingthematrix.wordpress.com/wp-content/uploads/2020/12/map.png?w=200"><a href="/wp-content/uploads/2011/03/Map.png">Other</a><a href="https://makingthematrix.files.wordpress.com/2020/12/notes.pdf#page=3">Notes</a>`))
   assert.deepEqual(p.media.map(m => m.path.split('/').pop()), ['map.png', 'Map-2.png', 'notes.pdf'])
   assert.match(p.markdown, /notes\.pdf#page=3/)
+})
+
+test('a citation converts to an emphasized attribution line, keeping its links', () => {
+  const p = planArticle(url, page('<figure><blockquote><p>Quote words.</p><cite><a href="https://example.org/src.pdf">„Odyseja” w tłum. Lucjana Siemieńskiego</a></cite></blockquote></figure><p>End.</p>'))
+  assert.deepEqual(p.blockers, [])
+  assert.match(p.markdown, />\s*\*\[„Odyseja” w tłum\. Lucjana Siemieńskiego\]\(https:\/\/example\.org\/src\.pdf\)\*/)
 })
 
 test('requires an unambiguous page and flags unsupported content rather than silently dropping it', () => {

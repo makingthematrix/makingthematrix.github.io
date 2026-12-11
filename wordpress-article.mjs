@@ -13,7 +13,7 @@ import { checkedSrcsetUrls } from './srcset.mjs'
 import { postAddress, sourceBlog } from './wordpress-source.mjs'
 
 export { postAddress }
-const types = new Set('a b blockquote br code div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li ol p pre span strong ul'.split(' '))
+const types = new Set('a b blockquote br cite code div em figcaption figure h1 h2 h3 h4 h5 h6 hr i img li ol p pre span strong ul'.split(' '))
 const text = node => node.type === 'text' ? node.value : node.tagName === 'br' ? ' ' : (node.children ?? []).map(text).join('')
 const widget = n => /^(?:atatags-|more-\d+$)/.test(n.properties?.id ?? '') || ['wordads-inline-marker', 'jp-post-flair', 'jp-relatedposts'].includes(n.properties?.id) || has(n, 'sharedaddy')
 const thumb = /-\d+x\d+(?=\.[^./]+$)/
@@ -231,6 +231,7 @@ export function planArticle(input, html, responseUrl = input) {
   const sourceCode = [...elements(prepared)].filter(n => n.tagName === 'pre').map(n => n.data?.literal)
   const mdast = toMdast(prepared, { handlers: {
     pre: (state, n) => n.data?.literal === undefined ? defaultHandlers.pre(state, n) : { type: 'code', value: n.data.literal },
+    cite: (state, n) => ({ type: 'emphasis', children: state.all(n) }),
   } })
   const headings = mdast.children.filter(n => n.type === 'heading')
   const firstLevel = headings.reduce((min, n) => Math.min(min, n.depth), 6)
