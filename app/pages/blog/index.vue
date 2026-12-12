@@ -44,7 +44,7 @@ const matches = computed(() => posts.value.filter(post =>
 
 <template>
   <FieldGuidePage writing-to="#published-posts" :tags="activeTags">
-    <p class="overline">Makingthematrix / Writing</p>
+    <p class="overline"><NuxtLink class="quiet" to="/">home</NuxtLink> / writing</p>
     <PageIntro :copy="{ headingHtml: variant.titleHtml, introHtml: variant.descriptionHtml }" />
     <template #body>
       <div id="published-posts">
