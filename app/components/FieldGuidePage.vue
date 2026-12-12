@@ -85,6 +85,8 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
 @media (max-width: 680px) {
   .spread, .reading .spread { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
   .reading:not(.article) .guide-lead, .reading:not(.article) .notebook, .reading:not(.article) .guide-body { grid-column: auto; grid-row: auto; }
+  .reading:not(.article) .notebook { order: 1; }
+  .reading:not(.article) .guide-body { order: 2; }
   .notebook { order: 10; transform: none; margin-top: clamp(2rem, 7vw, 6rem); }
   .article .spread { display: grid; }
   .article .column { display: contents; }
