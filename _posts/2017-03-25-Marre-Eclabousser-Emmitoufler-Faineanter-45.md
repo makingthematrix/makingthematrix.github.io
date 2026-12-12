@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-03-25-marre-eclabousser-emmitoufler-faineanter-45"
 title: "marre, éclabousser, emmitoufler, fainéanter (45)"
+date: "2017-03-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

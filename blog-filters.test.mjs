@@ -14,6 +14,7 @@ test('readers can share filtered views on a static blog', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-blog-filters-'))
   populateSiteFixture(fixture.path)
   writeFileSync(join(fixture.path, 'content/field-guide.md'), '- **[Jump to articles](/blog/)**\n  Browse the published list.\n')
+  writeFileSync(join(fixture.path, 'content/field-guide-writing.md'), '---\ntags: [writing]\n---\n1. **[Writing directory](/blog/?tag=writing)**\n   A specialized guide for the writing tag\n')
   writeFileSync(join(fixture.path, 'assets/avatars/cup-fixture_1200.jpg'), '<svg><!-- single-file avatar fixture --></svg>')
   writeFileSync(join(fixture.path, 'content/blog-variants.json'), JSON.stringify([
     { tags: [], title: 'Blog', description: '[Jump to articles](#published-posts) or read [Legacy](/blog/legacy/).', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
@@ -28,7 +29,8 @@ test('readers can share filtered views on a static blog', async t => {
   ]
   const paths = fixtures.map(([slug, title, fields], i) => {
     const path = join(posts, `2020-01-0${5 - i}-${slug}.md`)
-    writeFileSync(path, `---\ntitle: ${title}\npublished: ${slug !== 'draft'}\n${fields}\n---\nArticle.`)
+    const date = `2020-01-0${5 - i}`
+    writeFileSync(path, `---\nid: "${date}-${slug}"\ndate: "${date}"\nauthor: "maciej-gorywoda"\ntitle: ${title}\npublished: ${slug !== 'draft'}\n${fields}\n---\nArticle.`)
     return path
   })
   const build = () => execFileSync(process.execPath, [join(fixture.path, 'node_modules/nuxt/bin/nuxt.mjs'), 'build', '--preset', 'github_pages'], { cwd: fixture.path, env: { ...process.env, HOME_LAYOUT: 'docs', NUXT_TELEMETRY_DISABLED: '1' }, timeout: 90000, stdio: 'pipe' })
@@ -60,6 +62,7 @@ test('readers can share filtered views on a static blog', async t => {
 
   await page.goto(base); await expectRows(all)
   await expectHeading('Blog')
+  await page.getByRole('complementary', { name: 'Site directory' }).getByRole('link', { name: 'Jump to articles', exact: true }).waitFor()
   await expectIcon('/avatars/avatar_40.png')
   await expectHome('/')
   await expectMeta('og:title', 'Blog')
@@ -74,6 +77,7 @@ test('readers can share filtered views on a static blog', async t => {
   const tagView = `${base}?tag=writing`
   await page.goto(tagView); await expectRows([all[0], all[2]])
   await expectHeading('Writing notes')
+  await page.getByRole('complementary', { name: 'Site directory' }).getByRole('link', { name: 'Writing directory', exact: true }).waitFor()
   await page.locator('header .name').getByText('The writer').waitFor()
   assert.equal(await page.locator('header .name picture').count(), 0)
   assert.match(await page.locator('header .name img').getAttribute('src'), /cup-fixture/)
@@ -88,6 +92,7 @@ test('readers can share filtered views on a static blog', async t => {
   await page.locator('.posts').getByRole('link', { name: all[2], exact: true }).click()
   await page.waitForURL(/\/blog\/writing\/$/)
   await page.getByRole('heading', { level: 1, name: all[2], exact: true }).waitFor()
+  await page.getByRole('complementary', { name: 'Site directory' }).getByRole('link', { name: 'Writing directory', exact: true }).waitFor()
   assert.match(await page.locator('header .name').textContent(), /The writer/)
   assert.match(await page.locator('header .name img').getAttribute('src'), /cup-fixture/)
   await expectIcon('/avatars/cup-fixture_1200.jpg')
@@ -144,6 +149,10 @@ test('readers can share filtered views on a static blog', async t => {
     const link = plain.locator('.posts').getByRole('link', { name: title, exact: true })
     assert.ok(await link.isVisible()); assert.equal(await link.getAttribute('href'), `/blog/${slug}/`)
   }
+  await plain.goto(`${base}?tag=writing`)
+  const plainDirectory = plain.getByRole('complementary', { name: 'Site directory' })
+  assert.ok(await plainDirectory.getByRole('link', { name: 'Jump to articles', exact: true }).isVisible())
+  assert.equal(await plainDirectory.getByRole('link', { name: 'Writing directory' }).count(), 0)
   await plain.close()
   for (const path of paths.slice(0, 3)) rmSync(path)
   build()

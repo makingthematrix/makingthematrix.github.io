@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-03-02-programming-with-functions-5-immutability"
 title: "Programming with Functions #5: Immutability"
+date: "2021-03-02"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

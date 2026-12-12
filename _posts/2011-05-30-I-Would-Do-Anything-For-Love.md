@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-05-30-i-would-do-anything-for-love"
 title: "I would do anything for love…"
+date: "2011-05-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

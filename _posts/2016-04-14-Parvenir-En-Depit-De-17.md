@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-04-14-parvenir-en-depit-de-17"
 title: "parvenir, en dépit de, s’en foutre (17)"
+date: "2016-04-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

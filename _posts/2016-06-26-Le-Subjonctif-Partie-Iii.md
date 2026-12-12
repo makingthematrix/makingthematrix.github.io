@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-06-26-le-subjonctif-partie-iii"
 title: "Le subjonctif – partie III"
+date: "2016-06-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

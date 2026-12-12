@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-04-24-ci-tchorzliwi-francuzi-ktorzy-podbili-anglie"
 title: "Ci tchórzliwi Francuzi, którzy podbili Anglię"
+date: "2016-04-24"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

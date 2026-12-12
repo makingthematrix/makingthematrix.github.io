@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-02-08-accueillir-tomber-10"
 title: "accueillir, tomber (10)"
+date: "2016-02-08"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

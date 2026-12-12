@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-01-31-belle-lurette-fee-58"
 title: "belle lurette, fée (58)"
+date: "2018-01-31"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

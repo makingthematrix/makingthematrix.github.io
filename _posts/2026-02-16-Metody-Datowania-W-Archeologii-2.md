@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2026-02-16-metody-datowania-w-archeologii-2"
 title: "Metody Datowania w Archeologii #2 – kości i zęby"
+date: "2026-02-16"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

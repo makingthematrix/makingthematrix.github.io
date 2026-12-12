@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2025-02-27-zycie-w-neolicie-to-pulapka"
 title: "Życie w Neolicie (… to pułapka)"
+date: "2025-02-27"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

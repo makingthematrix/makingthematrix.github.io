@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-07-13-programming-with-functions-8-that-dreaded-word"
 title: "Programming with Functions #8: Monads"
+date: "2021-07-13"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

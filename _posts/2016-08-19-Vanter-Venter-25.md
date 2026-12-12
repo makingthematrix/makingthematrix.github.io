@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-08-19-vanter-venter-25"
 title: "vanter, venter (25)"
+date: "2016-08-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

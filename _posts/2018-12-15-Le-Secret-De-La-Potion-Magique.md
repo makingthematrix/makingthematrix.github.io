@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-12-15-le-secret-de-la-potion-magique"
 title: "Le secret de la potion magique"
+date: "2018-12-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

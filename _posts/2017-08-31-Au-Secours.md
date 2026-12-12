@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-08-31-au-secours"
 title: "Au secours! :)"
+date: "2017-08-31"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2014-12-11-opera-na-jednego-kotolaka-a-capella"
 title: "Opera na jednego kotołaka, a capella"
+date: "2014-12-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

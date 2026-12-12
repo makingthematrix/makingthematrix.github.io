@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-09-13-apostata-t-1-2-3-tlumaczenie"
 title: "« Apostata », t. 1, 2, 3 – tłumaczenie"
+date: "2017-09-13"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-09-25-frisotter-bambocher-inebranlablement-31"
 title: "frisotter, bambocher, inébranlablement (31)"
+date: "2016-09-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

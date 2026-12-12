@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-11-18-julie-daubigny"
 title: "Julie d’Aubigny"
+date: "2018-11-18"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

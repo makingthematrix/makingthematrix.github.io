@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-08-dzien-4-orleans"
 title: "Dzień 4: Orleans"
+date: "2011-06-08"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

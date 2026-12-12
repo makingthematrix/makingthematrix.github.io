@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-01-30-futur-du-passe-lorsque-9"
 title: "futur du passé, lorsque (9)"
+date: "2016-01-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

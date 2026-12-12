@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-01-10-brioche-broyer-briser-57"
 title: "brioche, broyer, briser (57)"
+date: "2018-01-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

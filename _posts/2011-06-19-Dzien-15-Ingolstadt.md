@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-19-dzien-15-ingolstadt"
 title: "Dzień 15: Ingolstadt"
+date: "2011-06-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

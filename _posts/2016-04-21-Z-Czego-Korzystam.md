@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-04-21-z-czego-korzystam"
 title: "Z czego korzystam"
+date: "2016-04-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

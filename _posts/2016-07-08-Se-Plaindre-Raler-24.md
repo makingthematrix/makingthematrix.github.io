@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-07-08-se-plaindre-raler-24"
 title: "se plaindre, râler (24)"
+date: "2016-07-08"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

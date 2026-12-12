@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2009-12-21-bushido-i-inne-bajki"
 title: "„Bushido” i inne bajki"
+date: "2009-12-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

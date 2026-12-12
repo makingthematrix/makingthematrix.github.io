@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-08-28-grappin-grappe-chair-os-51"
 title: "grappin, grappe, chair, os (51)"
+date: "2017-08-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

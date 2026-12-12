@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-04-07-amener-emmener-apporter-emporter-16"
 title: "amener, emmener, apporter, emporter (16)"
+date: "2016-04-07"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

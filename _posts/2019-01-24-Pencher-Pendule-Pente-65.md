@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-01-24-pencher-pendule-pente-65"
 title: "pencher, pendule, pente (65)"
+date: "2019-01-24"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

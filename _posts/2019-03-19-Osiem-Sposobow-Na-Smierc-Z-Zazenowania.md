@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-03-19-osiem-sposobow-na-smierc-z-zazenowania"
 title: "Osiem sposobów na śmierć z zażenowania"
+date: "2019-03-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

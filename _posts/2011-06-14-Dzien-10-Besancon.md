@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-14-dzien-10-besancon"
 title: "Dzień 10: Besançon"
+date: "2011-06-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

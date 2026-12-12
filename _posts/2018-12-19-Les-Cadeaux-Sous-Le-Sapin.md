@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-12-19-les-cadeaux-sous-le-sapin"
 title: "Les cadeaux sous le sapin"
+date: "2018-12-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

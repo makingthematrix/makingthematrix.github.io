@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-23-dzien-19-tulln-wieden-krakow-i-podsumowanie"
 title: "Dzień 19: Tulln, Wiedeń, Kraków. I podsumowanie :)"
+date: "2011-06-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

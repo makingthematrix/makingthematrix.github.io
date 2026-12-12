@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-04-01-pospisywalem-sie"
 title: "Pospisywałem się"
+date: "2011-04-01"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

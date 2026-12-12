@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-12-31-nowe-pomoce-edukacyjne"
 title: "Nowe pomoce edukacyjne :)"
+date: "2016-12-31"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

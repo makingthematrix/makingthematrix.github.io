@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-04-27-ale-pojechalem"
 title: "Ale pojechałem…"
+date: "2011-04-27"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2009-12-06-planeta-malp-ii-zemsta-binarcow"
 title: "Planeta Małp II – Zemsta Binarców"
+date: "2009-12-06"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

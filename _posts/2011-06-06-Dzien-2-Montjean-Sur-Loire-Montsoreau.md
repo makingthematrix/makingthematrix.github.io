@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-06-dzien-2-montjean-sur-loire-montsoreau"
 title: "Dzień 2: Angers"
+date: "2011-06-06"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-09-14-epee-escrime-29"
 title: "épée, escrime (29)"
+date: "2016-09-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

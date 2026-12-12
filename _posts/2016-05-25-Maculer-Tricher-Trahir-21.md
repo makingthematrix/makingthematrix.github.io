@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-05-25-maculer-tricher-trahir-21"
 title: "maculer, tromper, tricher, trahir (21)"
+date: "2016-05-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

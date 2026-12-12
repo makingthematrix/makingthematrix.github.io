@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-04-04-zegarmistrz-z-pandory"
 title: "Zegarmistrz z Pandory"
+date: "2012-04-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

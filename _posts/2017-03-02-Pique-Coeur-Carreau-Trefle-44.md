@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-03-02-pique-coeur-carreau-trefle-44"
 title: "pique, cœur, carreau, trèfle (44)"
+date: "2017-03-02"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

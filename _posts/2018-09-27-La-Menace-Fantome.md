@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-09-27-la-menace-fantome"
 title: "La Menace fantôme"
+date: "2018-09-27"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

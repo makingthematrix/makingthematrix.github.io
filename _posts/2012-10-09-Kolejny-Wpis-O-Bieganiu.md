@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-10-09-kolejny-wpis-o-bieganiu"
 title: "Kolejny wpis o bieganiu"
+date: "2012-10-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

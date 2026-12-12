@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-11-03-le-diagramme-des-emotions-v1-0"
 title: "Le diagramme des émotions (v2)"
+date: "2016-11-03"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

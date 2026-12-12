@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-09-20-combler-ecraser-repandre-61"
 title: "combler, écraser, répandre (61)"
+date: "2018-09-20"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

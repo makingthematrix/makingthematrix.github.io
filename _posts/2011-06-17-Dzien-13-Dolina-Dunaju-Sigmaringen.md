@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-17-dzien-13-dolina-dunaju-sigmaringen"
 title: "Dzień 13: Dolina Dunaju, Sigmaringen"
+date: "2011-06-17"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

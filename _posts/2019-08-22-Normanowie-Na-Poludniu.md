@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-08-22-normanowie-na-poludniu"
 title: "Normanowie na Południu"
+date: "2019-08-22"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

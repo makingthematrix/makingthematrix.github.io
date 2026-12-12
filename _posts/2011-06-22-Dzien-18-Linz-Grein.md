@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-22-dzien-18-linz-grein"
 title: "Dzień 18: Linz, Grein"
+date: "2011-06-22"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

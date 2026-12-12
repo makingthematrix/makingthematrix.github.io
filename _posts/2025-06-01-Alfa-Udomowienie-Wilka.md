@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2025-06-01-alfa-udomowienie-wilka"
 title: "„Alfa”: Udomowienie Wilka"
+date: "2025-06-01"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

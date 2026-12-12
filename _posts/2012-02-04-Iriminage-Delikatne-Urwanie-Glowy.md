@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-02-04-iriminage-delikatne-urwanie-glowy"
 title: "Iriminage: Delikatne urwanie głowy"
+date: "2012-02-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

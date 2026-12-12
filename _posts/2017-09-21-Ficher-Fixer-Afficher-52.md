@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-09-21-ficher-fixer-afficher-52"
 title: "ficher, fixer, afficher (52)"
+date: "2017-09-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

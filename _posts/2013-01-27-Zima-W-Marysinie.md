@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2013-01-27-zima-w-marysinie"
 title: "Zima w Marysinie"
+date: "2013-01-27"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

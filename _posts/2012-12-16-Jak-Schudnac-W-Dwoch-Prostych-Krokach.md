@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-12-16-jak-schudnac-w-dwoch-prostych-krokach"
 title: "Jak schudnąć w dwóch prostych krokach"
+date: "2012-12-16"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

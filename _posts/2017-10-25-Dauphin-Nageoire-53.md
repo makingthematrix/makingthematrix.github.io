@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-10-25-dauphin-nageoire-53"
 title: "dauphin, nageoire (53)"
+date: "2017-10-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

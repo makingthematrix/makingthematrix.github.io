@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-02-22-vergonha-znaczy-wstyd"
 title: "Vergonha znaczy Wstyd"
+date: "2018-02-22"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

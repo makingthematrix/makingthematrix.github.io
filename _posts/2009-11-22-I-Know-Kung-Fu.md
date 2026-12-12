@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2009-11-22-i-know-kung-fu"
 title: "I know kung-fu"
+date: "2009-11-22"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

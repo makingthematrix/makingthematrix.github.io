@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-10-09-eclater-brandir-suriner-34"
 title: "éclater, brandir, suriner (34)"
+date: "2016-10-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

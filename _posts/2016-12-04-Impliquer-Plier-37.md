@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-12-04-impliquer-plier-37"
 title: "impliquer, plier (37)"
+date: "2016-12-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

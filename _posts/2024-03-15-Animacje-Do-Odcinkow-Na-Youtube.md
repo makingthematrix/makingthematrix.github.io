@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2024-03-15-animacje-do-odcinkow-na-youtube"
 title: "Animacje do odcinków na YouTube"
+date: "2024-03-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["pozegnanie-slonca"]
 language: "Polish"

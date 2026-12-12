@@ -1,8 +1,11 @@
 ---
 layout: post
+id: "2020-12-08-programming-with-functions-1-introduction"
 tags: [programming]
 language: English
 title: 'Programming with Functions #1: Introduction'
+date: "2020-12-08"
+author: "maciej-gorywoda"
 published: true
 ---
 

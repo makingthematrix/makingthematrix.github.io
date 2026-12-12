@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-02-26-menage-menager-demenager-43"
 title: "ménage, ménager, deménager (43)"
+date: "2017-02-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

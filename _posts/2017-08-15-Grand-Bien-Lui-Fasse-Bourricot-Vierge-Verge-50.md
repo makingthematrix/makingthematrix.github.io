@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-08-15-grand-bien-lui-fasse-bourricot-vierge-verge-50"
 title: "Grand bien lui fasse, bourricot, vierge, verge (50)"
+date: "2017-08-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

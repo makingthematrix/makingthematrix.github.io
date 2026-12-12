@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-10-24-rugby-union"
 title: "Rugby World Cup 2011"
+date: "2011-10-24"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

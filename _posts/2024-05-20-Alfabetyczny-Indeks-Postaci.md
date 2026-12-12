@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2024-05-20-alfabetyczny-indeks-postaci"
 title: "Alfabetyczny Indeks Postaci"
+date: "2024-05-20"
+author: "maciej-gorywoda"
 published: true
 tags: ["pozegnanie-slonca"]
 language: "Polish"

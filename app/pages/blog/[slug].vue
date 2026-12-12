@@ -30,7 +30,7 @@ const neighbours = computed(() => {
 </script>
 
 <template>
-  <FieldGuidePage v-if="post" as="article" article>
+  <FieldGuidePage v-if="post" as="article" article :tags="post.meta.tags ?? []">
     <p class="overline">Makingthematrix / <NuxtLink class="quiet" to="/blog/">Blog</NuxtLink></p>
     <h1>{{ post.title }}</h1>
     <time :datetime="post.meta.date">{{ post.meta.date }}</time>

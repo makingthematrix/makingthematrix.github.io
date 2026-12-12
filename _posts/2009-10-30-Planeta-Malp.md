@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2009-10-30-planeta-malp"
 title: "Planeta małp"
+date: "2009-10-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-10-14-la-bataille-dhastings"
 title: "La Bataille d’Hastings"
+date: "2016-10-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

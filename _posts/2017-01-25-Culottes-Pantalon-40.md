@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-01-25-culottes-pantalon-40"
 title: "culottes, pantalon (40)"
+date: "2017-01-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-11-11-la-jument-de-michao"
 title: "La Jument de Michao"
+date: "2017-11-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

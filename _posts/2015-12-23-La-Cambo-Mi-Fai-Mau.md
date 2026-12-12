@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2015-12-23-la-cambo-mi-fai-mau"
 title: "La cambo mi fai mau"
+date: "2015-12-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

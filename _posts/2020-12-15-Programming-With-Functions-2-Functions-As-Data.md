@@ -1,8 +1,11 @@
 ---
 layout: post
+id: "2020-12-15-programming-with-functions-2-functions-as-data"
 tags: [programming]
 language: English
 title: "Programming with Functions #2: Functions as Data"
+date: "2020-12-15"
+author: "maciej-gorywoda"
 published: true
 ---
 

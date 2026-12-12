@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-10-01-prise-priser-33"
 title: "prise, priser (33)"
+date: "2016-10-01"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

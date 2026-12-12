@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-06-18-cicatrise-aboutir-manier-47"
 title: "cicatrise, aboutir, manier (47)"
+date: "2017-06-18"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

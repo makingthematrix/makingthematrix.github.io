@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-12-23-embrasser-un-bisou-pelle-galoche-56"
 title: "embrasser, un bisou, pelle, galoche (56)"
+date: "2017-12-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

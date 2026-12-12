@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-09-26-normanowie-vs-bizancjum"
 title: "Normanowie vs Bizancjum"
+date: "2019-09-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

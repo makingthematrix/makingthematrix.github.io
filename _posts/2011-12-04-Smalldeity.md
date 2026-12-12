@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-12-04-smalldeity"
 title: "Small Deity"
+date: "2011-12-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

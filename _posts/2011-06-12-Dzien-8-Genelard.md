@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-12-dzien-8-genelard"
 title: "Dzień 8: Génelard"
+date: "2011-06-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

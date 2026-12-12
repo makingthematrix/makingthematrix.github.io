@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-05-niedziela-5-czerwca-st-brevin-des-pins-montjean-sur-loire"
 title: "Dzień 1: Nantes, Montjean"
+date: "2011-06-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

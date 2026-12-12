@@ -22,7 +22,7 @@ test('creates one dated Markdown draft with a YAML-safe title and no selected ar
   const draft = createDraft(root, title, new Date(2026, 0, 2, 0, 1))
   assert.deepEqual(draft, { path: '_posts/2026-01-02-cafe-scala-yaml-1-notes.md', route: '/blog/cafe-scala-yaml-1-notes/' })
   const text = readFileSync(join(root, draft.path), 'utf8')
-  assert.deepEqual(parse(text.match(/^---\n([\s\S]+?)\n---\n/)[1]), { title, published: false })
+  assert.deepEqual(parse(text.match(/^---\n([\s\S]+?)\n---\n/)[1]), { id: '2026-01-02-cafe-scala-yaml-1-notes', title, date: '2026-01-02', author: 'maciej-gorywoda', published: false })
   assert.deepEqual(readdirSync(join(root, '_posts')), [draft.path.slice('_posts/'.length)])
   assert.deepEqual([...inspectPosts(root)].map(p => p.status), ['unpublished'])
   preparePosts(root)
@@ -74,8 +74,9 @@ test('CLI label flags are independently optional, normalized and written as YAML
     const run = cli(title, ...flags)
     assert.equal(run.status, 0, run.stderr)
     const path = run.stdout.match(/^Created unpublished draft: (.+)\n/)[1]
+    const stem = path.slice('_posts/'.length, -'.md'.length)
     const text = readFileSync(join(root, path), 'utf8')
-    assert.deepEqual(parse(text.match(/^---\n([\s\S]+?)\n---\n/)[1]), { title, published: false, ...labels })
+    assert.deepEqual(parse(text.match(/^---\n([\s\S]+?)\n---\n/)[1]), { id: stem, title, date: stem.slice(0, 10), author: 'maciej-gorywoda', published: false, ...labels })
   }
 })
 
@@ -98,5 +99,5 @@ test('CLI requires one title, has no publish flag, and prints only the draft pat
   assert.match(result.stdout, /^Created unpublished draft: _posts\/\d{4}-\d{2}-\d{2}-true\.md\nAddress if published: \/blog\/true\/\n$/)
   assert.equal(cli('True').status, 1)
   const [file] = readdirSync(join(root, '_posts'))
-  assert.match(readFileSync(join(root, '_posts', file), 'utf8'), /title: "true"\npublished: false/)
+  assert.match(readFileSync(join(root, '_posts', file), 'utf8'), /title: "true"\ndate: "\d{4}-\d{2}-\d{2}"\nauthor: "maciej-gorywoda"\npublished: false/)
 })

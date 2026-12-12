@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-11-05-lyon-i-vienne"
 title: "Lyon i Vienne"
+date: "2017-11-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

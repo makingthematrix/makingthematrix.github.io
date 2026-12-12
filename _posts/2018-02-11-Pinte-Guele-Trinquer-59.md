@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-02-11-pinte-guele-trinquer-59"
 title: "pinte, gueule, trinquer (59)"
+date: "2018-02-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

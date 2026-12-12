@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-12-04-nous-allons-tous-mourir"
 title: "Nous allons tous mourir"
+date: "2018-12-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

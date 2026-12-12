@@ -25,7 +25,7 @@ async function checkTheme(page, dark) {
 test('the shared theme switch works on generated pages with and without a stored preference', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-themes-'))
   populateSiteFixture(fixture.path)
-  writeFileSync(join(fixture.path, '_posts/2026-02-01-example.md'), '---\npublished: true\ntitle: Example\n---\nExample article.\n')
+  writeFileSync(join(fixture.path, '_posts/2026-02-01-example.md'), '---\nid: "2026-02-01-example"\ndate: "2026-02-01"\nauthor: "maciej-gorywoda"\npublished: true\ntitle: Example\n---\nExample article.\n')
   writeFileSync(join(fixture.path, 'app/pages/quota.vue'), '<template><h1>Quota fixture</h1><ClientOnly><NuxtLink to="/blog/missing/">Missing article</NuxtLink></ClientOnly></template>')
   execFileSync(process.execPath, [join(fixture.path, 'node_modules/nuxt/bin/nuxt.mjs'), 'build', '--preset', 'github_pages'], { cwd: fixture.path, env: { ...process.env, HOME_LAYOUT: 'docs', NUXT_TELEMETRY_DISABLED: '1' }, timeout: 90000, stdio: 'pipe' })
   const { server } = httpServer.createServer({ root: join(fixture.path, '.output/public'), cache: 0, showDir: 'false' })

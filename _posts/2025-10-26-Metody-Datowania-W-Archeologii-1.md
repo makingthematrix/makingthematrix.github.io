@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2025-10-26-metody-datowania-w-archeologii-1"
 title: "Metody Datowania w Archeologii #1"
+date: "2025-10-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

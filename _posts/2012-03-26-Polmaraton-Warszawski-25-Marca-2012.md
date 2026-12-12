@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-03-26-polmaraton-warszawski-25-marca-2012"
 title: "Półmaraton Warszawski, 25 marca 2012"
+date: "2012-03-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

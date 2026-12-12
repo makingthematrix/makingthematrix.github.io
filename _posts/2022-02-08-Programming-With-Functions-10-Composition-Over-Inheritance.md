@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2022-02-08-programming-with-functions-10-composition-over-inheritance"
 title: "Programming with Functions #10 – Composition over inheritance"
+date: "2022-02-08"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

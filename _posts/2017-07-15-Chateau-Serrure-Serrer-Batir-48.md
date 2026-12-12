@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-07-15-chateau-serrure-serrer-batir-48"
 title: "château, serrure, serrer, bâtir (48)"
+date: "2017-07-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

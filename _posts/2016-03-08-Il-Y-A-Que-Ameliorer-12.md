@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-03-08-il-y-a-que-ameliorer-12"
 title: "il y a que, améliorer (12)"
+date: "2016-03-08"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

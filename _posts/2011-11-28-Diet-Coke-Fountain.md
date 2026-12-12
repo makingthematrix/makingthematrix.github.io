@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-11-28-diet-coke-fountain"
 title: "Diet Coke Fountain"
+date: "2011-11-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

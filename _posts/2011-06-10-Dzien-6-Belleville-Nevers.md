@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-10-dzien-6-belleville-nevers"
 title: "Dzień 6: Belleville sur Loire, Nevers"
+date: "2011-06-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

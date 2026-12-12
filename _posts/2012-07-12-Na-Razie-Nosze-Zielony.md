@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-07-12-na-razie-nosze-zielony"
 title: "„Na razie noszę zielony”"
+date: "2012-07-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

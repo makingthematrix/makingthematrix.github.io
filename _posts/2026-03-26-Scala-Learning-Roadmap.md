@@ -1,8 +1,11 @@
 ---
 layout: post
+id: "2026-03-26-scala-learning-roadmap"
 tags: [programming]
 language: English
 title: 'Scala Learning Roadmap'
+date: "2026-03-26"
+author: "maciej-gorywoda"
 published: true
 ---
 

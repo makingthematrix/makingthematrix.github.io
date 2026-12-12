@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2024-02-15-druk-probny-egzemplarzy-promocyjnych"
 title: "Druk próbny egzemplarzy promocyjnych"
+date: "2024-02-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["pozegnanie-slonca"]
 language: "Polish"

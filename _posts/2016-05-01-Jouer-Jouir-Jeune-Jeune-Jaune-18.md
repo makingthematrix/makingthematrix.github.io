@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-05-01-jouer-jouir-jeune-jeune-jaune-18"
 title: "jouer, jouir, jeune, jeûne, jaune (18)"
+date: "2016-05-01"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

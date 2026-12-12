@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-06-19-esperer-22-subjonctif-partie-ii"
 title: "espérer (22); subjonctif – partie II"
+date: "2016-06-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

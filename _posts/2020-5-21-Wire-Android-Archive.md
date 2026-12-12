@@ -1,8 +1,11 @@
 ---
 layout: post
+id: "2020-05-21-wire-android-archive"
 tags: [programming]
 language: English
 title: Wire Android Archive
+date: "2020-05-21"
+author: "maciej-gorywoda"
 published: false
 ---
 Due to recent changes, for some time now the only official channel of distribution for new releases  of Wire Android will be Google Play Store. I decided this is a good opportunity to set up an archive of APKs which you can download and install without having anything to do with Google - except for that apks are stored on Google Drive. I will try  my best to keep this website up to date with the newest releases unless I have good reasons to skip some (e.g. if I know that a hotfix is coming soon). 

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-06-30-lequel-laquelle-23"
 title: "lequel, laquelle (23)"
+date: "2016-06-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

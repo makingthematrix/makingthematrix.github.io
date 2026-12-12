@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-01-26-test-driven-research"
 title: "Test Driven Research"
+date: "2011-01-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

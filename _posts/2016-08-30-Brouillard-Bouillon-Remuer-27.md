@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-08-30-brouillard-bouillon-remuer-27"
 title: "brouillard, bouillon, remuer (27)"
+date: "2016-08-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

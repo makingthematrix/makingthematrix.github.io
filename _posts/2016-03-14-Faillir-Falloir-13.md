@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-03-14-faillir-falloir-13"
 title: "faillir, falloir (13)"
+date: "2016-03-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

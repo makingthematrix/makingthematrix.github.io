@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-09-dzien-5-germigny-gien"
 title: "Dzień 5: Germigny-des-Prés, Gien"
+date: "2011-06-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

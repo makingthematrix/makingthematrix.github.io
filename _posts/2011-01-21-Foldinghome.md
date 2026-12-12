@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-01-21-foldinghome"
 title: "Folding@home"
+date: "2011-01-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

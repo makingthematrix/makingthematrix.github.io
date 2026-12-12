@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-07-28-nos-ancetres-les-gaulois"
 title: "Nos ancêtres les Gaulois"
+date: "2017-07-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

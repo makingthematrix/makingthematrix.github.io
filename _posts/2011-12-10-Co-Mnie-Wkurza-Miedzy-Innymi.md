@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-12-10-co-mnie-wkurza-miedzy-innymi"
 title: "Co mnie wkurza. Między innymi."
+date: "2011-12-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-02-17-krotka-historia-pisma"
 title: "Krótka historia pisma"
+date: "2019-02-17"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-06-07-subjonctif-partie-i"
 title: "Subjonctif – partie I"
+date: "2016-06-07"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-21-dzien-18-degendorf-passau"
 title: "Dzień 17: Degendorf, Passau"
+date: "2011-06-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

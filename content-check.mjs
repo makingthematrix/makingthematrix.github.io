@@ -1,7 +1,16 @@
 import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
-import { copySources } from './copy-sources.mjs'
+import { copySourcesFor, defaultGuideSource, fixedCopySources } from './copy-sources.mjs'
 import { blogPrefix, inspectPosts } from './post-inputs.mjs'
+
+function sourcesForReport(root) {
+  try {
+    return copySourcesFor(root)
+  } catch {
+    // The content scan itself failed; the default-guide row reports the missing source.
+    return [...fixedCopySources, defaultGuideSource]
+  }
+}
 
 function counted(n, one, many = `${one}s`) {
   return `${n} ${n === 1 ? one : many}`
@@ -17,14 +26,17 @@ function exactSource(root, file) {
 }
 
 function inspectCopy(root) {
-  return copySources.map(({ file, kind, destination, parse }) => {
+  return sourcesForReport(root).map(({ file, kind, destination, parse }) => {
     const group = kind === 'intro' ? 'Page introductions' : kind === 'variants' ? 'Blog variants' : 'Shared directory'
     try {
       const source = exactSource(root, file)
       if (!source) throw new Error('missing required source')
       if (!statSync(source).isFile()) throw new Error('expected a regular file')
       const value = parse(readFileSync(source, 'utf8'), file)
-      const detail = kind === 'intro' ? destination : kind === 'variants' ? `${counted(value.length, 'variant')} for ${destination}` : `${counted(value.length, 'entry', 'entries')} on ${destination}`
+      const detail = kind === 'intro' ? destination
+        : kind === 'variants' ? `${counted(value.length, 'variant')} for ${destination}`
+        : kind === 'tagged-guide' ? `${counted(value.entries.length, 'entry', 'entries')} for tags [${value.tags.join(', ')}] on ${destination}`
+        : `${counted(value.length, 'entry', 'entries')} on ${destination}`
       return { group, status: 'OK', path: file, detail }
     } catch (error) {
       const issue = error.code ? `cannot read file (${error.code})` : error.message.replace(`${file}: `, '')
@@ -33,7 +45,7 @@ function inspectCopy(root) {
   })
 }
 
-function unusedMarkdown(root, dir = 'content') {
+function unusedMarkdown(root, sources, dir = 'content') {
   const group = 'Other content'
   let entries
   try {
@@ -43,8 +55,8 @@ function unusedMarkdown(root, dir = 'content') {
   }
   return entries.flatMap(entry => {
     const path = `${dir}/${entry.name}`
-    if (entry.isDirectory()) return ['.git', 'node_modules', '.site', '.nuxt', '.output'].includes(entry.name) ? [] : unusedMarkdown(root, path)
-    if (/\.md$/i.test(entry.name) && entry.name !== 'SPEC.md' && !copySources.some(source => source.file === path)) {
+    if (entry.isDirectory()) return ['.git', 'node_modules', '.site', '.nuxt', '.output'].includes(entry.name) ? [] : unusedMarkdown(root, sources, path)
+    if (/\.md$/i.test(entry.name) && entry.name !== 'SPEC.md' && !sources.some(source => source.file === path)) {
       return [{ group, status: 'WARN', path, detail: 'no page uses this file' }]
     }
     return []
@@ -118,4 +130,5 @@ function report(rows) {
 }
 
 const root = process.cwd()
-process.exitCode = report([...inspectCopy(root), ...postRows(root), ...unusedMarkdown(root)])
+const sources = sourcesForReport(root)
+process.exitCode = report([...inspectCopy(root), ...postRows(root), ...unusedMarkdown(root, sources)])

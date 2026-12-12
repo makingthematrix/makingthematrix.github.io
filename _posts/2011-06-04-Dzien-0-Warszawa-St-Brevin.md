@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-04-dzien-0-warszawa-st-brevin"
 title: "Dzień 0: Warszawa – Kolonia – Paryż – St Nazaire"
+date: "2011-06-04"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

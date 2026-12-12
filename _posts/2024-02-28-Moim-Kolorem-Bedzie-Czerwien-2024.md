@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2024-02-28-moim-kolorem-bedzie-czerwien-2024"
 title: "„Moim Kolorem Będzie Czerwień”"
+date: "2024-02-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["pozegnanie-slonca"]
 language: "Polish"

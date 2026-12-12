@@ -12,7 +12,7 @@ import { crc32 } from 'node:zlib'
 import { parseMarkdown } from '@nuxtjs/mdc/runtime'
 import { importPost, installDraft } from './post-import.mjs'
 import { applyBlogConvention } from './post-labels.mjs'
-import { inspectPosts } from './post-inputs.mjs'
+import { inspectPosts, postFilenameParts } from './post-inputs.mjs'
 import { planArticle, postAddress } from './wordpress-article.mjs'
 
 const blog = 'https://makingthematrix.wordpress.com'
@@ -69,6 +69,11 @@ function draftHeader(root, name) {
   return parseYaml(/^---\n([\s\S]*?)\n---\n/.exec(text)[1])
 }
 
+function identity(name) {
+  const { date, slug } = postFilenameParts(name)
+  return { id: `${date}-${slug}`, date, author: 'maciej-gorywoda' }
+}
+
 test('imports the optional labels supplied, defaulting omitted ones from the source blog convention', async () => {
   for (const [flags, labels] of [
     [{}, { tags: ['programming'], language: 'English' }],
@@ -84,7 +89,7 @@ test('imports the optional labels supplied, defaulting omitted ones from the sou
     if (defaulted.length) assert.ok(lines[0].split('\n').includes(`Labels applied from the makingthematrix blog's convention: ${defaulted.join(', ')}`))
     assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
     await importPost(tmp.path, url, { ...options, ...flags, apply: true, expect: preview.id })
-    assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', title: preview.plan.title, published: false, ...labels })
+    assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', ...identity(preview.plan.name), title: preview.plan.title, published: false, ...labels })
   }
 })
 
@@ -120,7 +125,7 @@ test('imports from the farewelltothesun.blog custom domain with its convention l
   for (const line of ['tags: ["archeologia"]', 'language: "Polish"', "Labels applied from the farewelltothesun blog's convention: tags, language"]) assert.ok(lines[0].split('\n').includes(line))
   await importPost(tmp.path, article, { ...options, apply: true, expect: preview.id })
   assert.deepEqual(requests, [article, article, cover])
-  assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', title: preview.plan.title, published: false, tags: ['archeologia'], language: 'Polish' })
+  assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', ...identity(preview.plan.name), title: preview.plan.title, published: false, tags: ['archeologia'], language: 'Polish' })
 })
 
 test('preview ID pins normalized tags and language before media downloads or writes', async () => {
@@ -465,7 +470,7 @@ test('the Scrawl featured title and background illustration become the draft ope
   assert.ok(plan.warnings.some(w => /Add alt text.*se-mettre-1/.test(w)))
   await importPost(tmp.path, lesson, { apply: true, expect: id, print: () => {}, request })
   const draft = readFileSync(join(tmp.path, '_posts/2015-12-15-Se-Mettre-1.md'), 'utf8')
-  assert.match(draft, /^---\nlayout: post\ntitle: "se mettre \(1\)"\npublished: false\ntags: \["francuski"\]\nlanguage: "Polish"\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
+  assert.match(draft, /^---\nlayout: post\nid: "2015-12-15-se-mettre-1"\ntitle: "se mettre \(1\)"\ndate: "2015-12-15"\nauthor: "maciej-gorywoda"\npublished: false\ntags: \["francuski"\]\nlanguage: "Polish"\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
   assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/se-mettre-1/cover.png')), png)
 })
 

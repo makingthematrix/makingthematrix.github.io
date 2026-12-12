@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-11-dzien-7-paray-le-monial"
 title: "Dzień 7: Paray le Monial"
+date: "2011-06-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

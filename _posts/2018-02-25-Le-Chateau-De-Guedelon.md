@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-02-25-le-chateau-de-guedelon"
 title: "Le château de Guédelon"
+date: "2018-02-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

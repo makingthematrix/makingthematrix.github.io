@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-01-05-wire-signals-yet-another-event-streams-library"
 title: "Wire Signals — Yet Another Event Streams Library"
+date: "2021-01-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-01-05-kleska-wojny-i-urodzaju"
 title: "guerre, guérir, guère (5)"
+date: "2016-01-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

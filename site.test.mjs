@@ -10,12 +10,47 @@ import httpServer from 'http-server'
 import { parse as parseYaml } from 'yaml'
 import { attr, elements, htmlNodes, text } from './verify/html.mjs'
 import { populateSiteFixture } from './site-fixture.mjs'
+import { postAuthor, postFilenameParts } from './post-inputs.mjs'
 import { preparePosts, prepareSite } from './site-inputs.mjs'
-import { parseFieldGuide } from './field-guide.mjs'
+import { parseFieldGuide, parseTaggedFieldGuide } from './field-guide.mjs'
+
+const identity = name => {
+  const { date, slug } = postFilenameParts(name)
+  return `id: ${JSON.stringify(`${date}-${slug}`)}\ndate: ${JSON.stringify(date)}\nauthor: ${JSON.stringify(postAuthor)}`
+}
 
 test('the checked-in field guide is a valid non-empty list', () => {
   const text = readFileSync(new URL('./content/field-guide.md', import.meta.url), 'utf8')
   assert.ok(parseFieldGuide(text).length > 0)
+})
+
+test('a specialized field guide declares its tags in a header that matches its filename', () => {
+  const list = '1. **Label**\n   Description\n'
+  const parsed = guide => parseTaggedFieldGuide(guide, 'content/field-guide-francuski.md')
+  assert.deepEqual(parsed('---\ntags: [francuski]\n---\n' + list), {
+    tags: ['francuski'],
+    entries: [{ label: 'Label', descriptionHtml: 'Description' }],
+  })
+  assert.deepEqual(parsed('---\ntags: [" francuski "]\n---\n' + list), { tags: ['francuski'], entries: [{ label: 'Label', descriptionHtml: 'Description' }] })
+  for (const [text, file, issue] of [
+    [list, 'content/field-guide-francuski.md', /expected a "tags" header/],
+    ['---\ntitle: notes\n---\n' + list, 'content/field-guide-francuski.md', /unknown header field "title"/],
+    ['---\ntags: [francuski]\n---\n' + list, 'content/field-guide-other.md', /the filename must end with the tags joined by a hyphen \(content\/field-guide-francuski\.md\)/],
+    ['---\ntags: []\n---\n' + list, 'content/field-guide-.md', /"tags" must be an array of non-empty strings/],
+    ['---\ntags: [" "]\n---\n' + list, 'content/field-guide-.md', /"tags" must be an array of non-empty strings/],
+    ['---\ntags: [writing, writing]\n---\n' + list, 'content/field-guide-writing-writing.md', /"tags" repeats a tag/],
+  ]) assert.throws(() => parseTaggedFieldGuide(text, file), issue)
+})
+
+test('two specialized guides may not claim the same tags', t => {
+  const dir = siteFixture(t)
+  post(dir, '2026-3-1-example.md', 'Example', 'Published body')
+  for (const [name, tags] of [['field-guide-a-b.md', '[a, b]'], ['field-guide-b-a.md', '[b, a]']]) {
+    writeFileSync(join(dir, 'content', name), `---\ntags: ${tags}\n---\n1. **Label**\n   Description\n`)
+  }
+  const result = buildSite(dir)
+  assert.notEqual(result.status, 0)
+  assert.match(result.log, /field-guide-b-a\.md repeats the tags of .*field-guide-a-b\.md/)
 })
 
 test('the field guide accepts ordered or bulleted entries and preserves their order', () => {
@@ -60,7 +95,7 @@ function sandbox(t) {
 }
 
 function post(dir, name, title, body, published = true) {
-  writeFileSync(join(dir, '_posts', name), `---\ntitle: ${JSON.stringify(title)}\npublished: ${published}\n---\n\n${body}\n`)
+  writeFileSync(join(dir, '_posts', name), `---\n${identity(name)}\ntitle: ${JSON.stringify(title)}\npublished: ${published}\n---\n\n${body}\n`)
 }
 
 test('stages only valid public filter labels, never arbitrary metadata or draft labels', t => {
@@ -69,13 +104,13 @@ test('stages only valid public filter labels, never arbitrary metadata or draft 
     ['labelled', 'tags: [scala, " tools ", scala]\nlanguage: " English "\nprivate-note: do-not-copy', true],
     ['legacy', '', true], ['draft', 'tags: [private-tag]\nlanguage: PrivateLanguage', false],
     ['invalid', 'tags: {private-tag: true}\nlanguage: [PrivateLanguage]', true],
-  ]) writeFileSync(join(dir, `_posts/2026-03-26-${slug}.md`), `---\ntitle: Post\npublished: ${published}\n${fields}\n---\nHello`)
+  ]) writeFileSync(join(dir, `_posts/2026-03-26-${slug}.md`), `---\ntitle: Post\npublished: ${published}\n${fields}\n${identity(`2026-03-26-${slug}.md`)}\n---\nHello`)
   const warnings = []; t.mock.method(console, 'warn', line => warnings.push(line))
   preparePosts(dir)
   const metadata = slug => parseYaml(readFileSync(join(dir, `.site/posts/${slug}.md`), 'utf8').split('---')[1])
-  const plain = { title: 'Post', date: '2026-03-26' }
-  assert.deepEqual(metadata('labelled'), { ...plain, tags: ['scala', 'tools'], language: 'English' })
-  for (const slug of ['legacy', 'invalid']) assert.deepEqual(metadata(slug), plain)
+  const plain = slug => ({ id: `2026-03-26-${slug}`, title: 'Post', date: '2026-03-26', author: 'maciej-gorywoda' })
+  assert.deepEqual(metadata('labelled'), { ...plain('labelled'), tags: ['scala', 'tools'], language: 'English' })
+  for (const slug of ['legacy', 'invalid']) assert.deepEqual(metadata(slug), plain(slug))
   assert.equal(existsSync(join(dir, '.site/posts/draft.md')), false)
   assert.equal(warnings.length, 2); assert.doesNotMatch(warnings.join(' '), /private-tag|PrivateLanguage/)
 })
@@ -93,9 +128,9 @@ test('filter labels come from matching YAML keys and successfully resolved strin
     ['tags: [scala, !!seq tools]\nlanguage: English', { language: 'English' }],
     ['tags: [scala, "  "]\nlanguage: English', { language: 'English' }],
   ]) {
-    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\ntitle: Post\npublished: true\n${fields}\n---\nHello`)
+    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\ntitle: Post\npublished: true\n${fields}\n${identity('2026-03-26-post.md')}\n---\nHello`)
     preparePosts(dir)
-    assert.deepEqual(parseYaml(readFileSync(join(dir, '.site/posts/post.md'), 'utf8').split('---')[1]), { title: 'Post', date: '2026-03-26', ...labels })
+    assert.deepEqual(parseYaml(readFileSync(join(dir, '.site/posts/post.md'), 'utf8').split('---')[1]), { id: '2026-03-26-post', title: 'Post', date: '2026-03-26', author: 'maciej-gorywoda', ...labels })
   }
 })
 
@@ -103,7 +138,7 @@ test('only typed string field names can select a post or supply its title', t =>
   const dir = sandbox(t)
   const source = join(dir, '_posts/2026-03-26-post.md')
   const staged = join(dir, '.site/posts/post.md')
-  const write = fields => writeFileSync(source, `---\n${fields}\n---\nBody`)
+  const write = fields => writeFileSync(source, `---\n${fields}\n${identity('2026-03-26-post.md')}\n---\nBody`)
   write('key: &k published\n*k : true\ntitle: Public title\n!!binary dGl0bGU=: Private title')
   preparePosts(dir)
   assert.equal(parseYaml(readFileSync(staged, 'utf8').split('---')[1]).title, 'Public title')
@@ -124,11 +159,11 @@ test('YAML merges supply typed post fields without overriding explicit values or
   const staged = join(dir, '.site/posts/post.md')
   const warnings = t.mock.method(console, 'warn', () => {})
   const stage = fields => {
-    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\n${fields}\n---\nBody`)
+    writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\n${fields}\n${identity('2026-03-26-post.md')}\n---\nBody`)
     preparePosts(dir)
     return existsSync(staged) ? parseYaml(readFileSync(staged, 'utf8').split('---')[1]) : null
   }
-  const plain = { title: 'Example', date: '2026-03-26' }
+  const plain = { id: '2026-03-26-post', title: 'Example', date: '2026-03-26', author: 'maciej-gorywoda' }
   assert.deepEqual(stage('published: true\n!!merge <<: {title: Example}'), plain)
   assert.deepEqual(stage('!!merge <<: {published: true}\ntitle: Example'), plain)
   const sources = 'key: &key language\nbase: &base {published: true, tags: [scala], *key : English}\nfirst: &first {title: Example, !!merge <<: *base}\nrest: &rest [*first, {title: Later, tags: [later], published: false}]\n!!merge <<: *rest'
@@ -403,12 +438,13 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
   const newer = join(dir, '_posts/2026-11-1-newer.md')
-  writeFileSync(newer, '---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n---\nSecond published body')
+  writeFileSync(newer, `---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n${identity('2026-11-1-newer.md')}\n---\nSecond published body`)
   writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
-  writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), '---\ntitle: Sun article\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nArchaeology body')
-  writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), '---\ntitle: Lion article\npublished: true\ntags: [francuski]\nlanguage: Polish\n---\nFrench body')
-  writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), '---\ntitle: Old archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nOlder archaeology body')
-  writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), '---\ntitle: New archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n---\nNewer archaeology body')
+  writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), `---\ntitle: Sun article\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-10-1-sun.md')}\n---\nArchaeology body`)
+  writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), `---\ntitle: Lion article\npublished: true\ntags: [francuski]\nlanguage: Polish\n${identity('2026-9-1-lion.md')}\n---\nFrench body`)
+  writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), `---\ntitle: Old archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-8-1-arch-old.md')}\n---\nOlder archaeology body`)
+  writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), `---\ntitle: New archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-12-1-arch-newest.md')}\n---\nNewer archaeology body`)
+  writeFileSync(join(dir, 'content/field-guide-francuski.md'), '---\ntags: [francuski]\n---\n1. **Lion directory**\n   A specialized guide for the French articles\n')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -451,6 +487,12 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     const nav = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Previous and next articles')
     return nav ? elements(nav).filter(n => n.tagName === 'a').map(n => `${text(n)}:${attr(n, 'href')}`) : null
   }
+  const guideAside = slug => readFileSync(join(output, 'blog', slug, 'index.html'), 'utf8').match(/<aside\b[^>]*>[\s\S]*?<\/aside>/)?.[0]
+  assert.match(guideAside('lion'), /Lion directory/)
+  assert.doesNotMatch(guideAside('lion'), /Pożegnanie Słońca/)
+  assert.match(guideAside('sun'), /Pożegnanie Słońca/)
+  assert.doesNotMatch(guideAside('sun'), /Lion directory/)
+  assert.doesNotMatch(guideAside('newer'), /Lion directory/)
   assert.deepEqual(articleNav('blog/sun/index.html'), ['<- Previous:/blog/arch-old/', 'Next ->:/blog/arch-newest/'])
   assert.deepEqual(articleNav('blog/arch-old/index.html'), ['Next ->:/blog/sun/'])
   assert.deepEqual(articleNav('blog/arch-newest/index.html'), ['<- Previous:/blog/sun/'])

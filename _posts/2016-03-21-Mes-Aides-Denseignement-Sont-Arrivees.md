@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-03-21-mes-aides-denseignement-sont-arrivees"
 title: "Mes aides d’enseignement sont arrivées!"
+date: "2016-03-21"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

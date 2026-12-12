@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-05-18-cingler-segeln-69"
 title: "cingler, segeln (69)"
+date: "2019-05-18"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

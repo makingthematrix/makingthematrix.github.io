@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-03-09-many-happy-early-returns"
 title: "Many happy early returns"
+date: "2021-03-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

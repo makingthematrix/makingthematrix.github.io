@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-12-10-cos-z-morzem"
 title: "Coś z morzem"
+date: "2011-12-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-06-11-marysin-sosnowiec-po-raz-drugi"
 title: "Marysin – Sosnowiec po raz drugi"
+date: "2012-06-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

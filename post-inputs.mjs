@@ -4,6 +4,8 @@ import { isAlias, isMap, isNode, isScalar, isSeq, LineCounter, parseDocument, vi
 
 export const blogPrefix = '/blog'
 
+export const postAuthor = 'maciej-gorywoda'
+
 export function postFilenameParts(name) {
   const match = /^(\d{4})-(\d{1,2})-(\d{1,2})-([a-z\d]+(?:-[a-z\d]+)*)\.md$/i.exec(name)
   if (!match) return null
@@ -65,7 +67,7 @@ function metadata(text, name, warnings) {
   }
 }
 
-const postKeys = new Set(['published', 'title', 'tags', 'language'])
+const postKeys = new Set(['published', 'title', 'tags', 'language', 'id', 'date', 'author'])
 const yamlType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}` || (type === 'str' && node.tag === '!')
 const yamlString = node => isScalar(node) && typeof node.value === 'string' && yamlType(node, 'str') ? node.value : undefined
 
@@ -108,6 +110,10 @@ function postFields(doc, warnings) {
   if (published !== true) return { published }
 
   const meta = { published, title: yamlString(fields.get('title')) }
+  for (const field of ['id', 'date', 'author']) {
+    const value = yamlString(fields.get(field))
+    if (value !== undefined) meta[field] = value.trim()
+  }
   if (fields.has('tags')) {
     const seq = fields.get('tags')
     const tags = isSeq(seq) && yamlType(seq, 'seq') && seq.items.map(item => yamlString(resolve(item))?.trim())
@@ -148,13 +154,16 @@ export function* inspectPosts(root) {
         continue
       }
       if (typeof meta.title !== 'string' || !meta.title.trim()) throw new Error(`Missing post title: ${name}`)
+      if (meta.id !== `${date}-${slug}`) throw new Error(`Expected post id "${date}-${slug}" (the filename stem) in ${name}`)
+      if (meta.date !== date) throw new Error(`Expected post date "${date}" (the filename date) in ${name}`)
+      if (!meta.author) throw new Error(`Missing post author: ${name}`)
       if (owners.has(route)) {
         const first = owners.get(route)
         yield { path, date, warnings, status: 'error', conflictsWith: first, message: `Duplicate blog address ${route}: ${first} and ${path}` }
         continue
       }
       owners.set(route, path)
-      yield { path, date, warnings, route, slug, status: 'selected', title: meta.title, tags: meta.tags, language: meta.language, body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', id: meta.id, author: meta.author, title: meta.title, tags: meta.tags, language: meta.language, body: text.slice(bodyOffset) }
     } catch (error) {
       yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }

@@ -8,6 +8,7 @@ import { deflateSync } from 'node:zlib'
 import test from 'node:test'
 import httpServer from 'http-server'
 import { populateSiteFixture } from './site-fixture.mjs'
+import { postAuthor } from './post-inputs.mjs'
 import { openBrowser } from './visual-check.mjs'
 
 const widths = [1280, 681, 360]
@@ -51,21 +52,24 @@ function solidPng(width, height, [red, green, blue]) {
   ])
 }
 
-const post = (title, body) => `---\ntitle: ${title}\npublished: true\n---\n\n${body}\n`
+const post = (name, title, body) => {
+  const stem = name.replace(/\.md$/, '')
+  return `---\nid: "${stem}"\ndate: "${stem.slice(0, 10)}"\nauthor: "${postAuthor}"\ntitle: ${title}\npublished: true\n---\n\n${body}\n`
+}
 const filler = count => Array.from({ length: count }, (_, index) =>
   `Paragraph ${index + 1}. This body is long enough on purpose: it has to run past the bottom of the site directory so that later lines sit below it at the full width of the page.`).join('\n\n')
 
 test('the field-guide pages keep their documented geometry', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-layout-'))
   populateSiteFixture(fixture.path)
-  writeFileSync(join(fixture.path, '_posts/2026-02-01-text-led.md'), post('Text led', filler(8)))
+  writeFileSync(join(fixture.path, '_posts/2026-02-01-text-led.md'), post('2026-02-01-text-led.md', 'Text led', filler(8)))
   mkdirSync(join(fixture.path, 'assets/posts/image-led'), { recursive: true })
   writeFileSync(join(fixture.path, 'assets/posts/image-led/cover.png'), solidPng(1600, 1200, [110, 82, 48]))
   writeFileSync(join(fixture.path, '_posts/2026-02-02-image-led.md'),
-    post('Image led', `![A wide illustration that must sit beside the site directory.](/assets/posts/image-led/cover.png)\n\n${filler(8)}`))
+    post('2026-02-02-image-led.md', 'Image led', `![A wide illustration that must sit beside the site directory.](/assets/posts/image-led/cover.png)\n\n${filler(8)}`))
   for (let extra = 3; extra <= 5; extra++) {
     writeFileSync(join(fixture.path, `_posts/2026-02-${String(extra).padStart(2, '0')}-extra-${extra}.md`),
-      post(`Extra ${extra}`, 'A short published post that lengthens the blog listing so its grid rows are not stretched by the spanning directory.'))
+      post(`2026-02-${String(extra).padStart(2, '0')}-extra-${extra}.md`, `Extra ${extra}`, 'A short published post that lengthens the blog listing so its grid rows are not stretched by the spanning directory.'))
   }
   execFileSync(process.execPath, [join(fixture.path, 'node_modules/nuxt/bin/nuxt.mjs'), 'build', '--preset', 'github_pages'],
     { cwd: fixture.path, env: { ...process.env, HOME_LAYOUT: 'docs', NUXT_TELEMETRY_DISABLED: '1' }, timeout: 90000, stdio: 'pipe' })

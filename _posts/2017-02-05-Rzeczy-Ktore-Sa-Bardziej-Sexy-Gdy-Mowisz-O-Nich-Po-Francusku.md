@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-02-05-rzeczy-ktore-sa-bardziej-sexy-gdy-mowisz-o-nich-po-francusku"
 title: "Rzeczy, które są bardziej sexy, gdy mówisz o nich po francusku"
+date: "2017-02-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

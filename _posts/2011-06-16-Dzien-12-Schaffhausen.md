@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-16-dzien-12-schaffhausen"
 title: "Dzień 12: Schaffhausen"
+date: "2011-06-16"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

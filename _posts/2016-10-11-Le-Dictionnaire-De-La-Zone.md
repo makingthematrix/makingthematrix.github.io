@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-10-11-le-dictionnaire-de-la-zone"
 title: "Le Dictionnaire de la Zone"
+date: "2016-10-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

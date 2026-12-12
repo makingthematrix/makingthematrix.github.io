@@ -43,7 +43,7 @@ const matches = computed(() => posts.value.filter(post =>
 </script>
 
 <template>
-  <FieldGuidePage writing-to="#published-posts">
+  <FieldGuidePage writing-to="#published-posts" :tags="activeTags">
     <p class="overline">Makingthematrix / Writing</p>
     <PageIntro :copy="{ headingHtml: variant.titleHtml, introHtml: variant.descriptionHtml }" />
     <template #body>

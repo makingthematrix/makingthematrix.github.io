@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2026-07-30-ekranizacje-iliady-i-odysei"
 title: "Czemu nie da się nakręcić idealnych ekranizacji „Iliady” i „Odysei”?"
+date: "2026-07-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

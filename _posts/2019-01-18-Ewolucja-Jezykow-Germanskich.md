@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-01-18-ewolucja-jezykow-germanskich"
 title: "Ewolucja Języków Germańskich"
+date: "2019-01-18"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

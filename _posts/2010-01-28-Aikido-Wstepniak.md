@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2010-01-28-aikido-wstepniak"
 title: "Aikido – wstępniak"
+date: "2010-01-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

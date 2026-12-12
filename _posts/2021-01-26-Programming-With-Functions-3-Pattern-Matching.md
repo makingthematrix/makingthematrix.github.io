@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-01-26-programming-with-functions-3-pattern-matching"
 title: "Programming with Functions #3 — Pattern Matching"
+date: "2021-01-26"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

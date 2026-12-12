@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-10-19-programming-with-functions-9-try-laws-and-for-comprehensions"
 title: "Programming with Functions #9: Try, for-comprehension, and monadic laws"
+date: "2021-10-19"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

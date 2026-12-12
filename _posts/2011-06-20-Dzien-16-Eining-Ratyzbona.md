@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-20-dzien-16-eining-ratyzbona"
 title: "Dzień 16: Eining, Ratyzbona"
+date: "2011-06-20"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

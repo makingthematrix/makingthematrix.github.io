@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2015-12-12-zabierz-swego-lwa-dobry-panie"
 title: "Zabierz swego lwa, piękny panie!"
+date: "2015-12-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

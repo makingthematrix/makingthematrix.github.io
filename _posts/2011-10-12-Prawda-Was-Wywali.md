@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-10-12-prawda-was-wywali"
 title: "Prawda was wywali"
+date: "2011-10-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

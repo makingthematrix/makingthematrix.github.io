@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-06-07-dzien-3-amboise-tours"
 title: "Dzień 3: Amboise, Tours"
+date: "2011-06-07"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

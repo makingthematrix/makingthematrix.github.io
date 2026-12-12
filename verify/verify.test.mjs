@@ -6,6 +6,9 @@ import { dirname, join } from 'node:path'
 import test from 'node:test'
 import { verifySite } from './index.mjs'
 import { verifyArticles } from './publication.mjs'
+import { postAuthor } from '../post-inputs.mjs'
+
+const post = (date, slug, title, body = 'Post.') => `---\nid: "${date}-${slug}"\ndate: "${date}"\nauthor: "${postAuthor}"\npublished: true\ntitle: ${title}\n---\n${body}`
 
 const notFound = '<header><nav aria-label="Main"></nav></header><main><h1>Page not found</h1><a href="/">Home</a></main><footer><a href="/about/">About</a></footer>'
 
@@ -87,7 +90,7 @@ test('checks the listing and article files against selected posts, including ord
   const { root, write, output } = fixture(t)
   const items = []
   for (const [slug, date] of [['newer', '2026-06-02'], ['older', '2026-05-01']]) {
-    write(`_posts/${date}-${slug}.md`, `---\npublished: true\ntitle: ${slug}\n---\nPost.`)
+    write(`_posts/${date}-${slug}.md`, post(date, slug, slug))
     items.push(`<li><time datetime="${date}">${date}</time><a href="/blog/${slug}/">${slug}</a></li>`)
     output(`blog/${slug}/index.html`, `<article><h1>${slug}</h1><time datetime="${date}">${date}</time></article>`)
   }
@@ -119,7 +122,7 @@ test('checks the listing and article files against selected posts, including ord
 test('checks retired routes, orphan article payloads and repeated lists independently of CSS', async t => {
   const { root, write, output } = fixture(t)
   const date = '2026-03-01'
-  write(`_posts/${date}-sample.md`, '---\npublished: true\ntitle: "Two\\rwords"\n---\nPost.')
+  write(`_posts/${date}-sample.md`, post(date, 'sample', '"Two\\rwords"'))
   write(`_posts/${date}-about.md`, '---\npublished: false\n---\nDraft whose slug matches a site page.')
   output('blog/sample/index.html', `<article><h1>Two\nwords</h1><time datetime="${date}">${date}</time></article>`)
   const row = `<li><time datetime="${date}">${date}</time><a href="/blog/sample/">Two words</a></li>`
@@ -165,7 +168,7 @@ test('reports a retired-route loader failure and continues probing the remaining
 test('reads a wrapped listing in document order and preserves significant title spaces', async t => {
   const { root, write, output } = fixture(t)
   const date = '2026-02-02'
-  write(`_posts/${date}-post.md`, '---\npublished: true\ntitle: My post\n---\nText.')
+  write(`_posts/${date}-post.md`, post(date, 'post', 'My post', 'Text.'))
   const time = `<time datetime="${date}">${date}</time>`
   const listing = title => `<main><section><header><h2>Writing</h2></header><div><ul id="published-posts"><li>${time}<a href="/blog/post/">${title}</a></li></ul></div><aside><ul><li>Directory</li></ul></aside><div><h2>Other entries</h2><ul><li>Unrelated</li></ul></div></section></main>`
   const article = title => `<article><h1>${title}</h1>${time}</article>`
@@ -189,7 +192,7 @@ for (const [name, html, expected] of [
 ]) {
   test(name, async t => {
     const { root, write, output } = fixture(t)
-    write('_posts/2026-03-01-sample.md', '---\npublished: true\ntitle: Sample\n---\nText.')
+    write('_posts/2026-03-01-sample.md', post('2026-03-01', 'sample', 'Sample', 'Text.'))
     output('blog/sample/index.html', `<article><h1>Sample</h1>${listingDate}</article>`)
     output('blog/index.html', `<main>${html}</main>`)
     assert.deepEqual((await verifySite(root)).errors, expected.map(error => `/blog/: ${error}`))

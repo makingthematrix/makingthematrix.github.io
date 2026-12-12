@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2025-01-02-zycie-w-paleolicie"
 title: "Życie w Paleolicie"
+date: "2025-01-02"
+author: "maciej-gorywoda"
 published: true
 tags: ["archeologia"]
 language: "Polish"

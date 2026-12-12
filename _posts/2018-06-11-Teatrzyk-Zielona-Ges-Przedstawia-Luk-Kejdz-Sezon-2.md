@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-06-11-teatrzyk-zielona-ges-przedstawia-luk-kejdz-sezon-2"
 title: "Teatrzyk Zielona Gęś Przedstawia: Luk Kejdż, Sezon 2"
+date: "2018-06-11"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

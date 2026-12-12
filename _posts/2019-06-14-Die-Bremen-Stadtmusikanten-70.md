@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-06-14-die-bremen-stadtmusikanten-70"
 title: "Die Bremer Stadtmusikanten (70)"
+date: "2019-06-14"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

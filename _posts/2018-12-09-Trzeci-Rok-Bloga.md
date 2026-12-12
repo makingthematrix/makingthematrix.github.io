@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-12-09-trzeci-rok-bloga"
 title: "Trzeci rok bloga"
+date: "2018-12-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

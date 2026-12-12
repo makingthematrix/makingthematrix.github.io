@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-03-17-scala-on-android"
 title: "Scala on Android"
+date: "2021-03-17"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

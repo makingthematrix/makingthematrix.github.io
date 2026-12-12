@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-11-29-z-innej-beczki-2-jezyki-sztuczne"
 title: "Z innej beczki (2): Języki sztuczne"
+date: "2017-11-29"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

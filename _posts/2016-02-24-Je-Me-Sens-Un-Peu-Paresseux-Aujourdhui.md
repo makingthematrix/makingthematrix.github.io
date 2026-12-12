@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-02-24-je-me-sens-un-peu-paresseux-aujourdhui"
 title: "Je me sens un peu paresseux aujourd’hui…"
+date: "2016-02-24"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

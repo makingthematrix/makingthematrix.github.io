@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2024-02-12-egzemplarz-probny-z-amazon-pl"
 title: "Egzemplarz próbny z Amazon.pl"
+date: "2024-02-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["pozegnanie-slonca"]
 language: "Polish"

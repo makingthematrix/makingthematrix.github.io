@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-03-23-taufer-und-migration"
 title: "Anabaptyści i niemiecka emigracja w Ameryce"
+date: "2019-03-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

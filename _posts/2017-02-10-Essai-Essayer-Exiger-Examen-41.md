@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-02-10-essai-essayer-exiger-examen-41"
 title: "essai, essayer, exiger, examen (41)"
+date: "2017-02-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

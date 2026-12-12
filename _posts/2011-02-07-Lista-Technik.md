@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-02-07-lista-technik"
 title: "Lista technik"
+date: "2011-02-07"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

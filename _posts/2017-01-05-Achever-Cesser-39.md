@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-01-05-achever-cesser-39"
 title: "achever, cesser (39)"
+date: "2017-01-05"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

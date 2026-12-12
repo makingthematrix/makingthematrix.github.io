@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-02-16-agir-en-tant-que-jusqua-ce-que-11"
 title: "agir, en tant que, jusqu’à ce que (11)"
+date: "2016-02-16"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

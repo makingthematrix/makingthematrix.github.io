@@ -1,7 +1,7 @@
 import { closeSync, linkSync, lstatSync, openSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { draftLabels, labelLines, labelUsage, parseDraftArgs } from './post-labels.mjs'
-import { postFilenameParts, postRoute } from './post-inputs.mjs'
+import { postAuthor, postFilenameParts, postRoute } from './post-inputs.mjs'
 
 const usage = `Usage: npm run post:new -- "Article title" ${labelUsage}`
 
@@ -26,7 +26,7 @@ export function createDraft(root, input, today = new Date(), { tags, language } 
   try {
     const conflict = readdirSync(dir).find(file => postFilenameParts(file)?.slug === slug)
     if (conflict) throw new Error(`Cannot create ${route}: _posts/${conflict} already uses that address.`)
-    const header = ['---', `title: ${JSON.stringify(title)}`, 'published: false', ...labelLines(labels), '---']
+    const header = ['---', `id: ${JSON.stringify(`${date}-${slug}`)}`, `title: ${JSON.stringify(title)}`, `date: ${JSON.stringify(date)}`, `author: ${JSON.stringify(postAuthor)}`, 'published: false', ...labelLines(labels), '---']
     writeFileSync(fd, `${header.join('\n')}\n\nWrite the article here.\n`)
     linkSync(pending, join(dir, name))
   } finally {

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2009-03-10-arcybiskup-w-lodowce"
 title: "Arcybiskup w lodówce"
+date: "2009-03-10"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

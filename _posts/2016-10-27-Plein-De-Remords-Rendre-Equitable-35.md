@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-10-27-plein-de-remords-rendre-equitable-35"
 title: "plein de remords, rendre équitable (35)"
+date: "2016-10-27"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

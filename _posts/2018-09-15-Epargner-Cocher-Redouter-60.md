@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-09-15-epargner-cocher-redouter-60"
 title: "épargner, cocher, redouter (60)"
+date: "2018-09-15"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

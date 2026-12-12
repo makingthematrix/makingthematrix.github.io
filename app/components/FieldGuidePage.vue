@@ -1,5 +1,15 @@
 <script setup>
-import entries from '../../content/field-guide.md'
+const guideFiles = import.meta.glob('../../content/field-guide*.md', { import: 'default', eager: true })
+const defaultGuide = { tags: [], entries: guideFiles['../../content/field-guide.md'] }
+const specializedGuides = Object.entries(guideFiles)
+  .filter(([path]) => path !== '../../content/field-guide.md')
+  .map(([path, value]) => ({ ...value, path }))
+const claimedTags = new Map()
+for (const guide of specializedGuides) {
+  const key = [...guide.tags].sort().join('\u0000')
+  if (claimedTags.has(key)) throw new Error(`Field guide ${guide.path} repeats the tags of ${claimedTags.get(key)}`)
+  claimedTags.set(key, guide.path)
+}
 
 const number = value => String(value).padStart(2, '0')
 
@@ -7,9 +17,15 @@ const props = defineProps({
   as: { type: String, default: 'section' },
   writingTo: { type: String, default: '/blog/' },
   article: { type: Boolean, default: false },
+  tags: { type: Array, default: () => [] },
 })
 
-const directory = computed(() => entries.map(entry => ({
+const guide = computed(() => {
+  const tags = props.tags
+  return specializedGuides.find(candidate =>
+    candidate.tags.length === tags.length && candidate.tags.every(tag => tags.includes(tag))) ?? defaultGuide
+})
+const directory = computed(() => guide.value.entries.map(entry => ({
   ...entry,
   href: /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(entry.href) ? props.writingTo : entry.href,
 })))
@@ -22,7 +38,7 @@ const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
       <div class="column">
         <div class="guide-lead"><slot /></div>
         <aside class="notebook" aria-label="Site directory">
-          <div class="spine">Field guide <span>01 / {{ number(entries.length) }}</span></div>
+          <div class="spine">Field guide <span>01 / {{ number(guide.entries.length) }}</span></div>
           <ol class="entries" role="list">
             <li v-for="(entry, index) in directory" :key="index" class="directory">
               <span aria-hidden="true">{{ number(index + 1) }}</span>

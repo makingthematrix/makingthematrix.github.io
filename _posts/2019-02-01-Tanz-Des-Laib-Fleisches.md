@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2019-02-01-tanz-des-laib-fleisches"
 title: "Tanz der Fleischbrote"
+date: "2019-02-01"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

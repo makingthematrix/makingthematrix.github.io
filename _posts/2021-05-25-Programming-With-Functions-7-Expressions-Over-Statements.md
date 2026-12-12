@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-05-25-programming-with-functions-7-expressions-over-statements"
 title: "Programming with Functions #7: Expressions over statements"
+date: "2021-05-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2020-05-13-z-innej-beczki-3-poetry-driven-conlanging"
 title: "Z innej beczki (3): Poetry Driven Conlanging"
+date: "2020-05-13"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-03-20-jai-en-marre"
 title: "J’ai en marre"
+date: "2017-03-20"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

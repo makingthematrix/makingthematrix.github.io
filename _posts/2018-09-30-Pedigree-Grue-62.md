@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-09-30-pedigree-grue-62"
 title: "pedigree, grue (62)"
+date: "2018-09-30"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

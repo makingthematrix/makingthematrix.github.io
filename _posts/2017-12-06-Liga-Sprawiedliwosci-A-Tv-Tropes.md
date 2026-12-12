@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2017-12-06-liga-sprawiedliwosci-a-tv-tropes"
 title: "Liga Sprawiedliwości a TV Tropes"
+date: "2017-12-06"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

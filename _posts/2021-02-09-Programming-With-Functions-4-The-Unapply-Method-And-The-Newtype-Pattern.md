@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-02-09-programming-with-functions-4-the-unapply-method-and-the-newtype-pattern"
 title: "Programming with Functions #4: „unapply” and the newtype pattern"
+date: "2021-02-09"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

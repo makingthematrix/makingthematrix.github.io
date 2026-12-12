@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2018-11-28-annonces-paroissiales"
 title: "Annonces paroissiales"
+date: "2018-11-28"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

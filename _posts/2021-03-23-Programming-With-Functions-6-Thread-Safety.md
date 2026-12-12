@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2021-03-23-programming-with-functions-6-thread-safety"
 title: "Programming with Functions #6 — Thread safety"
+date: "2021-03-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["programming"]
 language: "English"

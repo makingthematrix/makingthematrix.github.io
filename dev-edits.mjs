@@ -38,7 +38,7 @@ async function main() {
   const variants = title => write('content/blog-variants.json', JSON.stringify([
     { tags: [], title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
-  const post = (published, title = 'Test article', body = 'Live article body.') => write('_posts/2026-03-01-test-article.md', `---\ntitle: ${title}\npublished: ${published}\n---\n\n${body}\n`)
+  const post = (published, title = 'Test article', body = 'Live article body.') => write('_posts/2026-03-01-test-article.md', `---\nid: "2026-03-01-test-article"\ndate: "2026-03-01"\nauthor: "maciej-gorywoda"\ntitle: ${title}\npublished: ${published}\n---\n\n${body}\n`)
   const pages = { home: '/', about: '/about/' }
   for (const page of Object.keys(pages)) intro(page, `Initial ${page}`)
   variants('Initial blog')

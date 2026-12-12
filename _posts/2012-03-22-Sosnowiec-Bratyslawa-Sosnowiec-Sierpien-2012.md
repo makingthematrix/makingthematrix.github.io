@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-03-22-sosnowiec-bratyslawa-sosnowiec-sierpien-2012"
 title: "Sosnowiec – Bratysława – Sosnowiec, sierpień 2012"
+date: "2012-03-22"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

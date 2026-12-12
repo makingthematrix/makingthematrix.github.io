@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2012-05-12-moim-kolorem-bedzie-czerwien"
 title: "Moim kolorem będzie czerwień"
+date: "2012-05-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

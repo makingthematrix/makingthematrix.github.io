@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2011-12-23-algorytmy-ewolucyjne-przyklad-1"
 title: "Ewolucja chromosomów reprezentujących pierwszych osiem linijek poematu \"Mythopoeia\" J. R. R. Tolkiena"
+date: "2011-12-23"
+author: "maciej-gorywoda"
 published: true
 tags: ["other"]
 language: "Polish"

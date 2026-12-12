@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-05-12-francuskijestsexy"
 title: "#FrancuskiJestSexy"
+date: "2016-05-12"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"

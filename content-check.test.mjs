@@ -4,6 +4,7 @@ import { mkdirSync, mkdtempSync, readFileSync, readdirSync, renameSync, rmSync, 
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import test from 'node:test'
+import { postAuthor, postFilenameParts } from './post-inputs.mjs'
 import { preparePosts } from './site-inputs.mjs'
 
 function fixture(t) {
@@ -20,7 +21,11 @@ function fixture(t) {
 }
 
 function post(root, name, metadata) {
-  writeFileSync(join(root, '_posts', `${name}.md`), `---\n${metadata}\n---\nPRIVATE_FIXTURE_BODY`)
+  const { date, slug } = postFilenameParts(`${name}.md`)
+  const identity = /^published: true(?:\r?\n|$)/.test(metadata)
+    ? `\nid: ${JSON.stringify(`${date}-${slug}`)}\ndate: ${JSON.stringify(date)}\nauthor: ${JSON.stringify(postAuthor)}`
+    : ''
+  writeFileSync(join(root, '_posts', `${name}.md`), `---\n${metadata}${identity}\n---\nPRIVATE_FIXTURE_BODY`)
 }
 
 function check(root, status) {
@@ -133,6 +138,45 @@ test('identifies a duplicate recognized field by its second key line without exp
   const root = fixture(t)
   post(root, '2026-1-1-draft', 'key: &key published\npublished: false\n*key : PRIVATE_FIXTURE_VALUE')
   assert.match(check(root, 1), /Duplicate post metadata field published \(line 4\)/)
+})
+
+test('a selected post needs id, date and author fields that match its filename', t => {
+  const root = fixture(t)
+  const raw = (name, metadata) => writeFileSync(join(root, '_posts', `${name}.md`), `---\n${metadata}\n---\nArticle.`)
+  const fields = id => `published: true\ntitle: Article\nid: ${JSON.stringify(id)}\ndate: "2026-04-01"\nauthor: "maciej-gorywoda"`
+  raw('2026-4-1-sample', 'published: true\ntitle: Article')
+  assert.match(check(root, 1), /ERROR +_posts\/2026-4-1-sample\.md → Expected post id "2026-04-01-sample" \(the filename stem\) in 2026-4-1-sample\.md/)
+  raw('2026-4-1-sample', fields('2026-04-01-other'))
+  assert.match(check(root, 1), /ERROR +_posts\/2026-4-1-sample\.md → Expected post id "2026-04-01-sample" \(the filename stem\) in 2026-4-1-sample\.md/)
+  raw('2026-4-1-sample', 'published: true\ntitle: Article\nid: "2026-04-01-sample"\nauthor: "maciej-gorywoda"')
+  assert.match(check(root, 1), /ERROR +_posts\/2026-4-1-sample\.md → Expected post date "2026-04-01" \(the filename date\) in 2026-4-1-sample\.md/)
+  raw('2026-4-1-sample', 'published: true\ntitle: Article\nid: "2026-04-01-sample"\ndate: "2026-04-02"\nauthor: "maciej-gorywoda"')
+  assert.match(check(root, 1), /ERROR +_posts\/2026-4-1-sample\.md → Expected post date "2026-04-01" \(the filename date\) in 2026-4-1-sample\.md/)
+  raw('2026-4-1-sample', 'published: true\ntitle: Article\nid: "2026-04-01-sample"\ndate: "2026-04-01"\nauthor: ""')
+  assert.match(check(root, 1), /ERROR +_posts\/2026-4-1-sample\.md → Missing post author: 2026-4-1-sample\.md/)
+  raw('2026-4-1-sample', fields('2026-04-01-sample'))
+  assert.match(check(root, 0), /1 post selected · 0 drafts · 0 warnings · 0 errors/)
+})
+
+test('specialized field guides are discovered and validated like the default', t => {
+  const root = fixture(t)
+  const guide = source => writeFileSync(join(root, 'content/field-guide-writing.md'), source)
+  guide('---\ntags: [writing]\n---\n1. **Label**\n   Description\n')
+  const found = check(root, 0)
+  assert.match(found, /OK +content\/field-guide-writing\.md → 1 entry for tags \[writing\] on Docs home, About, blog index and articles/)
+  assert.match(found, /2 introductions · 1 variant file · 2 directories · 0 posts selected · 0 drafts · 0 warnings · 0 errors\n/)
+  rmSync(join(root, 'content/field-guide.md'))
+  const missing = check(root, 1)
+  assert.match(missing, /ERROR +content\/field-guide\.md → missing required source; intended for Docs home, About, blog index and articles/)
+  for (const [source, issue] of [
+    ['---\ntags: [other]\n---\n1. **Label**\n   Description\n', /the filename must end with the tags joined by a hyphen \(content\/field-guide-other\.md\)/],
+    ['1. **Label**\n   Description\n', /expected a "tags" header before the guide list/],
+    ['---\ntags: []\n---\n1. **Label**\n   Description\n', /"tags" must be an array of non-empty strings/],
+  ]) {
+    writeFileSync(join(root, 'content/field-guide.md'), '- **Label**\n  Description\n')
+    guide(source)
+    assert.match(check(root, 1), new RegExp(`ERROR +content/field-guide-writing\\.md → ${issue.source}; intended for Docs home, About, blog index and articles`))
+  }
 })
 
 test('warns for actual key conversions before alias failures and in fallback mappings', t => {

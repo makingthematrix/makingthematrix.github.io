@@ -1,6 +1,9 @@
 ---
 layout: post
+id: "2016-08-25-vouer-echec-cellule-de-degrisement-26"
 title: "vouer, échec, cellule de dégrisement (26)"
+date: "2016-08-25"
+author: "maciej-gorywoda"
 published: true
 tags: ["francuski"]
 language: "Polish"
