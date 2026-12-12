@@ -6,7 +6,7 @@ useHead({ title: 'About' })
 
 <template>
   <FieldGuidePage>
-    <p class="overline">Makingthematrix / About</p>
+    <p class="overline"><NuxtLink class="quiet" to="/">home</NuxtLink> / about</p>
     <PageIntro :copy="copy" />
   </FieldGuidePage>
 </template>
