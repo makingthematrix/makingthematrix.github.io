@@ -19,11 +19,6 @@ const identity = name => {
   return `id: ${JSON.stringify(`${date}-${slug}`)}\ndate: ${JSON.stringify(date)}\nauthor: ${JSON.stringify(postAuthor)}`
 }
 
-test('the checked-in field guide is a valid non-empty list', () => {
-  const text = readFileSync(new URL('./content/field-guide.md', import.meta.url), 'utf8')
-  assert.ok(parseFieldGuide(text).length > 0)
-})
-
 test('a specialized field guide declares its tags in a header that matches its filename', () => {
   const list = '1. **Label**\n   Description\n'
   const parsed = guide => parseTaggedFieldGuide(guide, 'content/field-guide-francuski.md')
@@ -255,14 +250,14 @@ test('synthetic fixtures do not import working-tree post media', t => {
   assert.ok(!readdirSync(join(dir, 'assets')).some(name => name.toLowerCase() === 'posts'))
 })
 
-test('synthetic fixtures reject links in writable app and content inputs', async t => {
+test('synthetic fixtures reject links in writable app inputs', async t => {
   const source = siteFixture(t)
   const helper = join(source, 'site-fixture.mjs')
   copyFileSync(new URL('./site-fixture.mjs', import.meta.url), helper)
   const { populateSiteFixture: populate } = await import(pathToFileURL(helper))
   const original = join(source, 'original.txt')
   writeFileSync(original, 'untouched')
-  for (const file of ['app/pages/index.vue', 'content/pages/about.md']) {
+  for (const file of ['app/pages/index.vue']) {
     const input = join(source, file)
     rmSync(input)
     symlinkSync(original, input)
@@ -273,6 +268,12 @@ test('synthetic fixtures reject links in writable app and content inputs', async
     writeFileSync(input, 'independent')
   }
   assert.equal(readFileSync(original, 'utf8'), 'untouched')
+})
+
+test('synthetic fixtures generate their own content instead of copying the working tree', t => {
+  const dir = siteFixture(t)
+  assert.deepEqual(readdirSync(join(dir, 'content')).sort(), ['blog-variants.json', 'field-guide.md', 'pages'])
+  assert.deepEqual(readdirSync(join(dir, 'content/pages')).sort(), ['Pozegnanie-Slonca-Ksiazka.md', 'about.md', 'home.md'])
 })
 
 test('media folder spelling must match the lowercase slug, regardless of filesystem', t => {
@@ -341,9 +342,9 @@ test('page Markdown edits change the corresponding introductions without creatin
   assert.equal(result.status, 0, result.log)
   for (const [page, route] of Object.entries(routes)) {
     const html = readFileSync(join(dir, '.output/public', route), 'utf8')
-    assert.equal((html.match(/<h1\b/g) ?? []).length, page === 'home' ? 0 : 1, route)
+    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, route)
     assert.equal((html.match(/<p class="intro"/g) ?? []).length, 1, route)
-    if (page !== 'home') assert.ok(html.includes(`<h1>Revised <em>${page}</em> title</h1>`), route)
+    assert.ok(html.includes(page === 'home' ? '<h1>making the matrix</h1>' : `<h1>Revised <em>${page}</em> title</h1>`), route)
     assert.ok(html.includes(`<p class="intro">The <strong>${page}</strong> introduction.</p>`), route)
     if (page === 'blog') assert.match(html, /No posts published yet\./)
   }
@@ -448,6 +449,13 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   writeFileSync(join(dir, 'content/field-guide-francuski.md'), '---\ntags: [francuski]\n---\n1. **Lion directory**\n   A specialized guide for the French articles\n')
   writeFileSync(join(dir, 'content/field-guide-archeologia.md'), '---\ntags: [archeologia]\n---\n1. **Sun directory**\n   A specialized guide for the archaeology articles\n')
   writeFileSync(join(dir, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka\n\nBody copy of the book page.\n')
+  const variants = [
+    { tags: [], title: 'Fixture blog', description: 'The fixture blog introduction.', previewDescription: 'Fixture preview tagline.', avatar: 'avatar_<width>.png', name: 'Fixture site', href: '/', default: true },
+    { tags: ['archeologia'], title: 'Sun blog', description: 'Sun blog introduction.', avatar: 'sun-fixture_1200.jpg', name: 'Sun name', default: false },
+    { tags: ['francuski'], title: 'Lion blog', description: 'Lion blog introduction.', avatar: 'lion-fixture_1200.jpg', name: 'Lion name', default: false },
+  ]
+  writeFileSync(join(dir, 'content/blog-variants.json'), JSON.stringify(variants))
+  for (const file of ['sun-fixture_1200.jpg', 'lion-fixture_1200.jpg']) writeFileSync(join(dir, 'assets/avatars', file), `<!-- ${file} fixture avatar -->`)
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -479,14 +487,12 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }
   assert.ok(!existsSync(join(output, 'signals3/SPEC.md')))
-  const [defaultVariant] = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).filter(entry => entry.default)
-  const variant = JSON.parse(readFileSync(join(dir, 'content/blog-variants.json'), 'utf8')).find(entry => entry.tags.length === 1 && entry.tags[0] === 'archeologia')
+  const [defaultVariant, variant] = variants
   const sunArticle = readFileSync(join(output, 'blog/sun/index.html'), 'utf8')
   const sunHome = elements(htmlNodes(sunArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
   assert.equal(text(sunHome).trim(), variant.name)
   assert.equal(attr(sunHome, 'href'), '/blog/?tag=archeologia')
-  const sunPicture = elements(sunHome).find(n => n.tagName === 'picture')
-  assert.equal(attr(elements(sunPicture).find(n => n.tagName === 'img'), 'src'), '/avatars/cup_40.png')
+  assert.equal(attr(elements(sunHome).find(n => n.tagName === 'img'), 'src'), '/avatars/sun-fixture_1200.jpg')
   const lionArticle = readFileSync(join(output, 'blog/lion/index.html'), 'utf8')
   const lionHome = elements(htmlNodes(lionArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
   assert.equal(attr(lionHome, 'href'), '/blog/?tag=francuski')
@@ -506,7 +512,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.deepEqual(articleNav('blog/arch-newest/index.html'), ['<- Previous:/blog/sun/'])
   assert.equal(articleNav('blog/newer/index.html'), null)
   assert.equal(articleNav('blog/lion/index.html'), null)
-  for (const file of ['cup_40.png', 'cup_80.png', 'cup_100.png', 'cup_200.png', 'cup_400.png', 'cup_800.png', 'cup_1200.png'])
+  for (const file of ['avatar_40.png', 'avatar_1200.png', 'sun-fixture_1200.jpg', 'lion-fixture_1200.jpg'])
     assert.deepEqual(readFileSync(join(output, 'avatars', file)), readFileSync(join(dir, 'assets/avatars', file)))
   const iconHref = file => {
     const link = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'link' && attr(n, 'rel') === 'icon')
@@ -514,8 +520,8 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html'])
     assert.equal(iconHref(file), '/avatars/avatar_40.png', file)
-  assert.equal(iconHref('blog/sun/index.html'), '/avatars/cup_40.png')
-  assert.equal(iconHref('blog/lion/index.html'), '/avatars/fleur-de-lis_40.png')
+  assert.equal(iconHref('blog/sun/index.html'), '/avatars/sun-fixture_1200.jpg')
+  assert.equal(iconHref('blog/lion/index.html'), '/avatars/lion-fixture_1200.jpg')
   const origin = 'https://makingthematrix.github.io'
   const tagline = defaultVariant.previewDescription
   const metaContents = (file, key) =>
@@ -523,7 +529,7 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
       .filter(n => n.tagName === 'meta' && (attr(n, 'property') === key || attr(n, 'name') === key))
       .map(n => attr(n, 'content'))
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', '404.html']) {
-    assert.deepEqual(metaContents(file, 'og:title'), [defaultVariant.name], file)
+    assert.deepEqual(metaContents(file, 'og:title'), [file === 'blog/index.html' ? defaultVariant.title : defaultVariant.name], file)
     assert.deepEqual(metaContents(file, 'og:description'), [tagline], file)
     assert.deepEqual(metaContents(file, 'og:image'), [`${origin}/avatars/avatar_1200.png`], file)
     assert.deepEqual(metaContents(file, 'og:image:type'), ['image/png'], file)
@@ -533,7 +539,6 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.deepEqual(metaContents(file, 'og:site_name'), [defaultVariant.name], file)
     assert.deepEqual(metaContents(file, 'twitter:card'), ['summary'], file)
   }
-  assert.deepEqual(metaContents('blog/index.html', 'og:title'), [defaultVariant.title], 'blog/index.html')
   assert.deepEqual(metaContents('index.html', 'og:url'), [`${origin}/`], 'index.html')
   assert.deepEqual(metaContents('about/index.html', 'og:url'), [`${origin}/about/`], 'about/index.html')
   assert.deepEqual(metaContents('blog/index.html', 'og:url'), [`${origin}/blog/`], 'blog/index.html')
@@ -545,9 +550,8 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.deepEqual(metaContents('blog/sun/index.html', 'og:title'), ['Sun article'], 'blog/sun/index.html')
   assert.deepEqual(metaContents('blog/sun/index.html', 'og:type'), ['article'], 'blog/sun/index.html')
   assert.deepEqual(metaContents('blog/sun/index.html', 'og:description'), [variant.description], 'blog/sun/index.html')
-  assert.deepEqual(metaContents('blog/sun/index.html', 'og:image'), [`${origin}/avatars/cup_1200.png`], 'blog/sun/index.html')
-  assert.deepEqual(metaContents('blog/lion/index.html', 'og:image'), [`${origin}/avatars/fleur-de-lis_400.png`], 'blog/lion/index.html')
-  assert.deepEqual(metaContents('blog/lion/index.html', 'og:image:width'), ['400'], 'blog/lion/index.html')
+  assert.deepEqual(metaContents('blog/sun/index.html', 'og:image'), [`${origin}/avatars/sun-fixture_1200.jpg`], 'blog/sun/index.html')
+  assert.deepEqual(metaContents('blog/lion/index.html', 'og:image'), [`${origin}/avatars/lion-fixture_1200.jpg`], 'blog/lion/index.html')
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', 'blog/newer/index.html', '404.html']) {
     const header = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'header')
     const home = elements(header).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))

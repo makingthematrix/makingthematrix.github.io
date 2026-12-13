@@ -6,7 +6,7 @@ useHead({ title: 'Pozegnanie Słońca (książka)' })
 
 <template>
   <FieldGuidePage>
-    <p class="overline"><NuxtLink class="quiet" to="/">home</NuxtLink> / pozegnanie-slonca-ksiazka</p>
+    <p class="overline"><NuxtLink class="quiet" to="/">home</NuxtLink> / farewell to the sun</p>
     <h1 v-html="copy.headingHtml" />
     <template #body>
       <div v-html="copy.bodyHtml" />

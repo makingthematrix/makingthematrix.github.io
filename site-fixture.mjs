@@ -24,10 +24,23 @@ export function copyNuxtProject(dir, { copyPostMedia = true } = {}) {
   }
 }
 
+const fixtureContent = () => [
+  ['content/pages/home.md', '# Home\n\nFixture homepage introduction.\n'],
+  ['content/pages/about.md', '# About\n\nFixture about introduction.\n'],
+  ['content/pages/Pozegnanie-Slonca-Ksiazka.md', '# Ksiazka\n\nFixture book page body.\n'],
+  ['content/field-guide.md', '1. **[Journal](/blog/)**\n   Fixture guide entry\n'],
+  ['content/blog-variants.json', JSON.stringify([
+    { tags: [], title: 'Fixture blog', description: 'The fixture blog introduction.', avatar: 'avatar_<width>.png', name: 'fixture site', href: '/', default: true },
+  ])],
+]
+
 export function populateSiteFixture(dir, { copyContent = true } = {}) {
   copyNuxtProject(dir, { copyPostMedia: false })
   mkdirSync(join(dir, '_posts'), { recursive: true })
-  if (copyContent) cpSync(join(import.meta.dirname, 'content'), join(dir, 'content'), { recursive: true, filter: independentInput })
+  if (copyContent) {
+    mkdirSync(join(dir, 'content/pages'), { recursive: true })
+    for (const [file, data] of fixtureContent()) writeFileSync(join(dir, file), data)
+  }
   for (const [path, name, data] of [['signals3', 'index.html', 'API docs'], ['signals3', 'SPEC.md', 'Internal docs'], ['fxcalculator', 'privacyPolicy.html', 'App policy'], ['.well-known', 'atproto-did', 'did:example:test\n']]) {
     mkdirSync(join(dir, path), { recursive: true })
     writeFileSync(join(dir, path, name), data)

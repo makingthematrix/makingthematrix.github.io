@@ -25,7 +25,7 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 
 ## Where Markdown appears on the website
 
-- [`content/pages/home.md`](content/pages/home.md) — Heading and introduction on the default Docs homepage (`/`). The optional alternative layouts keep their own copy.
+- [`content/pages/home.md`](content/pages/home.md) — Introduction on the default Docs homepage (`/`); the visible heading is the fixed site title “making the matrix”, shown only on wide screens. The optional alternative layouts keep their own copy.
 - [`content/blog-variants.json`](content/blog-variants.json) — The title, description, header avatar, header name and header link of the blog listing at `/blog/`. One entry is the default; another entry applies when the tags actively filtering the posts equal its `tags` set exactly. On an article page the header avatar, name and link come from the entry whose `tags` set equals that post's `tags` set, resolved at build time so the prerendered article carries it without JavaScript; a post matching no entry keeps the default header. Title and description render as inline Markdown. This file is not an article.
 - [`content/pages/about.md`](content/pages/about.md) — Heading and introduction on the About page (`/about/`).
 - [`content/pages/Pozegnanie-Slonca-Ksiazka.md`](content/pages/Pozegnanie-Slonca-Ksiazka.md) — The book page at `/Pozegnanie-Slonca-Ksiazka`: a level-one heading plus any Markdown content after it, rendered under the shared field-guide layout with the default guide. A full page, not a one-paragraph introduction; the route is fixed, so this file never adds or moves addresses.
@@ -77,6 +77,8 @@ Everything in this section is for the maintainer of the site, not for the human 
 | `npm run lint` | Checks the site's JavaScript and TypeScript for likely mistakes without building or modifying files. |
 | `npm test` | Tests the site, Markdown checker and finished-site verifier with disposable fixtures. |
 
+The disposable fixtures generate their own synthetic Markdown and configuration instead of importing your working-tree pages, guides, variants or posts: site content changes often, so tests never assert on it. Whether the real content is valid is `content:check`'s job, not the test suite's.
+
 For both post commands, `--tags` accepts comma-separated tag names (new or existing), and `--language` takes one language name. Each flag is optional: omitting it leaves that field out of the draft header.
 
 ### Checking Markdown edits
@@ -85,13 +87,18 @@ For both post commands, `--tags` accepts comma-separated tag names (new or exist
 
 ### Writing with a live preview
 
-`npm run dev` starts a local site; open the address it prints. Editing a post refreshes the blog; there is no need to edit TypeScript.
+`npm run dev` starts a local site; open the address it prints. Editing a post refreshes the blog; there is no need to edit TypeScript. The dev server holds Nuxt Content's database (`.data/content/contents.sqlite`) for the whole checkout, so run only one dev server per checkout.
+
+Two situations call for restarting the server rather than debugging it:
+
+- **`database is locked` on every request, or on startup.** An older `nuxt dev` process — possibly from a previous session, possibly no longer listening on any port — still holds the database lock. Look for leftover Nuxt processes (`ps aux | grep nuxt`), stop them all, and start one clean server. A server that returns this error never recovers on its own.
+- **After changing what the build reads at startup.** `copy-sources.mjs`, `nuxt.config.ts` and the page components' Markdown imports are wired once at startup; after editing them (or pulling changes that touch them), restart the dev server so new copy sources, watch entries and routes appear.
 
 ### Verifying the finished site
 
 Run `npm run site:verify` before publishing. This is the same command the GitHub Pages workflow runs before uploading `.output/public`. It builds once with Nuxt’s `github_pages` preset and serves those exact files on a temporary localhost port. It checks local links and HTML anchors, the blog listing and article addresses against published Markdown, the real 404 page, and the names and bytes of the copied Scaladoc, privacy policy, and Bluesky verification files. A failure names the affected route or file and exits nonzero. It stops the server automatically and never deploys. External links, JavaScript behavior, and links *within* upstream Scaladoc are not crawled.
 
-If another Nuxt process is using the same checkout — a running `npm run dev`, or a second build — the build step can stop early with `database is locked`, because Nuxt Content's database is held by the other process. That failure says nothing about your site: stop the other process, or wait for it to finish, and run the check again.
+If another Nuxt process is using the same checkout — a running `npm run dev`, or a second build — the build step can stop early with `database is locked`, because Nuxt Content's database (`.data/content/contents.sqlite`) is held by the other process. That failure says nothing about your site. The reliable procedure: stop the dev server before running `npm run site:verify` and start it again afterwards; waiting for the lock to clear on its own is unreliable, because a live dev server re-takes the database whenever watched files change.
 
 Use the finished-site preview to check what a visitor would receive, including an actual 404 response for an unknown address rather than a successful response showing the homepage. Check links and post order, use a disposable set of posts to check the empty blog, and verify that neither draft pages nor draft text appear in the output. Compare the copied Scaladoc, policy, and verification file with their sources at the expected public paths.
 
