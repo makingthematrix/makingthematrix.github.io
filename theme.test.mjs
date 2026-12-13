@@ -18,7 +18,7 @@ async function checkTheme(page, dark) {
   if (dark) {
     assert.equal(await color(page, 'header', 'backgroundColor'), 'rgb(0, 0, 0)')
     assert.equal(await color(page, 'html', 'backgroundColor'), 'rgb(32, 33, 36)')
-    assert.equal(await color(page, 'main h1', 'color'), 'rgb(255, 255, 255)')
+    assert.equal(await color(page, 'main', 'color'), 'rgb(255, 255, 255)')
   }
 }
 

@@ -27,13 +27,13 @@ function exactSource(root, file) {
 
 function inspectCopy(root) {
   return sourcesForReport(root).map(({ file, kind, destination, parse }) => {
-    const group = kind === 'intro' ? 'Page introductions' : kind === 'variants' ? 'Blog variants' : 'Shared directory'
+    const group = kind === 'intro' ? 'Page introductions' : kind === 'page' ? 'Static pages' : kind === 'variants' ? 'Blog variants' : 'Shared directory'
     try {
       const source = exactSource(root, file)
       if (!source) throw new Error('missing required source')
       if (!statSync(source).isFile()) throw new Error('expected a regular file')
       const value = parse(readFileSync(source, 'utf8'), file)
-      const detail = kind === 'intro' ? destination
+      const detail = kind === 'intro' || kind === 'page' ? destination
         : kind === 'variants' ? `${counted(value.length, 'variant')} for ${destination}`
         : kind === 'tagged-guide' ? `${counted(value.entries.length, 'entry', 'entries')} for tags [${value.tags.join(', ')}] on ${destination}`
         : `${counted(value.length, 'entry', 'entries')} on ${destination}`
@@ -122,7 +122,7 @@ function report(rows) {
   }
   const count = (status, group) => rows.filter(row => row.status === status && (!group || row.group === group)).length
   const errors = count('ERROR')
-  const summary = [counted(count('OK', 'Page introductions'), 'introduction'), counted(count('OK', 'Blog variants'), 'variant file'), counted(count('OK', 'Shared directory'), 'directory', 'directories'), `${counted(count('SELECTED'), 'post')} selected`, counted(count('DRAFT'), 'draft')]
+  const summary = [counted(count('OK', 'Page introductions'), 'introduction'), counted(count('OK', 'Static pages'), 'static page'), counted(count('OK', 'Blog variants'), 'variant file'), counted(count('OK', 'Shared directory'), 'directory', 'directories'), `${counted(count('SELECTED'), 'post')} selected`, counted(count('DRAFT'), 'draft')]
   if (count('SKIPPED')) summary.push(`${count('SKIPPED')} otherwise not selected`)
   summary.push(counted(count('WARN'), 'warning'), counted(errors, 'error'))
   console.log(`\n${summary.join(' · ')}`)

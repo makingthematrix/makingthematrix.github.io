@@ -341,9 +341,9 @@ test('page Markdown edits change the corresponding introductions without creatin
   assert.equal(result.status, 0, result.log)
   for (const [page, route] of Object.entries(routes)) {
     const html = readFileSync(join(dir, '.output/public', route), 'utf8')
-    assert.equal((html.match(/<h1\b/g) ?? []).length, 1, route)
+    assert.equal((html.match(/<h1\b/g) ?? []).length, page === 'home' ? 0 : 1, route)
     assert.equal((html.match(/<p class="intro"/g) ?? []).length, 1, route)
-    assert.ok(html.includes(`<h1>Revised <em>${page}</em> title</h1>`), route)
+    if (page !== 'home') assert.ok(html.includes(`<h1>Revised <em>${page}</em> title</h1>`), route)
     assert.ok(html.includes(`<p class="intro">The <strong>${page}</strong> introduction.</p>`), route)
     if (page === 'blog') assert.match(html, /No posts published yet\./)
   }
@@ -444,7 +444,10 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), `---\ntitle: Lion article\npublished: true\ntags: [francuski]\nlanguage: Polish\n${identity('2026-9-1-lion.md')}\n---\nFrench body`)
   writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), `---\ntitle: Old archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-8-1-arch-old.md')}\n---\nOlder archaeology body`)
   writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), `---\ntitle: New archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-12-1-arch-newest.md')}\n---\nNewer archaeology body`)
+  writeFileSync(join(dir, 'content/field-guide.md'), '1. **[Book](/Pozegnanie-Slonca-Ksiazka)**\n   The book page\n2. **[Journal](/blog/)**\n   The articles\n')
   writeFileSync(join(dir, 'content/field-guide-francuski.md'), '---\ntags: [francuski]\n---\n1. **Lion directory**\n   A specialized guide for the French articles\n')
+  writeFileSync(join(dir, 'content/field-guide-archeologia.md'), '---\ntags: [archeologia]\n---\n1. **Sun directory**\n   A specialized guide for the archaeology articles\n')
+  writeFileSync(join(dir, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka\n\nBody copy of the book page.\n')
   generate()
   function verifyNoPrivateText(pattern) {
     for (const file of readdirSync(output, { recursive: true, withFileTypes: true })) {
@@ -468,6 +471,10 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.match(article, /<article[^>]*field-guide/)
   assert.match(article, /<aside[^>]*aria-label="Site directory"/)
   assert.match(article, /<time[^>]*datetime="2026-11-01"/)
+  const book = readFileSync(join(output, 'Pozegnanie-Slonca-Ksiazka/index.html'), 'utf8')
+  assert.match(book, /<h1>Ksiazka<\/h1>/)
+  assert.match(book, /Body copy of the book page\./)
+  assert.match(book, /href="\/Pozegnanie-Slonca-Ksiazka"/)
   for (const path of ['signals3/index.html', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }
@@ -489,10 +496,11 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   const guideAside = slug => readFileSync(join(output, 'blog', slug, 'index.html'), 'utf8').match(/<aside\b[^>]*>[\s\S]*?<\/aside>/)?.[0]
   assert.match(guideAside('lion'), /Lion directory/)
-  assert.doesNotMatch(guideAside('lion'), /Pożegnanie Słońca/)
-  assert.match(guideAside('sun'), /Pożegnanie Słońca/)
+  assert.doesNotMatch(guideAside('lion'), /Sun directory/)
+  assert.match(guideAside('sun'), /Sun directory/)
   assert.doesNotMatch(guideAside('sun'), /Lion directory/)
   assert.doesNotMatch(guideAside('newer'), /Lion directory/)
+  assert.doesNotMatch(guideAside('newer'), /Sun directory/)
   assert.deepEqual(articleNav('blog/sun/index.html'), ['<- Previous:/blog/arch-old/', 'Next ->:/blog/arch-newest/'])
   assert.deepEqual(articleNav('blog/arch-old/index.html'), ['Next ->:/blog/sun/'])
   assert.deepEqual(articleNav('blog/arch-newest/index.html'), ['<- Previous:/blog/sun/'])

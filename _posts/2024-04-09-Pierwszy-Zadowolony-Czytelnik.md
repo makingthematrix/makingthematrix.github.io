@@ -5,7 +5,7 @@ title: "Pierwszy zadowolony czytelnik"
 date: "2024-04-09"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+tags: ["pozegnanie-slonca"]
 language: "Polish"
 ---
 

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseBlogVariants } from './blog-variants.mjs'
 import { parseFieldGuide, parseTaggedFieldGuide } from './field-guide.mjs'
-import { parsePageIntro } from './page-intro.mjs'
+import { parsePageIntro, parsePageBody } from './page-intro.mjs'
 
 const assetFiles = () => readdirSync(new URL('./assets/avatars', import.meta.url), { withFileTypes: true })
   .filter(entry => entry.isFile()).map(entry => entry.name)
@@ -11,10 +11,12 @@ const assetFiles = () => readdirSync(new URL('./assets/avatars', import.meta.url
 export { assetFiles }
 
 const introduction = (file, destination) => ({ file, destination, kind: 'intro', parse: parsePageIntro })
+const page = (file, destination) => ({ file, destination, kind: 'page', parse: parsePageBody })
 
 export const fixedCopySources = [
   introduction('content/pages/home.md', '/ (Docs homepage only)'),
   introduction('content/pages/about.md', '/about/'),
+  page('content/pages/Pozegnanie-Slonca-Ksiazka.md', '/Pozegnanie-Slonca-Ksiazka'),
   {
     file: 'content/blog-variants.json',
     destination: '/blog/ (title, description and header)',

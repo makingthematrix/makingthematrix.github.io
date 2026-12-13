@@ -19,10 +19,18 @@
   },
   {
     "tags": ["archeologia"],
-    "title": "Pożegnanie Słońca",
+    "title": "Pożegnanie Słońca (blog)",
     "description": "Archeologia prehistoryczna i pierwsze cywilizacje",
     "avatar": "cup_<width>.png",
-    "name": "Farewell to the Sun",
+    "name": "Farewell to the Sun (blog)",
+    "default": false
+  },
+  {
+    "tags": ["pozegnanie-slonca"],
+    "title": "Pożegnanie Słońca (książka)",
+    "description": "Opowieść z czasów niewyśnionych",
+    "avatar": "cup_<width>.png",
+    "name": "Farewell to the Sun (book)",
     "default": false
   }
 ]

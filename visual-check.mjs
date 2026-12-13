@@ -45,7 +45,7 @@ export async function capture(browser, origin, out, name, path, width, layout) {
     const response = await page.goto(origin + path, { waitUntil: 'load', timeout: 30000 })
     if (response?.status() !== 200 || page.url() !== origin + path) throw new Error(`Expected ${path}, got ${page.url()} (HTTP ${response?.status()})`)
     await page.evaluate(() => document.fonts.ready.then(() => true))
-    if (!await page.locator('main h1').first().isVisible()) issues.add('No visible main heading')
+    if (!await page.locator('main h1, main .intro').first().isVisible()) issues.add('No visible main heading or introduction')
     if (layout && !await page.locator(`main [data-layout="${layout}"]`).isVisible()) issues.add(`Expected the ${layout} homepage`)
     const dimensions = await page.evaluate(() => ({ viewport: document.documentElement.clientWidth, content: document.documentElement.scrollWidth }))
     if (dimensions.content > dimensions.viewport) issues.add(`Horizontal overflow: ${dimensions.content}px of content in ${dimensions.viewport}px`)

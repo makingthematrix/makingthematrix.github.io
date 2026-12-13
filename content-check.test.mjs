@@ -13,6 +13,7 @@ function fixture(t) {
   mkdirSync(join(root, '_posts'))
   mkdirSync(join(root, 'content/pages'), { recursive: true })
   for (const page of ['home', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
+  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka\n\nBody copy.')
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
     { tags: [], title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
@@ -55,6 +56,7 @@ test('checks current Markdown without creating, updating or pruning files', t =>
   assert.match(first, /home\.md → \/ \(Docs homepage only\)/)
   assert.match(first, /blog-variants\.json → 1 variant for \/blog\/ \(title, description and header\)/)
   assert.match(first, /about\.md → \/about\//)
+  assert.match(first, /Pozegnanie-Slonca-Ksiazka\.md → \/Pozegnanie-Slonca-Ksiazka/)
   assert.match(first, /1 entry on Docs home, About, blog index and articles/)
   assert.match(first, /0 posts selected · 1 draft · 0 warnings · 0 errors/)
   for (const dir of ['.site/posts', '.nuxt', '.output/public']) {
@@ -104,6 +106,15 @@ test('one invalid source fails the check even without any warnings', t => {
   assert.match(result, /0 warnings · 1 error\n/)
 })
 
+test('static pages need a level-one heading and body content', t => {
+  const root = fixture(t)
+  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), 'No heading')
+  const headingless = check(root, 1)
+  assert.match(headingless, /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → expected the content to start with a level-one heading; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → expected content after the level-one heading; intended for \/Pozegnanie-Slonca-Ksiazka/)
+})
+
 test('reports an invalid blog variants file without building', t => {
   const root = fixture(t)
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
@@ -112,7 +123,7 @@ test('reports an invalid blog variants file without building', t => {
   ]))
   const result = check(root, 1)
   assert.match(result, /ERROR +content\/blog-variants\.json → entry 2: "avatar" names no file in assets\/avatars\/ \(found "ghost\.png"\); intended for \/blog\/ \(title, description and header\)/)
-  assert.match(result, /2 introductions · 0 variant files · 1 directory · 0 posts selected · 0 drafts · 0 warnings · 1 error\n/)
+  assert.match(result, /2 introductions · 1 static page · 0 variant files · 1 directory · 0 posts selected · 0 drafts · 0 warnings · 1 error\n/)
 })
 
 test('reports stringified YAML keys once per post without printing the keys', t => {
@@ -164,7 +175,7 @@ test('specialized field guides are discovered and validated like the default', t
   guide('---\ntags: [writing]\n---\n1. **Label**\n   Description\n')
   const found = check(root, 0)
   assert.match(found, /OK +content\/field-guide-writing\.md → 1 entry for tags \[writing\] on Docs home, About, blog index and articles/)
-  assert.match(found, /2 introductions · 1 variant file · 2 directories · 0 posts selected · 0 drafts · 0 warnings · 0 errors\n/)
+  assert.match(found, /2 introductions · 1 static page · 1 variant file · 2 directories · 0 posts selected · 0 drafts · 0 warnings · 0 errors\n/)
   rmSync(join(root, 'content/field-guide.md'))
   const missing = check(root, 1)
   assert.match(missing, /ERROR +content\/field-guide\.md → missing required source; intended for Docs home, About, blog index and articles/)

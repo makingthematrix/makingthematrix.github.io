@@ -29,7 +29,7 @@ const directory = computed(() => guide.value.entries.map(entry => ({
   ...entry,
   href: /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(entry.href) ? props.writingTo : entry.href,
 })))
-const appRoute = href => href === '/' || /^\/(?:about|blog)(?:\/|$)/.test(href)
+const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksiazka)(?:\/|$)/.test(href)
 </script>
 
 <template>

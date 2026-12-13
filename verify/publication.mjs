@@ -6,7 +6,7 @@ import { filesUnder, isSiteOutput } from './files.mjs'
 import { attr, elements, isLocal, text } from './html.mjs'
 
 const visible = value => value.replace(/[\t\n\f\r ]+/g, ' ').replace(/^ | $/g, '')
-const siteRoutes = ['/', '/about/', `${blogPrefix}/`]
+const siteRoutes = ['/', '/about/', '/Pozegnanie-Slonca-Ksiazka/', `${blogPrefix}/`]
 
 function inListing(node) {
   return node.tagName !== 'aside' && node.tagName !== 'footer'

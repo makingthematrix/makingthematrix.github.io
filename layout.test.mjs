@@ -144,14 +144,16 @@ test('the field-guide pages keep their documented geometry', async t => {
       await t.test('the blog index keeps the listing beside the directory and the two-rem gap', () => {
         for (const width of widths) {
           const g = pages.get('blog').get(width)
-          const gap = g.body.top - g.intro.bottom
-          assert.ok(Math.abs(gap - 2 * g.rem) <= 2, `blog at ${width}px: intro-to-listing gap is ${gap.toFixed(1)}px, expected ${2 * g.rem}px (the compensated intro margin)`)
           if (desktop(width)) {
+            const gap = g.body.top - g.intro.bottom
+            assert.ok(Math.abs(gap - 2 * g.rem) <= 2, `blog at ${width}px: intro-to-listing gap is ${gap.toFixed(1)}px, expected ${2 * g.rem}px (the compensated intro margin)`)
             assert.ok(Math.abs(g.notebook.top - g.lead.top) <= 2, `blog at ${width}px: the directory top is not level with the heading top`)
             assert.ok(g.body.top > g.lead.bottom, `blog at ${width}px: the listing starts inside the heading row`)
             assert.ok(g.body.right <= g.notebook.left - 30, `blog at ${width}px: the listing runs under the directory`)
           } else {
-            assert.ok(g.notebook.top >= g.body.bottom - 2, `blog at ${width}px: the directory is not stacked after the listing`)
+            const gap = g.notebook.top - g.intro.bottom
+            assert.ok(gap >= 2 * g.rem - 2, `blog at ${width}px: the directory crowds the intro (${gap.toFixed(1)}px, less than ${2 * g.rem}px)`)
+            assert.ok(g.body.top >= g.notebook.bottom - 2, `blog at ${width}px: the listing is not stacked after the directory`)
           }
         }
       })

@@ -28,6 +28,7 @@ fxcalculator/, .well-known/ ────────┘ served byte-exact, untou
 - [`content/pages/home.md`](content/pages/home.md) — Heading and introduction on the default Docs homepage (`/`). The optional alternative layouts keep their own copy.
 - [`content/blog-variants.json`](content/blog-variants.json) — The title, description, header avatar, header name and header link of the blog listing at `/blog/`. One entry is the default; another entry applies when the tags actively filtering the posts equal its `tags` set exactly. On an article page the header avatar, name and link come from the entry whose `tags` set equals that post's `tags` set, resolved at build time so the prerendered article carries it without JavaScript; a post matching no entry keeps the default header. Title and description render as inline Markdown. This file is not an article.
 - [`content/pages/about.md`](content/pages/about.md) — Heading and introduction on the About page (`/about/`).
+- [`content/pages/Pozegnanie-Slonca-Ksiazka.md`](content/pages/Pozegnanie-Slonca-Ksiazka.md) — The book page at `/Pozegnanie-Slonca-Ksiazka`: a level-one heading plus any Markdown content after it, rendered under the shared field-guide layout with the default guide. A full page, not a one-paragraph introduction; the route is fixed, so this file never adds or moves addresses.
 - [`content/field-guide*.md`](content/field-guide.md) — Each list item becomes an entry in the **Field guide** box on the default Docs homepage (`/`), the About page (`/about/`), the blog index (`/blog/`), and every published article. `field-guide.md` is the default box; a specialized guide `field-guide-<tags joined by a hyphen>.md` (starting with a `tags` header) replaces it on a page whose `tags` set equals its `tags` set exactly — an article resolves from its own tags at build time, `/blog/` switches with the active tag filter after the page loads, and every other page keeps the default. Editing these files changes the box, not the introductions on those pages.
 - [`_posts/`](_posts/) — Each dated `.md` file marked `published: true` supplies a title and date for the **Published articles** list at `/blog/`, newest first. Every post's front matter carries the identity fields `id` (the lowercase filename stem), `date` and `author`, required once published. The title and Markdown body appear on the article’s own page. For example, [`2026-03-26-Scala-Learning-Roadmap.md`](_posts/2026-03-26-Scala-Learning-Roadmap.md) appears at `/blog/scala-learning-roadmap/`. Unpublished posts appear nowhere on the site.
 
@@ -80,7 +81,7 @@ For both post commands, `--tags` accepts comma-separated tag names (new or exist
 
 ### Checking Markdown edits
 
-`npm run content:check` lists the intended destination for each page introduction, the blog variants file, the shared guide, and each selected post. It reads your saved edits without building, writing files, or publishing. `SELECTED` means selected for the next build, not live on the website. Drafts are normal. Warnings — for example, an unused Markdown file under `content/` — do not stop the check; errors give a nonzero exit code. The source check does not render articles or follow links; use `npm run generate` to check rendering.
+`npm run content:check` lists the intended destination for each page introduction, static page, the blog variants file, the shared guide, and each selected post. It reads your saved edits without building, writing files, or publishing. `SELECTED` means selected for the next build, not live on the website. Drafts are normal. Warnings — for example, an unused Markdown file under `content/` — do not stop the check; errors give a nonzero exit code. The source check does not render articles or follow links; use `npm run generate` to check rendering.
 
 ### Writing with a live preview
 
@@ -157,6 +158,8 @@ I write about Scala and maintain the *signals3* library.
 ```
 
 The current homepage uses `===` under its heading instead of `#` at the start. This lets the heading span two source lines: the backslash at the end of the first line puts the next word on a new line on the website. You can replace the whole heading with a single `#` line if you prefer. These files change the text readers see, not the page addresses, browser tab names, or field-guide box.
+
+[Pozegnanie-Slonca-Ksiazka.md](content/pages/Pozegnanie-Slonca-Ksiazka.md) follows the same heading rule, but any amount of Markdown may follow it — paragraphs, lists, links — and all of it renders on `/Pozegnanie-Slonca-Ksiazka`. An empty file, or one with nothing after its heading, fails the check like a malformed introduction.
 
 ### Configuring the blog page
 

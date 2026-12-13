@@ -4,3 +4,5 @@
    Nauka francuskiego za pomocą Średniowiecza
 3. **[Pożegnanie Słońca](/blog/?tag=archeologia&language=Polish)**
    Archeologia prehistoryczna i pierwsze cywilizacje
+4. **[Pożegnanie Słońca (książka)](/Pozegnanie-Slonca-Ksiazka)**
+   Powieść fantasy, którą napisałem i wydałem w selfpubie

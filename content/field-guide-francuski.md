@@ -1,9 +1,9 @@
 ---
 tags: [francuski]
 ---
-1. **[making the matrix](/blog/?tag=programming&language=English)**
-   Teaching you Scala whether you want it or not
-2. **[Zabierz Swego Lwa](/blog/?tag=francuski&language=Polish)**
-   Nauka francuskiego za pomocą Średniowiecza
-3. **[Pożegnanie Słońca](/blog/?tag=archeologia&language=Polish)**
-   Archeologia prehistoryczna i pierwsze cywilizacje
+1. **[O czym jest ta strona?](/blog/zabierz-swego-lwa-dobry-panie)**
+   Kilka słów na początek
+2. **[Indeks słówek: francuski](/blog/indeks)**
+   Indeks słów francuskich z odnośnikami do wpisów o nich
+3. **[Indeks słówek: łacina](/blog/indeks-lacinski)**
+   Indeks słów łacińskich z odnośnikami do wpisów o nich
