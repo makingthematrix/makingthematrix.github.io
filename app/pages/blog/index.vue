@@ -14,18 +14,16 @@ if (error.value) {
 }
 
 const choices = values => [...new Set(values)].sort((a, b) => a.localeCompare(b))
-const tags = computed(() => choices(posts.value.flatMap(post => post.meta.tags ?? [])))
+const categories = computed(() => choices(posts.value.flatMap(post => post.meta.category ?? [])))
 const languages = computed(() => choices(posts.value.flatMap(post => post.meta.language ?? [])))
 const selected = (key, options) => interactive.value && options.includes(route.query[key]) ? route.query[key] : ''
-const tag = computed(() => selected('tag', tags.value))
+const category = computed(() => selected('category', categories.value))
 const language = computed(() => selected('language', languages.value))
 
 const defaultVariant = variants.find(variant => variant.default)
-const activeTags = computed(() => tag.value ? [tag.value] : [])
 const variant = computed(() => {
   if (!interactive.value) return defaultVariant
-  const active = activeTags.value
-  return variants.find(entry => !entry.default && entry.tags.length === active.length && entry.tags.every(name => active.includes(name))) ?? defaultVariant
+  return variants.find(entry => !entry.default && entry.category === category.value) ?? defaultVariant
 })
 useHead({
   title: computed(() => variant.value.title),
@@ -38,12 +36,12 @@ watchEffect(() => {
 })
 
 const matches = computed(() => posts.value.filter(post =>
-  (!tag.value || post.meta.tags?.includes(tag.value)) && (!language.value || post.meta.language === language.value),
+  (!category.value || post.meta.category === category.value) && (!language.value || post.meta.language === language.value),
 ))
 </script>
 
 <template>
-  <FieldGuidePage writing-to="#published-posts" :tags="activeTags">
+  <FieldGuidePage writing-to="#published-posts" :category="category">
     <p class="overline"><NuxtLink class="quiet" to="/">home</NuxtLink> / writing</p>
     <PageIntro :copy="{ headingHtml: variant.titleHtml, introHtml: variant.descriptionHtml }" />
     <template #body>

@@ -1,5 +1,5 @@
 ---
-tags: [archeologia]
+category: archeologia
 ---
 1. **[YouTube](https://www.youtube.com/@farewelltothesun)**
    Kanał YT, na którym opowiadam o archeologii

@@ -5,7 +5,7 @@ title: "Dzień 8: Génelard"
 date: "2011-06-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

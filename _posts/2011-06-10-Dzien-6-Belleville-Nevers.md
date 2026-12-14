@@ -5,7 +5,7 @@ title: "Dzień 6: Belleville sur Loire, Nevers"
 date: "2011-06-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

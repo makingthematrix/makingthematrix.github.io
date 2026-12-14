@@ -5,7 +5,7 @@ title: "#FrancuskiJestSexy"
 date: "2016-05-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

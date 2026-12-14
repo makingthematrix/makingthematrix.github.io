@@ -5,7 +5,7 @@ title: "Nous allons tous mourir"
 date: "2018-12-04"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

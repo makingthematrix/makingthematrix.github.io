@@ -5,7 +5,7 @@ title: "Dzień 4: Orleans"
 date: "2011-06-08"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

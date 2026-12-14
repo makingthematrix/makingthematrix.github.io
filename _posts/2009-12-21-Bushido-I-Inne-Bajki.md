@@ -5,7 +5,7 @@ title: "„Bushido” i inne bajki"
 date: "2009-12-21"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

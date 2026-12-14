@@ -5,7 +5,7 @@ title: "Moim kolorem będzie czerwień"
 date: "2012-05-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

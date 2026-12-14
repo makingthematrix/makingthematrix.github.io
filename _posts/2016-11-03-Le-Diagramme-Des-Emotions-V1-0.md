@@ -5,7 +5,7 @@ title: "Le diagramme des émotions (v2)"
 date: "2016-11-03"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

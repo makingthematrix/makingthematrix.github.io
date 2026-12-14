@@ -5,7 +5,7 @@ title: "ménage, ménager, deménager (43)"
 date: "2017-02-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

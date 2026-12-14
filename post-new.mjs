@@ -5,8 +5,8 @@ import { postAuthor, postFilenameParts, postRoute } from './post-inputs.mjs'
 
 const usage = `Usage: npm run post:new -- "Article title" ${labelUsage}`
 
-export function createDraft(root, input, today = new Date(), { tags, language } = {}) {
-  const labels = draftLabels(tags, language)
+export function createDraft(root, input, today = new Date(), { category, language } = {}) {
+  const labels = draftLabels(category, language)
   if (/[\p{Cc}\u2028\u2029]/u.test(input)) throw new Error('Use a single-line article title without control characters.')
   const title = input.trim()
   const slug = title.normalize('NFKD').replace(/\p{M}+/gu, '').toLowerCase().match(/[a-z0-9]+/g)?.join('-')

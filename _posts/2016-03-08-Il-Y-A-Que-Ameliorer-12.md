@@ -5,7 +5,7 @@ title: "il y a que, améliorer (12)"
 date: "2016-03-08"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

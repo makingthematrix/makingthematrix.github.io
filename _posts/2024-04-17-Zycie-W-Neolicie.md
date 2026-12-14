@@ -5,7 +5,7 @@ title: "„Życie w Neolicie”"
 date: "2024-04-17"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+category: "archeologia"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Ci tchórzliwi Francuzi, którzy podbili Anglię"
 date: "2016-04-24"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -67,8 +67,8 @@ function fixtureCli(root) {
 test('CLI label flags are independently optional, normalized and written as YAML strings', t => {
   const root = fixture(t), cli = fixtureCli(root)
   for (const [title, flags, labels] of [
-    ['Both', ['--tags', ' programming,scala,programming ', '--language', ' English '], { tags: ['programming', 'scala'], language: 'English' }],
-    ['Tags', ['--tags', 'true, 2026, C#, new: tag'], { tags: ['true', '2026', 'C#', 'new: tag'] }],
+    ['Both', ['--category', ' programming ', '--language', ' English '], { category: 'programming', language: 'English' }],
+    ['Category', ['--category', 'new: tag'], { category: 'new: tag' }],
     ['Language', ['--language', 'Português do Brasil'], { language: 'Português do Brasil' }],
   ]) {
     const run = cli(title, ...flags)
@@ -82,7 +82,7 @@ test('CLI label flags are independently optional, normalized and written as YAML
 
 test('CLI rejects malformed and repeated labels without leaving a draft or lock', t => {
   const root = fixture(t), cli = fixtureCli(root)
-  for (const args of [['--tags', ''], ['--tags', 'a,,b'], ['--language', 'English,Polski'], ['--language', ' '], ['--tags', 'a', '--tags', 'b'], ['--language', 'English', '--language', 'Polski']]) {
+  for (const args of [['--category', ''], ['--category', 'English,Polski'], ['--language', 'English,Polski'], ['--language', ' '], ['--category', 'a', '--category', 'b'], ['--language', 'English', '--language', 'Polski']]) {
     const run = cli('Notes', ...args)
     assert.equal(run.status, 1); assert.ok(run.stderr.includes(args[0]))
     assert.deepEqual(readdirSync(join(root, '_posts')), [])
@@ -91,7 +91,7 @@ test('CLI rejects malformed and repeated labels without leaving a draft or lock'
 
 test('CLI requires one title, has no publish flag, and prints only the draft path and prospective route on success', t => {
   const root = fixture(t), cli = fixtureCli(root)
-  const help = cli('--help'); assert.equal(help.status, 0); assert.match(help.stdout, /--tags.*--language/)
+  const help = cli('--help'); assert.equal(help.status, 0); assert.match(help.stdout, /--category.*--language/)
   for (const args of [[], ['Two', 'arguments'], ['--publish', 'Hello']]) assert.equal(cli(...args).status, 1)
   assert.deepEqual(readdirSync(join(root, '_posts')), [])
   const result = cli('true')

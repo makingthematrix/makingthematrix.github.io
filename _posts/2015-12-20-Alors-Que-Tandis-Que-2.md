@@ -5,7 +5,7 @@ title: "Alors que, tandis que (2)"
 date: "2015-12-20"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

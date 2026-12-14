@@ -5,7 +5,7 @@ title: "impliquer, plier (37)"
 date: "2016-12-04"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

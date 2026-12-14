@@ -5,7 +5,7 @@ title: "pencher, pendule, pente (65)"
 date: "2019-01-24"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

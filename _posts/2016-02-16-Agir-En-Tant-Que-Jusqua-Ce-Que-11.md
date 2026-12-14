@@ -5,7 +5,7 @@ title: "agir, en tant que, jusqu’à ce que (11)"
 date: "2016-02-16"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

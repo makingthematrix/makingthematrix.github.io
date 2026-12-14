@@ -5,7 +5,7 @@ title: "Nos ancêtres les Gaulois"
 date: "2017-07-28"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

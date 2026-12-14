@@ -5,7 +5,7 @@ title: "Dzień 2: Angers"
 date: "2011-06-06"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Lista technik"
 date: "2011-02-07"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

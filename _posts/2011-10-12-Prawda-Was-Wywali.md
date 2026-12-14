@@ -5,7 +5,7 @@ title: "Prawda was wywali"
 date: "2011-10-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

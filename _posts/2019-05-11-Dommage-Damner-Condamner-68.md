@@ -5,7 +5,7 @@ title: "dommage (68)"
 date: "2019-05-11"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

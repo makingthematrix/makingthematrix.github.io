@@ -5,7 +5,7 @@ title: "Drukarnia Sowa"
 date: "2024-02-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["pozegnanie-slonca"]
+category: "pozegnanie-slonca"
 language: "Polish"
 ---
 

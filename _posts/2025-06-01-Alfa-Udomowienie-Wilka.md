@@ -5,7 +5,7 @@ title: "„Alfa”: Udomowienie Wilka"
 date: "2025-06-01"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+category: "archeologia"
 language: "Polish"
 ---
 

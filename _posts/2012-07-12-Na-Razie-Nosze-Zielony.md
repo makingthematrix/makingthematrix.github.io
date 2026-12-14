@@ -5,7 +5,7 @@ title: "„Na razie noszę zielony”"
 date: "2012-07-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

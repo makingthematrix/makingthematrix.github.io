@@ -5,7 +5,7 @@ title: "Wire Signals — Yet Another Event Streams Library"
 date: "2021-01-05"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

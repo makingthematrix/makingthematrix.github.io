@@ -5,7 +5,7 @@ title: "Arcybiskup w lodówce"
 date: "2009-03-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "frisotter, bambocher, inébranlablement (31)"
 date: "2016-09-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "pinte, gueule, trinquer (59)"
 date: "2018-02-11"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

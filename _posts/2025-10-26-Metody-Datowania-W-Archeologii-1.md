@@ -5,7 +5,7 @@ title: "Metody Datowania w Archeologii #1"
 date: "2025-10-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+category: "archeologia"
 language: "Polish"
 ---
 

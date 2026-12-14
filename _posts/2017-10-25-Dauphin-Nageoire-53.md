@@ -5,7 +5,7 @@ title: "dauphin, nageoire (53)"
 date: "2017-10-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

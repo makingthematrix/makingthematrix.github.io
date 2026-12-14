@@ -5,7 +5,7 @@ title: "Test Driven Research"
 date: "2011-01-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

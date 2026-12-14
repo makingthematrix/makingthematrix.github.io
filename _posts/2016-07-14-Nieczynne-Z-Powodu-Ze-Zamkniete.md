@@ -5,7 +5,7 @@ title: "Nieczynne z powodu, że zamknięte"
 date: "2016-07-14"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "prise, priser (33)"
 date: "2016-10-01"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

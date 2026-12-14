@@ -52,7 +52,7 @@ export function parseFieldGuide(text) {
 
 export function parseTaggedFieldGuide(text, file) {
   const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(text)
-  if (!header) throw new Error(`${file}: expected a "tags" header before the guide list`)
+  if (!header) throw new Error(`${file}: expected a "category" header before the guide list`)
   const { LOG_STREAM, LOG_TOKENS } = process.env
   let doc
   try {
@@ -65,16 +65,15 @@ export function parseTaggedFieldGuide(text, file) {
     if (LOG_STREAM !== undefined) process.env.LOG_STREAM = LOG_STREAM
     if (LOG_TOKENS !== undefined) process.env.LOG_TOKENS = LOG_TOKENS
   }
-  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) throw new Error(`${file}: the header must hold "tags"`)
-  const unknown = Object.keys(doc).filter(key => key !== 'tags')
+  if (typeof doc !== 'object' || doc === null || Array.isArray(doc)) throw new Error(`${file}: the header must hold "category"`)
+  const unknown = Object.keys(doc).filter(key => key !== 'category')
   if (unknown.length) throw new Error(`${file}: unknown header field${unknown.length === 1 ? '' : 's'} ${unknown.map(key => `"${key}"`).join(', ')}`)
-  const tags = Array.isArray(doc.tags) ? doc.tags.map(tag => typeof tag === 'string' ? tag.trim() : tag) : doc.tags
-  if (!Array.isArray(tags) || !tags.length || tags.some(tag => typeof tag !== 'string' || !tag)) {
-    throw new Error(`${file}: "tags" must be an array of non-empty strings`)
+  const category = typeof doc.category === 'string' ? doc.category.trim() : doc.category
+  if (typeof category !== 'string' || !category) {
+    throw new Error(`${file}: "category" must be a non-empty string`)
   }
-  if (new Set(tags).size !== tags.length) throw new Error(`${file}: "tags" repeats a tag`)
-  if (file !== `content/field-guide-${tags.join('-')}.md`) {
-    throw new Error(`${file}: the filename must end with the tags joined by a hyphen (content/field-guide-${tags.join('-')}.md)`)
+  if (file !== `content/field-guide-${category}.md`) {
+    throw new Error(`${file}: the filename must end with the category (content/field-guide-${category}.md)`)
   }
-  return { tags, entries: parseGuideList(text.slice(header[0].length), file) }
+  return { category, entries: parseGuideList(text.slice(header[0].length), file) }
 }

@@ -67,7 +67,7 @@ function metadata(text, name, warnings) {
   }
 }
 
-const postKeys = new Set(['published', 'title', 'tags', 'language', 'id', 'date', 'author'])
+const postKeys = new Set(['published', 'title', 'category', 'language', 'id', 'date', 'author'])
 const yamlType = (node, type) => !node.tag || node.tag === `tag:yaml.org,2002:${type}` || (type === 'str' && node.tag === '!')
 const yamlString = node => isScalar(node) && typeof node.value === 'string' && yamlType(node, 'str') ? node.value : undefined
 
@@ -114,11 +114,10 @@ function postFields(doc, warnings) {
     const value = yamlString(fields.get(field))
     if (value !== undefined) meta[field] = value.trim()
   }
-  if (fields.has('tags')) {
-    const seq = fields.get('tags')
-    const tags = isSeq(seq) && yamlType(seq, 'seq') && seq.items.map(item => yamlString(resolve(item))?.trim())
-    if (tags && tags.length && tags.every(Boolean)) meta.tags = [...new Set(tags)]
-    else warnings.push('Ignoring tags: expected a list of non-empty strings')
+  if (fields.has('category')) {
+    const category = yamlString(fields.get('category'))?.trim()
+    if (category) meta.category = category
+    else warnings.push('Ignoring category: expected a non-empty string')
   }
   if (fields.has('language')) {
     const language = yamlString(fields.get('language'))?.trim()
@@ -163,7 +162,7 @@ export function* inspectPosts(root) {
         continue
       }
       owners.set(route, path)
-      yield { path, date, warnings, route, slug, status: 'selected', id: meta.id, author: meta.author, title: meta.title, tags: meta.tags, language: meta.language, body: text.slice(bodyOffset) }
+      yield { path, date, warnings, route, slug, status: 'selected', id: meta.id, author: meta.author, title: meta.title, category: meta.category, language: meta.language, body: text.slice(bodyOffset) }
     } catch (error) {
       yield { path, date, warnings, status: 'error', message: error.code ? `Cannot read ${path} (${error.code})` : error.message }
     }

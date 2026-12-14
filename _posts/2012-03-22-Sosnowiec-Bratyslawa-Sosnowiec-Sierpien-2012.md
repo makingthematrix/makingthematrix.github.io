@@ -5,7 +5,7 @@ title: "Sosnowiec – Bratysława – Sosnowiec, sierpień 2012"
 date: "2012-03-22"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -1,5 +1,5 @@
 ---
-tags: [francuski]
+category: francuski
 ---
 1. **[O czym jest ta strona?](/blog/zabierz-swego-lwa-dobry-panie)**
    Kilka słów na początek

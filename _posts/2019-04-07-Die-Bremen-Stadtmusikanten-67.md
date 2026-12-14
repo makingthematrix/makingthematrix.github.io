@@ -5,7 +5,7 @@ title: "Die Bremen Stadtmusikanten (67)"
 date: "2019-04-07"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

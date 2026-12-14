@@ -5,7 +5,7 @@ title: "Zabierz swego lwa, piękny panie!"
 date: "2015-12-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

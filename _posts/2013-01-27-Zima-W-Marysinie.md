@@ -5,7 +5,7 @@ title: "Zima w Marysinie"
 date: "2013-01-27"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

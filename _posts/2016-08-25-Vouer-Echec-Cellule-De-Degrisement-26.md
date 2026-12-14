@@ -5,7 +5,7 @@ title: "vouer, échec, cellule de dégrisement (26)"
 date: "2016-08-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Było Sobie Kłamstwo"
 date: "2011-11-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

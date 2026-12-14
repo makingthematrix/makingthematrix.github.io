@@ -5,7 +5,7 @@ title: "plein de remords, rendre équitable (35)"
 date: "2016-10-27"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

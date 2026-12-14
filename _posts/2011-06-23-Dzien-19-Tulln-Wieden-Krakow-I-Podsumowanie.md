@@ -5,7 +5,7 @@ title: "Dzień 19: Tulln, Wiedeń, Kraków. I podsumowanie :)"
 date: "2011-06-23"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

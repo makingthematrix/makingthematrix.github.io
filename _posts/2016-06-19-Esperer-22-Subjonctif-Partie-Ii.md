@@ -5,7 +5,7 @@ title: "espérer (22); subjonctif – partie II"
 date: "2016-06-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

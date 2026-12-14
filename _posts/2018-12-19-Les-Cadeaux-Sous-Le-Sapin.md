@@ -5,7 +5,7 @@ title: "Les cadeaux sous le sapin"
 date: "2018-12-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

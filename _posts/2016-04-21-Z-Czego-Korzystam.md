@@ -5,7 +5,7 @@ title: "Z czego korzystam"
 date: "2016-04-21"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

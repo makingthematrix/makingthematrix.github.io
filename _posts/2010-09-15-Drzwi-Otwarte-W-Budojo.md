@@ -5,7 +5,7 @@ title: "Drzwi otwarte w Budojo"
 date: "2010-09-15"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

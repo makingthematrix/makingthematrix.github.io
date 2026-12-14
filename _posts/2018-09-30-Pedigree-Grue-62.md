@@ -5,7 +5,7 @@ title: "pedigree, grue (62)"
 date: "2018-09-30"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

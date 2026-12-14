@@ -1,7 +1,7 @@
 import { parseArgs } from 'node:util'
 
-const labelOptions = { tags: { type: 'string' }, language: { type: 'string' } }
-export const labelUsage = '[--tags <tag1,tag2,...>] [--language <language>]'
+const labelOptions = { category: { type: 'string' }, language: { type: 'string' } }
+export const labelUsage = '[--category <category>] [--language <language>]'
 
 export function parseDraftArgs(extra = {}) {
   const { values, positionals, tokens } = parseArgs({ allowPositionals: true, tokens: true, options: {
@@ -15,13 +15,13 @@ export function parseDraftArgs(extra = {}) {
   return { values, positionals }
 }
 
-export function draftLabels(tags, language) {
+export function draftLabels(category, language) {
   const labels = {}
   const valid = value => value.length > 0 && !/[\p{Cc}\u2028\u2029]/u.test(value)
-  if (tags !== undefined) {
-    const names = tags.split(',').map(tag => tag.trim())
-    if (!names.every(valid)) throw new Error('--tags expects comma-separated, nonempty tag names on one line.')
-    labels.tags = [...new Set(names)]
+  if (category !== undefined) {
+    const name = category.trim()
+    if (!valid(name) || name.includes(',')) throw new Error('--category expects a single, nonempty category name on one line.')
+    labels.category = name
   }
   if (language !== undefined) {
     const name = language.trim()
@@ -36,9 +36,9 @@ export function labelLines(labels) {
 }
 
 const blogConventions = new Map([
-  ['makingthematrix', { tags: ['programming'], language: 'English' }],
-  ['zabierzswegolwa', { tags: ['francuski'], language: 'Polish' }],
-  ['farewelltothesun', { tags: ['archeologia'], language: 'Polish' }],
+  ['makingthematrix', { category: 'programming', language: 'English' }],
+  ['zabierzswegolwa', { category: 'francuski', language: 'Polish' }],
+  ['farewelltothesun', { category: 'archeologia', language: 'Polish' }],
 ])
 
 export function applyBlogConvention(explicit, blog) {

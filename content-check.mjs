@@ -35,7 +35,7 @@ function inspectCopy(root) {
       const value = parse(readFileSync(source, 'utf8'), file)
       const detail = kind === 'intro' || kind === 'page' ? destination
         : kind === 'variants' ? `${counted(value.length, 'variant')} for ${destination}`
-        : kind === 'tagged-guide' ? `${counted(value.entries.length, 'entry', 'entries')} for tags [${value.tags.join(', ')}] on ${destination}`
+        : kind === 'category-guide' ? `${counted(value.entries.length, 'entry', 'entries')} for category ${value.category} on ${destination}`
         : `${counted(value.length, 'entry', 'entries')} on ${destination}`
       return { group, status: 'OK', path: file, detail }
     } catch (error) {

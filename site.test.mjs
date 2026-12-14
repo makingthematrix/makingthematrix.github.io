@@ -19,33 +19,34 @@ const identity = name => {
   return `id: ${JSON.stringify(`${date}-${slug}`)}\ndate: ${JSON.stringify(date)}\nauthor: ${JSON.stringify(postAuthor)}`
 }
 
-test('a specialized field guide declares its tags in a header that matches its filename', () => {
+test('a specialized field guide declares its category in a header that matches its filename', () => {
   const list = '1. **Label**\n   Description\n'
   const parsed = guide => parseTaggedFieldGuide(guide, 'content/field-guide-francuski.md')
-  assert.deepEqual(parsed('---\ntags: [francuski]\n---\n' + list), {
-    tags: ['francuski'],
+  assert.deepEqual(parsed('---\ncategory: francuski\n---\n' + list), {
+    category: 'francuski',
     entries: [{ label: 'Label', descriptionHtml: 'Description' }],
   })
-  assert.deepEqual(parsed('---\ntags: [" francuski "]\n---\n' + list), { tags: ['francuski'], entries: [{ label: 'Label', descriptionHtml: 'Description' }] })
+  assert.deepEqual(parsed('---\ncategory: " francuski "\n---\n' + list), { category: 'francuski', entries: [{ label: 'Label', descriptionHtml: 'Description' }] })
   for (const [text, file, issue] of [
-    [list, 'content/field-guide-francuski.md', /expected a "tags" header/],
+    [list, 'content/field-guide-francuski.md', /expected a "category" header/],
     ['---\ntitle: notes\n---\n' + list, 'content/field-guide-francuski.md', /unknown header field "title"/],
-    ['---\ntags: [francuski]\n---\n' + list, 'content/field-guide-other.md', /the filename must end with the tags joined by a hyphen \(content\/field-guide-francuski\.md\)/],
-    ['---\ntags: []\n---\n' + list, 'content/field-guide-.md', /"tags" must be an array of non-empty strings/],
-    ['---\ntags: [" "]\n---\n' + list, 'content/field-guide-.md', /"tags" must be an array of non-empty strings/],
-    ['---\ntags: [writing, writing]\n---\n' + list, 'content/field-guide-writing-writing.md', /"tags" repeats a tag/],
+    ['---\ncategory: francuski\n---\n' + list, 'content/field-guide-other.md', /the filename must end with the category \(content\/field-guide-francuski\.md\)/],
+    ['---\ncategory: ""\n---\n' + list, 'content/field-guide-.md', /"category" must be a non-empty string/],
+    ['---\ncategory: " "\n---\n' + list, 'content/field-guide-.md', /"category" must be a non-empty string/],
+    ['---\ncategory: [writing]\n---\n' + list, 'content/field-guide-writing.md', /"category" must be a non-empty string/],
   ]) assert.throws(() => parseTaggedFieldGuide(text, file), issue)
 })
 
-test('two specialized guides may not claim the same tags', t => {
+test('two guides cannot claim one category: the filename rule makes a duplicate claim impossible', t => {
   const dir = siteFixture(t)
   post(dir, '2026-3-1-example.md', 'Example', 'Published body')
-  for (const [name, tags] of [['field-guide-a-b.md', '[a, b]'], ['field-guide-b-a.md', '[b, a]']]) {
-    writeFileSync(join(dir, 'content', name), `---\ntags: ${tags}\n---\n1. **Label**\n   Description\n`)
-  }
+  writeFileSync(join(dir, 'content', 'field-guide-shared.md'), '---\ncategory: shared\n---\n1. **Label**\n   Description\n')
   const result = buildSite(dir)
-  assert.notEqual(result.status, 0)
-  assert.match(result.log, /field-guide-b-a\.md repeats the tags of .*field-guide-a-b\.md/)
+  assert.equal(result.status, 0, result.log)
+  writeFileSync(join(dir, 'content', 'field-guide-shared.md'), '---\ncategory: other\n---\n1. **Label**\n   Description\n')
+  const mismatch = buildSite(dir)
+  assert.notEqual(mismatch.status, 0)
+  assert.match(mismatch.log, /field-guide-shared\.md: the filename must end with the category \(content\/field-guide-other\.md\)/)
 })
 
 test('the field guide accepts ordered or bulleted entries and preserves their order', () => {
@@ -96,32 +97,32 @@ function post(dir, name, title, body, published = true) {
 test('stages only valid public filter labels, never arbitrary metadata or draft labels', t => {
   const dir = sandbox(t)
   for (const [slug, fields, published] of [
-    ['labelled', 'tags: [scala, " tools ", scala]\nlanguage: " English "\nprivate-note: do-not-copy', true],
-    ['legacy', '', true], ['draft', 'tags: [private-tag]\nlanguage: PrivateLanguage', false],
-    ['invalid', 'tags: {private-tag: true}\nlanguage: [PrivateLanguage]', true],
+    ['labelled', 'category: " scala "\nlanguage: " English "\nprivate-note: do-not-copy', true],
+    ['legacy', '', true], ['draft', 'category: private-category\nlanguage: PrivateLanguage', false],
+    ['invalid', 'category: {private-category: true}\nlanguage: [PrivateLanguage]', true],
   ]) writeFileSync(join(dir, `_posts/2026-03-26-${slug}.md`), `---\ntitle: Post\npublished: ${published}\n${fields}\n${identity(`2026-03-26-${slug}.md`)}\n---\nHello`)
   const warnings = []; t.mock.method(console, 'warn', line => warnings.push(line))
   preparePosts(dir)
   const metadata = slug => parseYaml(readFileSync(join(dir, `.site/posts/${slug}.md`), 'utf8').split('---')[1])
   const plain = slug => ({ id: `2026-03-26-${slug}`, title: 'Post', date: '2026-03-26', author: 'maciej-gorywoda' })
-  assert.deepEqual(metadata('labelled'), { ...plain('labelled'), tags: ['scala', 'tools'], language: 'English' })
+  assert.deepEqual(metadata('labelled'), { ...plain('labelled'), category: 'scala', language: 'English' })
   for (const slug of ['legacy', 'invalid']) assert.deepEqual(metadata(slug), plain(slug))
   assert.equal(existsSync(join(dir, '.site/posts/draft.md')), false)
-  assert.equal(warnings.length, 2); assert.doesNotMatch(warnings.join(' '), /private-tag|PrivateLanguage/)
+  assert.equal(warnings.length, 2); assert.doesNotMatch(warnings.join(' '), /private-category|PrivateLanguage/)
 })
 
 test('filter labels come from matching YAML keys and successfully resolved strings only', t => {
   const dir = sandbox(t)
   t.mock.method(console, 'warn', () => {})
   for (const [fields, labels] of [
-    ['tags: [public]\n!!binary dGFncw==: [unrelated]', { tags: ['public'] }],
-    ['tags: [! 2026]\nlanguage: ! 123', { tags: ['2026'], language: '123' }],
+    ['category: public\n!!binary dGFncw==: [unrelated]', { category: 'public' }],
+    ['category: ! 2026\nlanguage: ! 123', { category: '2026', language: '123' }],
     ['field: &key language\n*key : English', { language: 'English' }],
     ['field: &key !!binary bGFuZ3VhZ2U=\n*key : private', {}],
-    ['tags: [public]\nlanguage: !!seq English', { tags: ['public'] }],
-    ['tags: !!map [scala]\nlanguage: English', { language: 'English' }],
-    ['tags: [scala, !!seq tools]\nlanguage: English', { language: 'English' }],
-    ['tags: [scala, "  "]\nlanguage: English', { language: 'English' }],
+    ['category: public\nlanguage: !!seq English', { category: 'public' }],
+    ['category: !!seq [scala]\nlanguage: English', { language: 'English' }],
+    ['category: [scala, tools]\nlanguage: English', { language: 'English' }],
+    ['category: "  "\nlanguage: English', { language: 'English' }],
   ]) {
     writeFileSync(join(dir, '_posts/2026-03-26-post.md'), `---\ntitle: Post\npublished: true\n${fields}\n${identity('2026-03-26-post.md')}\n---\nHello`)
     preparePosts(dir)
@@ -138,7 +139,7 @@ test('only typed string field names can select a post or supply its title', t =>
   preparePosts(dir)
   assert.equal(parseYaml(readFileSync(staged, 'utf8').split('---')[1]).title, 'Public title')
   for (const fields of ['published: false\n!!binary cHVibGlzaGVk: true', '!!binary cHVibGlzaGVk: true']) {
-    write(`${fields}\ntitle: Private title\ntags: [private]\nlanguage: Private`)
+    write(`${fields}\ntitle: Private title\ncategory: private\nlanguage: Private`)
     preparePosts(dir)
     assert.equal(existsSync(staged), false)
   }
@@ -161,8 +162,8 @@ test('YAML merges supply typed post fields without overriding explicit values or
   const plain = { id: '2026-03-26-post', title: 'Example', date: '2026-03-26', author: 'maciej-gorywoda' }
   assert.deepEqual(stage('published: true\n!!merge <<: {title: Example}'), plain)
   assert.deepEqual(stage('!!merge <<: {published: true}\ntitle: Example'), plain)
-  const sources = 'key: &key language\nbase: &base {published: true, tags: [scala], *key : English}\nfirst: &first {title: Example, !!merge <<: *base}\nrest: &rest [*first, {title: Later, tags: [later], published: false}]\n!!merge <<: *rest'
-  assert.deepEqual(stage(sources), { ...plain, tags: ['scala'], language: 'English' })
+  const sources = 'key: &key language\nbase: &base {published: true, category: scala, *key : English}\nfirst: &first {title: Example, !!merge <<: *base}\nrest: &rest [*first, {title: Later, category: later, published: false}]\n!!merge <<: *rest'
+  assert.deepEqual(stage(sources), { ...plain, category: 'scala', language: 'English' })
   assert.equal(stage(`published: false\n${sources}`), null)
   assert.equal(stage(`${sources}\npublished: false`), null)
   assert.equal(stage('!!merge <<: [{published: false}, {published: true}]\ntitle: Draft'), null)
@@ -332,11 +333,12 @@ function buildSite(dir, homeLayout = '', args = ['generate']) {
 test('page Markdown edits change the corresponding introductions without creating posts', t => {
   const dir = siteFixture(t)
   const routes = { home: 'index.html', blog: 'blog/index.html', about: 'about/index.html' }
+  const pageMeta = (page, title, description) => `---\nlayout: page\nid: "${page}"\ntitle: "${title}"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\n${description}\n`
   for (const page of ['home', 'about']) {
-    writeFileSync(join(dir, `content/pages/${page}.md`), `# Revised *${page}* title\n\nThe **${page}** introduction.\n`)
+    writeFileSync(join(dir, `content/pages/${page}.md`), pageMeta(page, `Revised *${page}* title`, `The **${page}** introduction.\n`))
   }
   writeFileSync(join(dir, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'Revised *blog* title', description: 'The **blog** introduction.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
+    { title: 'Revised *blog* title', description: 'The **blog** introduction.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   const result = buildSite(dir)
   assert.equal(result.status, 0, result.log)
@@ -344,15 +346,18 @@ test('page Markdown edits change the corresponding introductions without creatin
     const html = readFileSync(join(dir, '.output/public', route), 'utf8')
     assert.equal((html.match(/<h1\b/g) ?? []).length, 1, route)
     assert.equal((html.match(/<p class="intro"/g) ?? []).length, 1, route)
-    assert.ok(html.includes(page === 'home' ? '<h1>making the matrix</h1>' : `<h1>Revised <em>${page}</em> title</h1>`), route)
+    if (page === 'blog') assert.ok(html.includes('<h1>Revised <em>blog</em> title</h1>'), route)
+    else assert.ok(html.includes(`<h1>Revised <em>${page}</em> title</h1>`), route)
     assert.ok(html.includes(`<p class="intro">The <strong>${page}</strong> introduction.</p>`), route)
     if (page === 'blog') assert.match(html, /No posts published yet\./)
   }
-  writeFileSync(join(dir, 'content/pages/about.md'), '# Missing introduction\n')
+  writeFileSync(join(dir, 'content/pages/about.md'), pageMeta('about', 'About', 'Two\n\nparagraphs.\n'))
   const invalid = buildSite(dir)
   assert.notEqual(invalid.status, 0)
-  assert.match(invalid.log, /content\/pages\/about\.md: expected one level-one heading followed by one introduction paragraph/)
-  writeFileSync(join(dir, 'content/blog-variants.json'), '[{"tags":[]}]')
+  assert.match(invalid.log, /content\/pages\/about\.md: expected one introduction paragraph after the metadata/)
+  writeFileSync(join(dir, 'content/pages/about.md'), pageMeta('about', 'About', 'Repaired about introduction.\n'))
+  assert.equal(buildSite(dir).status, 0)
+  writeFileSync(join(dir, 'content/blog-variants.json'), '[{"category":"fixture"}]')
   const brokenVariants = buildSite(dir)
   assert.notEqual(brokenVariants.status, 0)
   assert.match(brokenVariants.log, /content\/blog-variants\.json: entry 1: missing field "title"/)
@@ -439,20 +444,21 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   post(dir, '2026-3-1-older.md', 'Older article', 'Previously published body')
   const newer = join(dir, '_posts/2026-11-1-newer.md')
-  writeFileSync(newer, `---\n!!merge <<: {title: Newer article, published: true, tags: [RetiredTag], language: RetiredLanguage}\n${identity('2026-11-1-newer.md')}\n---\nSecond published body`)
-  writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ntags: [VeryPrivateTag]\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
-  writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), `---\ntitle: Sun article\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-10-1-sun.md')}\n---\nArchaeology body`)
-  writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), `---\ntitle: Lion article\npublished: true\ntags: [francuski]\nlanguage: Polish\n${identity('2026-9-1-lion.md')}\n---\nFrench body`)
-  writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), `---\ntitle: Old archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-8-1-arch-old.md')}\n---\nOlder archaeology body`)
-  writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), `---\ntitle: New archaeology\npublished: true\ntags: [archeologia]\nlanguage: Polish\n${identity('2026-12-1-arch-newest.md')}\n---\nNewer archaeology body`)
+  writeFileSync(newer, `---\n!!merge <<: {title: Newer article, published: true, category: RetiredCategory, language: RetiredLanguage}\n${identity('2026-11-1-newer.md')}\n---\nSecond published body`)
+  writeFileSync(join(dir, '_posts/2026-12-1-draft.md'), '---\ntitle: Hidden article\npublished: false\n!!binary cHVibGlzaGVk: true\ncategory: VeryPrivateCategory\nlanguage: VeryPrivateLanguage\n---\nNever ship this draft')
+  writeFileSync(join(dir, '_posts/2026-10-1-sun.md'), `---\ntitle: Sun article\npublished: true\ncategory: archeologia\nlanguage: Polish\n${identity('2026-10-1-sun.md')}\n---\nArchaeology body`)
+  writeFileSync(join(dir, '_posts/2026-9-1-lion.md'), `---\ntitle: Lion article\npublished: true\ncategory: francuski\nlanguage: Polish\n${identity('2026-9-1-lion.md')}\n---\nFrench body`)
+  writeFileSync(join(dir, '_posts/2026-8-1-arch-old.md'), `---\ntitle: Old archaeology\npublished: true\ncategory: archeologia\nlanguage: Polish\n${identity('2026-8-1-arch-old.md')}\n---\nOlder archaeology body`)
+  writeFileSync(join(dir, '_posts/2026-12-1-arch-newest.md'), `---\ntitle: New archaeology\npublished: true\ncategory: archeologia\nlanguage: Polish\n${identity('2026-12-1-arch-newest.md')}\n---\nNewer archaeology body`)
   writeFileSync(join(dir, 'content/field-guide.md'), '1. **[Book](/Pozegnanie-Slonca-Ksiazka)**\n   The book page\n2. **[Journal](/blog/)**\n   The articles\n')
-  writeFileSync(join(dir, 'content/field-guide-francuski.md'), '---\ntags: [francuski]\n---\n1. **Lion directory**\n   A specialized guide for the French articles\n')
-  writeFileSync(join(dir, 'content/field-guide-archeologia.md'), '---\ntags: [archeologia]\n---\n1. **Sun directory**\n   A specialized guide for the archaeology articles\n')
-  writeFileSync(join(dir, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka\n\nBody copy of the book page.\n')
+  writeFileSync(join(dir, 'content/field-guide-francuski.md'), '---\ncategory: francuski\n---\n1. **Lion directory**\n   A specialized guide for the French articles\n')
+  writeFileSync(join(dir, 'content/field-guide-archeologia.md'), '---\ncategory: archeologia\n---\n1. **Sun directory**\n   A specialized guide for the archaeology articles\n')
+  writeFileSync(join(dir, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\ncategory: "pozegnanie-slonca"\n---\n\nBody copy of the book page.\n')
   const variants = [
-    { tags: [], title: 'Fixture blog', description: 'The fixture blog introduction.', previewDescription: 'Fixture preview tagline.', avatar: 'avatar_<width>.png', name: 'Fixture site', href: '/', default: true },
-    { tags: ['archeologia'], title: 'Sun blog', description: 'Sun blog introduction.', avatar: 'sun-fixture_1200.jpg', name: 'Sun name', default: false },
-    { tags: ['francuski'], title: 'Lion blog', description: 'Lion blog introduction.', avatar: 'lion-fixture_1200.jpg', name: 'Lion name', default: false },
+    { title: 'Fixture blog', description: 'The fixture blog introduction.', previewDescription: 'Fixture preview tagline.', avatar: 'avatar_<width>.png', name: 'Fixture site', href: '/', default: true },
+    { category: 'archeologia', title: 'Sun blog', description: 'Sun blog introduction.', avatar: 'sun-fixture_1200.jpg', name: 'Sun name', default: false },
+    { category: 'francuski', title: 'Lion blog', description: 'Lion blog introduction.', avatar: 'lion-fixture_1200.jpg', name: 'Lion name', default: false },
+    { category: 'pozegnanie-slonca', title: 'Book blog', description: 'Book blog introduction.', avatar: 'sun-fixture_1200.jpg', name: 'Book name', default: false },
   ]
   writeFileSync(join(dir, 'content/blog-variants.json'), JSON.stringify(variants))
   for (const file of ['sun-fixture_1200.jpg', 'lion-fixture_1200.jpg']) writeFileSync(join(dir, 'assets/avatars', file), `<!-- ${file} fixture avatar -->`)
@@ -468,8 +474,8 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   }
   const dump = readFileSync(join(output, '__nuxt_content/posts/sql_dump.txt'), 'utf8')
   const sql = gunzipSync(Buffer.from(dump, 'base64')).toString()
-  for (const value of ['Second published body', 'RetiredTag', 'RetiredLanguage']) assert.ok(sql.includes(value))
-  verifyNoPrivateText(/Never ship this draft|Hidden article|VeryPrivateTag|VeryPrivateLanguage/)
+  for (const value of ['Second published body', 'RetiredCategory', 'RetiredLanguage']) assert.ok(sql.includes(value))
+  verifyNoPrivateText(/Never ship this draft|Hidden article|VeryPrivateCategory|VeryPrivateLanguage/)
   const listing = readFileSync(join(output, 'blog/index.html'), 'utf8')
   assert.match(listing, /href="\/blog\/newer\/"/)
   assert.match(listing, /href="\/blog\/older\/"/)
@@ -483,6 +489,13 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.match(book, /<h1>Ksiazka<\/h1>/)
   assert.match(book, /Body copy of the book page\./)
   assert.match(book, /href="\/Pozegnanie-Slonca-Ksiazka"/)
+  assert.match(book, /<title>Ksiazka · makingthematrix<\/title>/)
+  assert.match(book, /property="og:title" content="Ksiazka"/)
+  assert.match(book, /property="og:image" content="https:\/\/makingthematrix\.github\.io\/avatars\/sun-fixture_1200\.jpg"/)
+  assert.match(book, /rel="icon"[^>]*href="\/avatars\/sun-fixture_1200\.jpg"/)
+  const bookHome = elements(htmlNodes(book).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
+  assert.equal(text(bookHome).trim(), 'Book name')
+  assert.equal(attr(bookHome, 'href'), '/blog/?category=pozegnanie-slonca')
   for (const path of ['signals3/index.html', 'fxcalculator/privacyPolicy.html', '.well-known/atproto-did']) {
     assert.deepEqual(readFileSync(join(output, path)), readFileSync(join(dir, path)))
   }
@@ -491,11 +504,11 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   const sunArticle = readFileSync(join(output, 'blog/sun/index.html'), 'utf8')
   const sunHome = elements(htmlNodes(sunArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
   assert.equal(text(sunHome).trim(), variant.name)
-  assert.equal(attr(sunHome, 'href'), '/blog/?tag=archeologia')
+  assert.equal(attr(sunHome, 'href'), '/blog/?category=archeologia')
   assert.equal(attr(elements(sunHome).find(n => n.tagName === 'img'), 'src'), '/avatars/sun-fixture_1200.jpg')
   const lionArticle = readFileSync(join(output, 'blog/lion/index.html'), 'utf8')
   const lionHome = elements(htmlNodes(lionArticle).find(n => n.tagName === 'header')).find(n => n.tagName === 'a' && attr(n, 'class')?.split(' ').includes('name'))
-  assert.equal(attr(lionHome, 'href'), '/blog/?tag=francuski')
+  assert.equal(attr(lionHome, 'href'), '/blog/?category=francuski')
   const articleNav = file => {
     const nav = htmlNodes(readFileSync(join(output, file), 'utf8')).find(n => n.tagName === 'nav' && attr(n, 'aria-label') === 'Previous and next articles')
     return nav ? elements(nav).filter(n => n.tagName === 'a').map(n => `${text(n)}:${attr(n, 'href')}`) : null
@@ -529,7 +542,6 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
       .filter(n => n.tagName === 'meta' && (attr(n, 'property') === key || attr(n, 'name') === key))
       .map(n => attr(n, 'content'))
   for (const file of ['index.html', 'about/index.html', 'blog/index.html', '404.html']) {
-    assert.deepEqual(metaContents(file, 'og:title'), [file === 'blog/index.html' ? defaultVariant.title : defaultVariant.name], file)
     assert.deepEqual(metaContents(file, 'og:description'), [tagline], file)
     assert.deepEqual(metaContents(file, 'og:image'), [`${origin}/avatars/avatar_1200.png`], file)
     assert.deepEqual(metaContents(file, 'og:image:type'), ['image/png'], file)
@@ -540,7 +552,11 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
     assert.deepEqual(metaContents(file, 'twitter:card'), ['summary'], file)
   }
   assert.deepEqual(metaContents('index.html', 'og:url'), [`${origin}/`], 'index.html')
+  assert.deepEqual(metaContents('index.html', 'og:title'), ['making the matrix'], 'index.html')
   assert.deepEqual(metaContents('about/index.html', 'og:url'), [`${origin}/about/`], 'about/index.html')
+  assert.deepEqual(metaContents('about/index.html', 'og:title'), ['About'], 'about/index.html')
+  assert.deepEqual(metaContents('blog/index.html', 'og:title'), [defaultVariant.title], 'blog/index.html')
+  assert.deepEqual(metaContents('404.html', 'og:title'), [defaultVariant.name], '404.html')
   assert.deepEqual(metaContents('blog/index.html', 'og:url'), [`${origin}/blog/`], 'blog/index.html')
   assert.deepEqual(metaContents('blog/newer/index.html', 'og:url'), [`${origin}/blog/newer/`], 'blog/newer/index.html')
   assert.deepEqual(metaContents('404.html', 'og:url'), [`${origin}/404.html`], '404.html')
@@ -599,5 +615,5 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   generate()
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
   for (const slug of ['older', 'newer', 'draft', 'sun', 'lion', 'arch-old', 'arch-newest']) assert.ok(!existsSync(join(output, 'blog', slug)))
-  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Older archaeology body|Newer archaeology body|French body|Hidden article|VeryPrivateTag|VeryPrivateLanguage|RetiredTag|RetiredLanguage/)
+  verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Older archaeology body|Newer archaeology body|French body|Hidden article|VeryPrivateCategory|VeryPrivateLanguage|RetiredCategory|RetiredLanguage/)
 })

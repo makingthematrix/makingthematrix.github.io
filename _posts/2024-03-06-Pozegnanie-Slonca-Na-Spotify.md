@@ -5,7 +5,7 @@ title: "„Pożegnanie Słońca” na Spotify"
 date: "2024-03-06"
 author: "maciej-gorywoda"
 published: true
-tags: ["pozegnanie-slonca"]
+category: "pozegnanie-slonca"
 language: "Polish"
 ---
 

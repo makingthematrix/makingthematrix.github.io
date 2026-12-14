@@ -5,7 +5,7 @@ title: "Startup Weekend Warsaw"
 date: "2011-11-20"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

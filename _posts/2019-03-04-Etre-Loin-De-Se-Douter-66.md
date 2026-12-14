@@ -5,7 +5,7 @@ title: "être loin de se douter (66)"
 date: "2019-03-04"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

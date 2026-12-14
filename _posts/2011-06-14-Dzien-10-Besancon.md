@@ -5,7 +5,7 @@ title: "Dzień 10: Besançon"
 date: "2011-06-14"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

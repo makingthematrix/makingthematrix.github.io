@@ -5,7 +5,7 @@ title: "Rugby World Cup 2011"
 date: "2011-10-24"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

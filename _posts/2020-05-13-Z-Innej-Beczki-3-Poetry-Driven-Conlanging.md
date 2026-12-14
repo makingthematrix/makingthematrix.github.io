@@ -5,7 +5,7 @@ title: "Z innej beczki (3): Poetry Driven Conlanging"
 date: "2020-05-13"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

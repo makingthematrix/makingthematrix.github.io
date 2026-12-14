@@ -5,7 +5,7 @@ title: "Vergonha znaczy Wstyd"
 date: "2018-02-22"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

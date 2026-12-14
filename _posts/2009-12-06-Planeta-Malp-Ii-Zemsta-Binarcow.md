@@ -5,7 +5,7 @@ title: "Planeta Małp II – Zemsta Binarców"
 date: "2009-12-06"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

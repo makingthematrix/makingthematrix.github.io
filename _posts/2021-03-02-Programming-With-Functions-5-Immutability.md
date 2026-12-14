@@ -5,7 +5,7 @@ title: "Programming with Functions #5: Immutability"
 date: "2021-03-02"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

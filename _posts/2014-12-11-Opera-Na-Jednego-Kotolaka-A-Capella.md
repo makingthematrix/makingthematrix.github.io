@@ -5,7 +5,7 @@ title: "Opera na jednego kotołaka, a capella"
 date: "2014-12-11"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

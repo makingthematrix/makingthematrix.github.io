@@ -5,7 +5,7 @@ title: "Jeśli jesteś Gotem… brennen (64)"
 date: "2019-01-06"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

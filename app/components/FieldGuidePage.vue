@@ -1,15 +1,9 @@
 <script setup>
 const guideFiles = import.meta.glob('../../content/field-guide*.md', { import: 'default', eager: true })
-const defaultGuide = { tags: [], entries: guideFiles['../../content/field-guide.md'] }
+const defaultGuide = { entries: guideFiles['../../content/field-guide.md'] }
 const specializedGuides = Object.entries(guideFiles)
   .filter(([path]) => path !== '../../content/field-guide.md')
   .map(([path, value]) => ({ ...value, path }))
-const claimedTags = new Map()
-for (const guide of specializedGuides) {
-  const key = [...guide.tags].sort().join('\u0000')
-  if (claimedTags.has(key)) throw new Error(`Field guide ${guide.path} repeats the tags of ${claimedTags.get(key)}`)
-  claimedTags.set(key, guide.path)
-}
 
 const number = value => String(value).padStart(2, '0')
 
@@ -17,14 +11,11 @@ const props = defineProps({
   as: { type: String, default: 'section' },
   writingTo: { type: String, default: '/blog/' },
   article: { type: Boolean, default: false },
-  tags: { type: Array, default: () => [] },
+  category: { type: String, default: '' },
 })
 
-const guide = computed(() => {
-  const tags = props.tags
-  return specializedGuides.find(candidate =>
-    candidate.tags.length === tags.length && candidate.tags.every(tag => tags.includes(tag))) ?? defaultGuide
-})
+const guide = computed(() =>
+  specializedGuides.find(candidate => candidate.category === props.category) ?? defaultGuide)
 const directory = computed(() => guide.value.entries.map(entry => ({
   ...entry,
   href: /^(?:https?:\/\/makingthematrix\.github\.io)?\/blog\/?$/.test(entry.href) ? props.writingTo : entry.href,
@@ -73,6 +64,8 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
 /* 2px: the notebook border sits outside its content-box width */
 .article .guide-body :deep(img) { max-width: max(calc(100% - var(--notebook-w) - var(--notebook-gap) - 2px), 50%); }
 .guide-body :deep(a) { color: var(--accent); text-underline-offset: .16em; }
+:is(.guide-lead, .guide-body) :deep(p:has(> :is(img, video, iframe):only-child)) { text-align: center; }
+:is(.guide-lead, .guide-body) :deep(p:has(> a:only-child > :is(img, video, iframe):only-child)) { text-align: center; }
 .notebook { min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: .6rem; box-shadow: 8px 8px 0 var(--rule); overflow: hidden; transform: rotate(1deg); }
 .spine { background: var(--band); color: var(--on-band, #effaf3); display: flex; justify-content: space-between; padding: .8rem 1.2rem; font: .78rem ui-monospace, monospace; }
 .entries { margin: 0; padding: 0; list-style: none; overflow-wrap: anywhere; }

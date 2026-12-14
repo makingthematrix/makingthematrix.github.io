@@ -5,7 +5,7 @@ title: "belle lurette, fée (58)"
 date: "2018-01-31"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

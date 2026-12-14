@@ -2,7 +2,7 @@ import MarkdownIt from 'markdown-it'
 
 const markdown = new MarkdownIt({ html: false })
 
-const fields = ['tags', 'title', 'description', 'previewDescription', 'avatar', 'name', 'default', 'href']
+const fields = ['category', 'title', 'description', 'previewDescription', 'avatar', 'name', 'default', 'href']
 
 function inlineHtml(text, label, field) {
   const html = markdown.renderInline(text).trim()
@@ -10,14 +10,10 @@ function inlineHtml(text, label, field) {
   return html
 }
 
-function parseTags(entry, label) {
-  if (!Array.isArray(entry.tags)) throw new Error(`${label}: "tags" must be an array of strings`)
-  const tags = entry.tags.map(tag => {
-    if (typeof tag !== 'string' || !tag.trim()) throw new Error(`${label}: every tag must be a non-empty string`)
-    return tag.trim()
-  })
-  if (new Set(tags).size !== tags.length) throw new Error(`${label}: "tags" repeats a tag`)
-  return tags
+function parseCategory(entry, label) {
+  const value = entry.category
+  if (typeof value !== 'string' || !value.trim()) throw new Error(`${label}: "category" must be a non-empty string`)
+  return value.trim()
 }
 
 function parseAvatar(spec, assets, label) {
@@ -51,7 +47,7 @@ function parseEntry(entry, index, file, assets) {
   if (typeof entry !== 'object' || entry === null || Array.isArray(entry)) throw new Error(`${label}: expected an object`)
   const unknown = Object.keys(entry).filter(key => !fields.includes(key))
   if (unknown.length) throw new Error(`${label}: unknown field${unknown.length === 1 ? '' : 's'} ${unknown.map(key => `"${key}"`).join(', ')}`)
-  for (const field of fields) if (field !== 'href' && field !== 'previewDescription' && !(field in entry)) throw new Error(`${label}: missing field "${field}"`)
+  for (const field of fields) if (field !== 'href' && field !== 'previewDescription' && field !== 'category' && !(field in entry)) throw new Error(`${label}: missing field "${field}"`)
   const text = field => {
     const value = entry[field]
     if (typeof value !== 'string' || !value.trim()) throw new Error(`${label}: "${field}" must be a non-empty string`)
@@ -59,21 +55,16 @@ function parseEntry(entry, index, file, assets) {
   }
   if (typeof entry.default !== 'boolean') throw new Error(`${label}: "default" must be true or false`)
   const title = text('title')
-  const tags = parseTags(entry, label)
   const description = text('description')
   const previewDescription = 'previewDescription' in entry ? text('previewDescription') : description
+  const category = 'category' in entry ? parseCategory(entry, label) : ''
   let href
   if ('href' in entry) {
-    if (tags.length === 1) throw new Error(`${label}: "href" is derived from the single tag; remove it`)
     href = text('href')
     if (!href.startsWith('/')) throw new Error(`${label}: "href" must start with "/"`)
-  } else if (tags.length === 1) {
-    href = `/blog/?tag=${encodeURIComponent(tags[0])}`
-  } else {
-    throw new Error(`${label}: entries without exactly one tag must set "href"`)
   }
   return {
-    tags,
+    category,
     title,
     titleHtml: inlineHtml(title, label, 'title'),
     description,
@@ -100,11 +91,16 @@ export function parseBlogVariants(source, file, assets) {
   const claimed = new Map()
   for (const [index, entry] of parsed.entries()) {
     const label = `${file}: entry ${index + 1}`
-    if (entry.default && entry.tags.length) throw new Error(`${label}: the default entry must have empty "tags"`)
-    if (!entry.default && !entry.tags.length) throw new Error(`${label}: only the default entry may have empty "tags"`)
-    const key = [...entry.tags].sort().join('\u0000')
-    if (claimed.has(key)) throw new Error(`${label}: "tags" already claimed by entry ${claimed.get(key)}`)
-    claimed.set(key, index + 1)
+    if (entry.default) {
+      if (entry.category) throw new Error(`${label}: the default entry must not set "category"`)
+      if (!entry.href) throw new Error(`${label}: the default entry must set "href"`)
+    } else {
+      if (entry.href) throw new Error(`${label}: "href" is derived from the category; remove it`)
+      if (!entry.category) throw new Error(`${label}: "category" must be a non-empty string`)
+      entry.href = `/blog/?category=${encodeURIComponent(entry.category)}`
+    }
+    if (claimed.has(entry.category)) throw new Error(`${label}: "category" already claimed by entry ${claimed.get(entry.category)}`)
+    claimed.set(entry.category, index + 1)
   }
   return parsed
 }

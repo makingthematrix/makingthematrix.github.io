@@ -5,7 +5,7 @@ title: "Półmaraton Warszawski, 25 marca 2012"
 date: "2012-03-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Programming with Functions #9: Try, for-comprehension, and monadic laws"
 date: "2021-10-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

@@ -5,7 +5,7 @@ title: "Annonces paroissiales"
 date: "2018-11-28"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

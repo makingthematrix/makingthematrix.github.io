@@ -5,7 +5,7 @@ title: "accueillir, tomber (10)"
 date: "2016-02-08"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

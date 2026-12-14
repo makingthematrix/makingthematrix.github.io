@@ -5,7 +5,7 @@ title: "aigu(ë) et consortes (28)"
 date: "2016-09-05"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

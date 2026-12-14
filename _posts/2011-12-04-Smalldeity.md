@@ -5,7 +5,7 @@ title: "Small Deity"
 date: "2011-12-04"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

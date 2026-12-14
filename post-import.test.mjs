@@ -76,16 +76,16 @@ function identity(name) {
 
 test('imports the optional labels supplied, defaulting omitted ones from the source blog convention', async () => {
   for (const [flags, labels] of [
-    [{}, { tags: ['programming'], language: 'English' }],
-    [{ tags: ' programming, scala,programming, 2026, true, C# ' }, { tags: ['programming', 'scala', '2026', 'true', 'C#'], language: 'English' }],
-    [{ language: ' Português do Brasil ' }, { language: 'Português do Brasil', tags: ['programming'] }],
-    [{ tags: 'new: tag, "quoted"', language: 'No' }, { tags: ['new: tag', '"quoted"'], language: 'No' }],
+    [{}, { category: 'programming', language: 'English' }],
+    [{ category: ' programming ' }, { category: 'programming', language: 'English' }],
+    [{ language: ' Português do Brasil ' }, { language: 'Português do Brasil', category: 'programming' }],
+    [{ category: 'new: tag', language: 'No' }, { category: 'new: tag', language: 'No' }],
   ]) {
     using tmp = fixture()
     const { options, lines } = setup()
     const preview = await importPost(tmp.path, url, { ...options, ...flags })
     for (const [key, value] of Object.entries(labels)) assert.ok(lines[0].split('\n').includes(`${key}: ${JSON.stringify(value)}`))
-    const defaulted = ['tags', 'language'].filter(key => flags[key] === undefined)
+    const defaulted = ['category', 'language'].filter(key => flags[key] === undefined)
     if (defaulted.length) assert.ok(lines[0].split('\n').includes(`Labels applied from the makingthematrix blog's convention: ${defaulted.join(', ')}`))
     assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
     await importPost(tmp.path, url, { ...options, ...flags, apply: true, expect: preview.id })
@@ -94,11 +94,11 @@ test('imports the optional labels supplied, defaulting omitted ones from the sou
 })
 
 test('per-blog conventions supply default labels; explicit flags override field by field', () => {
-  assert.deepEqual(applyBlogConvention({}, 'makingthematrix'), { labels: { tags: ['programming'], language: 'English' }, defaulted: ['tags', 'language'], recorded: true })
-  assert.deepEqual(applyBlogConvention({}, 'zabierzswegolwa'), { labels: { tags: ['francuski'], language: 'Polish' }, defaulted: ['tags', 'language'], recorded: true })
-  assert.deepEqual(applyBlogConvention({}, 'farewelltothesun'), { labels: { tags: ['archeologia'], language: 'Polish' }, defaulted: ['tags', 'language'], recorded: true })
-  assert.deepEqual(applyBlogConvention({ tags: ['scala'] }, 'makingthematrix'), { labels: { tags: ['scala'], language: 'English' }, defaulted: ['language'], recorded: true })
-  assert.deepEqual(applyBlogConvention({ tags: ['notes'], language: 'Polski' }, 'zabierzswegolwa'), { labels: { tags: ['notes'], language: 'Polski' }, defaulted: [], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'makingthematrix'), { labels: { category: 'programming', language: 'English' }, defaulted: ['category', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'zabierzswegolwa'), { labels: { category: 'francuski', language: 'Polish' }, defaulted: ['category', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({}, 'farewelltothesun'), { labels: { category: 'archeologia', language: 'Polish' }, defaulted: ['category', 'language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({ category: 'scala' }, 'makingthematrix'), { labels: { category: 'scala', language: 'English' }, defaulted: ['language'], recorded: true })
+  assert.deepEqual(applyBlogConvention({ category: 'notes', language: 'Polski' }, 'zabierzswegolwa'), { labels: { category: 'notes', language: 'Polski' }, defaulted: [], recorded: true })
   assert.deepEqual(applyBlogConvention({}, 'a-future-blog'), { labels: {}, defaulted: [], recorded: false })
 })
 
@@ -122,31 +122,31 @@ test('imports from the farewelltothesun.blog custom domain with its convention l
   assert.deepEqual(preview.plan.media, [{ url: cover, path: 'assets/posts/ekranizacje-iliady-i-odysei/cover.png' }])
   assert.match(preview.plan.markdown, /!\[Okładka\]\(\/assets\/posts\/ekranizacje-iliady-i-odysei\/cover\.png\)/)
   assert.match(preview.plan.markdown, /https:\/\/farewelltothesun\.files\.wordpress\.com\/2026\/07\/other\.png/)
-  for (const line of ['tags: ["archeologia"]', 'language: "Polish"', "Labels applied from the farewelltothesun blog's convention: tags, language"]) assert.ok(lines[0].split('\n').includes(line))
+  for (const line of ['category: "archeologia"', 'language: "Polish"', "Labels applied from the farewelltothesun blog's convention: category, language"]) assert.ok(lines[0].split('\n').includes(line))
   await importPost(tmp.path, article, { ...options, apply: true, expect: preview.id })
   assert.deepEqual(requests, [article, article, cover])
-  assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', ...identity(preview.plan.name), title: preview.plan.title, published: false, tags: ['archeologia'], language: 'Polish' })
+  assert.deepEqual(draftHeader(tmp.path, preview.plan.name), { layout: 'post', ...identity(preview.plan.name), title: preview.plan.title, published: false, category: 'archeologia', language: 'Polish' })
 })
 
-test('preview ID pins normalized tags and language before media downloads or writes', async () => {
+test('preview ID pins normalized category and language before media downloads or writes', async () => {
   using tmp = fixture()
   const { options, requests } = setup()
-  const flags = { tags: 'programming,scala', language: 'English' }
+  const flags = { category: 'programming', language: 'English' }
   const preview = await importPost(tmp.path, url, { ...options, ...flags })
-  for (const changes of [{ tags: 'scala' }, { language: 'Polski' }, { tags: undefined }]) {
+  for (const changes of [{ category: 'scala' }, { language: 'Polski' }, { category: undefined }]) {
     await assert.rejects(importPost(tmp.path, url, { ...options, ...flags, ...changes, apply: true, expect: preview.id }), /differs/)
   }
   const same = await importPost(tmp.path, url, { ...options, ...flags, language: undefined })
   assert.equal(same.id, preview.id)
   assert.ok(requests.every(destination => destination === url))
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
-  await importPost(tmp.path, url, { ...options, tags: ' programming, scala,scala ', language: ' English ', apply: true, expect: preview.id })
+  await importPost(tmp.path, url, { ...options, category: ' programming ', language: ' English ', apply: true, expect: preview.id })
 })
 
 test('invalid import labels fail before any fetch or write', async () => {
   using tmp = fixture()
   const { options, requests } = setup()
-  for (const [key, invalid] of Object.entries({ tags: ['', 'a,,b', ',scala', 'a, ', 'a\nb'], language: [' ', 'English,Polski', 'English\nPolski'] })) {
+  for (const [key, invalid] of Object.entries({ category: ['', 'a,b', 'a\nb'], language: [' ', 'English,Polski', 'English\nPolski'] })) {
     for (const value of invalid) await assert.rejects(importPost(tmp.path, url, { ...options, [key]: value, apply: true }), new RegExp(`--${key}`))
   }
   assert.deepEqual(requests, []); assert.deepEqual(readdirSync(join(tmp.path, '_posts')), [])
@@ -224,10 +224,10 @@ test('CLI receiving SIGINT during final installation leaves a complete import, n
   writeFileSync(join(tmp.path, 'offline.mjs'), `import fs from 'node:fs'; import {syncBuiltinESMExports} from 'node:module';
     globalThis.fetch = async url => url === ${JSON.stringify(url)} ? new Response(${JSON.stringify(html)}, {headers:{'content-type':'text/html'}}) : new Response(Buffer.from('${png.toString('base64')}', 'base64'));
     const write = fs.writeFileSync; let count = 0; fs.writeFileSync = (...args) => { const result = write(...args); if(++count === 2) process.kill(process.pid, 'SIGINT'); return result }; syncBuiltinESMExports();`)
-  const run = spawnSync(process.execPath, ['--import', './offline.mjs', 'post-import.mjs', url, '--tags', 'programming,scala', '--language', 'English', '--apply'], { cwd: tmp.path, encoding: 'utf8', timeout: 10000 })
+  const run = spawnSync(process.execPath, ['--import', './offline.mjs', 'post-import.mjs', url, '--category', 'programming', '--language', 'English', '--apply'], { cwd: tmp.path, encoding: 'utf8', timeout: 10000 })
   assert.deepEqual(readdirSync(join(tmp.path, '_posts')), ['2020-12-08-Functions-Part-1.md'], run.stderr)
   const header = draftHeader(tmp.path, '2020-12-08-Functions-Part-1.md')
-  assert.deepEqual(header.tags, ['programming', 'scala']); assert.equal(header.language, 'English')
+  assert.equal(header.category, 'programming'); assert.equal(header.language, 'English')
   for (const file of ['map.png', 'other.png']) assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/functions-part-1', file)), png)
 })
 
@@ -470,7 +470,7 @@ test('the Scrawl featured title and background illustration become the draft ope
   assert.ok(plan.warnings.some(w => /Add alt text.*se-mettre-1/.test(w)))
   await importPost(tmp.path, lesson, { apply: true, expect: id, print: () => {}, request })
   const draft = readFileSync(join(tmp.path, '_posts/2015-12-15-Se-Mettre-1.md'), 'utf8')
-  assert.match(draft, /^---\nlayout: post\nid: "2015-12-15-se-mettre-1"\ntitle: "se mettre \(1\)"\ndate: "2015-12-15"\nauthor: "maciej-gorywoda"\npublished: false\ntags: \["francuski"\]\nlanguage: "Polish"\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
+  assert.match(draft, /^---\nlayout: post\nid: "2015-12-15-se-mettre-1"\ntitle: "se mettre \(1\)"\ndate: "2015-12-15"\nauthor: "maciej-gorywoda"\npublished: false\ncategory: "francuski"\nlanguage: "Polish"\n---\n\n!\[\]\(\/assets\/posts\/se-mettre-1\/cover\.png\)/)
   assert.deepEqual(readFileSync(join(tmp.path, 'assets/posts/se-mettre-1/cover.png')), png)
 })
 

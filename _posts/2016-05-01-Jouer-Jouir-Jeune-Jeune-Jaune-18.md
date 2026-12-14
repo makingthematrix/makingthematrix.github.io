@@ -5,7 +5,7 @@ title: "jouer, jouir, jeune, jeûne, jaune (18)"
 date: "2016-05-01"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

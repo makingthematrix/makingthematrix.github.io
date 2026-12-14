@@ -1,7 +1,7 @@
 ---
 layout: post
 id: "2018-06-13-hello-world"
-tags: [programming]
+category: programming
 language: English
 title: 'Hello, world!'
 date: "2018-06-13"

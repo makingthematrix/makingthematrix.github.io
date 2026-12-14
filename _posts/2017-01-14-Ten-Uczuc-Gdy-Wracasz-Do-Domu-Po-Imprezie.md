@@ -5,7 +5,7 @@ title: "Ten uczuć, gdy wracasz do domu po imprezie"
 date: "2017-01-14"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

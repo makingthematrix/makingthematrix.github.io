@@ -5,7 +5,7 @@ title: "ver, vermeille (19)"
 date: "2016-05-08"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

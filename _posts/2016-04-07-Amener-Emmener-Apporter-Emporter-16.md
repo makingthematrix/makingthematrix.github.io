@@ -5,7 +5,7 @@ title: "amener, emmener, apporter, emporter (16)"
 date: "2016-04-07"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Au secours! :)"
 date: "2017-08-31"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

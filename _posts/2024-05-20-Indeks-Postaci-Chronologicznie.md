@@ -5,7 +5,7 @@ title: "Chronologiczny Indeks Postaci"
 date: "2024-05-20"
 author: "maciej-gorywoda"
 published: true
-tags: ["pozegnanie-slonca"]
+category: "pozegnanie-slonca"
 language: "Polish"
 ---
 

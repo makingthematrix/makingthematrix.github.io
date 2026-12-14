@@ -5,7 +5,7 @@ title: "Julie d’Aubigny"
 date: "2018-11-18"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

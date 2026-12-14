@@ -5,7 +5,7 @@ title: "cul, cucul la praline (55)"
 date: "2017-12-13"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

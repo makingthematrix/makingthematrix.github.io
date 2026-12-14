@@ -5,7 +5,7 @@ title: "brioche, broyer, briser (57)"
 date: "2018-01-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

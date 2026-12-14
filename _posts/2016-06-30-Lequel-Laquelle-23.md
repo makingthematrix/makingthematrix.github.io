@@ -5,7 +5,7 @@ title: "lequel, laquelle (23)"
 date: "2016-06-30"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

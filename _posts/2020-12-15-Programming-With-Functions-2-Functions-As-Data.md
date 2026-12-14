@@ -1,7 +1,7 @@
 ---
 layout: post
 id: "2020-12-15-programming-with-functions-2-functions-as-data"
-tags: [programming]
+category: programming
 language: English
 title: "Programming with Functions #2: Functions as Data"
 date: "2020-12-15"

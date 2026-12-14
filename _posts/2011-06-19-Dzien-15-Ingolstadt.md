@@ -5,7 +5,7 @@ title: "Dzień 15: Ingolstadt"
 date: "2011-06-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

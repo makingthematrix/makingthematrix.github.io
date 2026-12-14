@@ -5,7 +5,7 @@ title: "Krótka historia pisma"
 date: "2019-02-17"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

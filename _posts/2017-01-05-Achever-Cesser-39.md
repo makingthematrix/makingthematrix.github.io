@@ -5,7 +5,7 @@ title: "achever, cesser (39)"
 date: "2017-01-05"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

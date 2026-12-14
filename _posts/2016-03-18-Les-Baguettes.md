@@ -5,7 +5,7 @@ title: "Les baguettes"
 date: "2016-03-18"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

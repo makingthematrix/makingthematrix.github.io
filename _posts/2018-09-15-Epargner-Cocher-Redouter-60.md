@@ -5,7 +5,7 @@ title: "épargner, cocher, redouter (60)"
 date: "2018-09-15"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

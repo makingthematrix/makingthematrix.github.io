@@ -5,7 +5,7 @@ title: "ficher, fixer, afficher (52)"
 date: "2017-09-21"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

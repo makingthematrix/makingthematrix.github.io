@@ -5,7 +5,7 @@ title: "I know kung-fu"
 date: "2009-11-22"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Many happy early returns"
 date: "2021-03-09"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

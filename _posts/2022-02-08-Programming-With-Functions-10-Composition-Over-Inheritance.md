@@ -5,7 +5,7 @@ title: "Programming with Functions #10 – Composition over inheritance"
 date: "2022-02-08"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

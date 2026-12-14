@@ -5,7 +5,7 @@ title: "Życie w Neolicie (… to pułapka)"
 date: "2025-02-27"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+category: "archeologia"
 language: "Polish"
 ---
 

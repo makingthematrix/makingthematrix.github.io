@@ -5,7 +5,7 @@ title: "Dzień 17: Degendorf, Passau"
 date: "2011-06-21"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "cingler, segeln (69)"
 date: "2019-05-18"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Osiem sposobów na śmierć z zażenowania"
 date: "2019-03-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

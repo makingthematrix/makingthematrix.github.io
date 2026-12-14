@@ -5,7 +5,7 @@ title: "Fleur de lis"
 date: "2019-05-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

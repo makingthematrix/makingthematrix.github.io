@@ -5,7 +5,7 @@ title: "Planeta małp"
 date: "2009-10-30"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

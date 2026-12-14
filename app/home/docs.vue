@@ -3,9 +3,9 @@ import copy from '../../content/pages/home.md'
 </script>
 
 <template>
-  <FieldGuidePage class="home docs" data-layout="docs">
+  <FieldGuidePage class="home docs" data-layout="docs" :category="copy.meta.category">
     <p class="overline">Makingthematrix / Home</p>
-    <PageIntro :copy="{ ...copy, headingHtml: 'making the matrix' }" />
+    <PageIntro :copy="copy" />
   </FieldGuidePage>
 </template>
 

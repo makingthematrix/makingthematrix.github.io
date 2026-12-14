@@ -5,7 +5,7 @@ title: "maculer, tromper, tricher, trahir (21)"
 date: "2016-05-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

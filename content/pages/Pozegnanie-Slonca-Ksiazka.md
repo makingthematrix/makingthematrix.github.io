@@ -1,6 +1,13 @@
-Pożegnanie Słońca 
-===
-
+---
+layout: page
+id: "Pozegnanie-Slonca-Ksiazka"
+title: "Pożegnanie Słońca"
+date: "2024-04-01"
+author: "maciej-gorywoda"
+published: true
+category: "pozegnanie-slonca"
+language: "Polish"
+---
 
 *W odciętej od świata tropikalnej dolinie dwa plemiona walczą ze sobą od pokoleń. Powody ich konfliktu dawno już rozmyły się wśród mitów, legend i wzajemnych oskarżeń. Spytaj Gaeshii, a odpowie, że to Tielvii winni są wszystkich nieszczęść. Odwróć się, by zadać to samo pytanie Tielvii, a zobaczysz jak wyciąga swój krzemienny nóż i krzycząc „Kłamiesz!” rzuca się na tego pierwszego.*
 
@@ -14,12 +21,11 @@ Ale to nie tylko opowieść o wojnie. Konflikt między plemionami jest zaledwie 
 
 Książka w wersji drukowanej liczy 480 stron (110 tys. słów, 700 tys. znaków ze spacjami).
 
-
 - [YouTube](https://www.youtube.com/@farewelltothesun)
 - [Spotify](https://podcasters.spotify.com/pod/show/maciej-gorywoda)
 - [Facebook](https://www.facebook.com/farewell2thesun/)
 - [Instagram](https://www.instagram.com/farewelltothesun/)
-  - [X](https://twitter.com/maciejgorywoda)
+- [X](https://twitter.com/maciejgorywoda)
 - [Mail](mailto:gorywodamaciej@proton.me)
 
 * **Ebook** na platformie [**Legimi**](https://www.legimi.pl/ebook-pozegnanie-slonca-maciej-gorywoda,b1170708.html#ebookretail) oraz [**Empik**](https://www.empik.com/pozegnanie-slonca-gorywoda-maciej,p1495037061,ebooki-i-mp3-p)
@@ -34,5 +40,5 @@ Książka w wersji drukowanej liczy 480 stron (110 tys. słów, 700 tys. znaków
 - [**Recenzja video**](https://youtu.be/qFGqRHuSc5A?si=nrkMKOlPPiE1pD7h) na kanale Czerw Fantastyczny
 - [**Recenzja video**](https://youtu.be/mItNPPX88J8?si=G6HRrA9CNtLGFbrE) na kanale Skrajnie Skończony
 
-*Do przeczytania,*\
+*Do przeczytania,*
 *Maciej Gorywoda*

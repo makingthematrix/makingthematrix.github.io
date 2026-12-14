@@ -5,7 +5,7 @@ title: "Prelekcja o prehistorii in progress"
 date: "2024-04-06"
 author: "maciej-gorywoda"
 published: true
-tags: ["archeologia"]
+category: "archeologia"
 language: "Polish"
 ---
 

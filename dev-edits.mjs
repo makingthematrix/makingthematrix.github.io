@@ -34,13 +34,14 @@ async function main() {
   mkdirSync(join(dir, 'content/pages'), { recursive: true })
   const write = (file, source) => writeFileSync(join(dir, file), source)
   const guide = label => write('content/field-guide.md', `- **${label}**\n  Guide description.\n`)
-  const intro = (page, title) => write(`content/pages/${page}.md`, `# ${title}\n\nIntroduction to ${page}.\n`)
+  const intro = (page, title, description = `Introduction to ${page}.`) => write(`content/pages/${page}.md`, `---\nlayout: page\nid: "${page}"\ntitle: ${JSON.stringify(title)}\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\n${description}\n`)
   const variants = title => write('content/blog-variants.json', JSON.stringify([
-    { tags: [], title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
+    { title, description: 'Introduction to blog.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   const post = (published, title = 'Test article', body = 'Live article body.') => write('_posts/2026-03-01-test-article.md', `---\nid: "2026-03-01-test-article"\ndate: "2026-03-01"\nauthor: "maciej-gorywoda"\ntitle: ${title}\npublished: ${published}\n---\n\n${body}\n`)
   const pages = { home: '/', about: '/about/' }
-  for (const page of Object.keys(pages)) intro(page, `Initial ${page}`)
+  for (const page of Object.keys(pages)) intro(page, `Initial ${page}`, `Initial ${page} introduction.`)
+  write('content/pages/Pozegnanie-Slonca-Ksiazka.md', `---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\nBook page body.\n`)
   variants('Initial blog')
   guide('Initial directory')
   const media = 'assets/posts/test-article'
@@ -107,9 +108,9 @@ async function main() {
     await expect('/about/', 200, '>Repaired directory<')
 
     for (const [page, path] of Object.entries(pages)) {
-      await expect(path, 200, `<h1>Initial ${page}</h1>`)
-      intro(page, `Edited ${page}`)
-      await expect(path, 200, `<h1>Edited ${page}</h1>`)
+      await expect(path, 200, page === 'home' ? `Initial ${page} introduction.` : `<h1>Initial ${page}</h1>`)
+      intro(page, `Edited ${page}`, `Edited ${page} introduction.`)
+      await expect(path, 200, page === 'home' ? `Edited ${page} introduction.` : `<h1>Edited ${page}</h1>`)
     }
     await expect('/blog/', 200, '<h1>Initial blog</h1>')
     variants('Edited blog')

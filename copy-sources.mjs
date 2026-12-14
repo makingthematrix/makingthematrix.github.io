@@ -34,7 +34,7 @@ export function guideSources(root) {
     .filter(name => /^field-guide(?:-.+)?\.md$/.test(name)).sort()
     .map(name => name === 'field-guide.md'
       ? defaultGuideSource
-      : { file: `content/${name}`, destination: guideDestination, kind: 'tagged-guide', parse: parseTaggedFieldGuide })
+      : { file: `content/${name}`, destination: guideDestination, kind: 'category-guide', parse: parseTaggedFieldGuide })
   if (!sources.some(source => source.kind === 'guide')) throw new Error('content/field-guide.md: missing the default field guide')
   return sources
 }

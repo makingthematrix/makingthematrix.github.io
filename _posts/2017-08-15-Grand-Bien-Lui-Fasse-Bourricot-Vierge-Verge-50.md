@@ -5,7 +5,7 @@ title: "Grand bien lui fasse, bourricot, vierge, verge (50)"
 date: "2017-08-15"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

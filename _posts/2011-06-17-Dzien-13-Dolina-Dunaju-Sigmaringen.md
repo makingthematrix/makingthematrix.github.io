@@ -5,7 +5,7 @@ title: "Dzień 13: Dolina Dunaju, Sigmaringen"
 date: "2011-06-17"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

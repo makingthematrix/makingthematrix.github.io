@@ -5,7 +5,7 @@ title: "vanter, venter (25)"
 date: "2016-08-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

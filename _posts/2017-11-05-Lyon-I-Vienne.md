@@ -5,7 +5,7 @@ title: "Lyon i Vienne"
 date: "2017-11-05"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

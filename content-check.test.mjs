@@ -12,10 +12,10 @@ function fixture(t) {
   t.after(() => rmSync(root, { recursive: true, force: true }))
   mkdirSync(join(root, '_posts'))
   mkdirSync(join(root, 'content/pages'), { recursive: true })
-  for (const page of ['home', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `# ${page}\n\nIntro.`)
-  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka\n\nBody copy.')
+  for (const page of ['home', 'about']) writeFileSync(join(root, `content/pages/${page}.md`), `---\nlayout: page\nid: "${page}"\ntitle: "${page}"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\nIntro.`)
+  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), `---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\nBody copy.`)
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
+    { title: 'blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
   ]))
   writeFileSync(join(root, 'content/field-guide.md'), '- **[Writing](/blog/)**\n  Articles.')
   return root
@@ -106,20 +106,29 @@ test('one invalid source fails the check even without any warnings', t => {
   assert.match(result, /0 warnings · 1 error\n/)
 })
 
-test('static pages need a level-one heading and body content', t => {
+test('static pages need validated metadata and body content', t => {
   const root = fixture(t)
-  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), 'No heading')
-  const headingless = check(root, 1)
-  assert.match(headingless, /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → expected the content to start with a level-one heading; intended for \/Pozegnanie-Slonca-Ksiazka/)
-  writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), '# Ksiazka')
-  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → expected content after the level-one heading; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  const page = (metadata, body) => writeFileSync(join(root, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), `---\n${metadata}\n---\n\n${body}`)
+  const metadata = id => `layout: page\nid: "${id}"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true`
+  page('layout: post\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "maciej-gorywoda"\npublished: true', 'Body.')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → "layout" must be "page"; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  page(metadata('home'), 'Body.')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → "id" must be the filename stem \("Pozegnanie-Slonca-Ksiazka"\); intended for \/Pozegnanie-Slonca-Ksiazka/)
+  page(`${metadata('Pozegnanie-Slonca-Ksiazka')}\ncategory: ""`, 'Body.')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → "category" must be a non-empty string; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  page(metadata('Pozegnanie-Slonca-Ksiazka').replace('published: true', 'published: false'), 'Body.')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → "published" must be true; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  page(metadata('Pozegnanie-Slonca-Ksiazka'), '')
+  assert.match(check(root, 1), /ERROR +content\/pages\/Pozegnanie-Slonca-Ksiazka\.md → expected content after the metadata; intended for \/Pozegnanie-Slonca-Ksiazka/)
+  page(metadata('Pozegnanie-Slonca-Ksiazka'), 'Body copy.')
+  assert.match(check(root, 0), /0 errors/)
 })
 
 test('reports an invalid blog variants file without building', t => {
   const root = fixture(t)
   writeFileSync(join(root, 'content/blog-variants.json'), JSON.stringify([
-    { tags: [], title: 'Blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
-    { tags: ['writing'], title: 'Writing', description: 'Notes.', avatar: 'ghost.png', name: 'mm', default: false },
+    { title: 'Blog', description: 'Intro.', avatar: 'avatar_<width>.png', name: 'makingthematrix', href: '/', default: true },
+    { category: 'writing', title: 'Writing', description: 'Notes.', avatar: 'ghost.png', name: 'mm', default: false },
   ]))
   const result = check(root, 1)
   assert.match(result, /ERROR +content\/blog-variants\.json → entry 2: "avatar" names no file in assets\/avatars\/ \(found "ghost\.png"\); intended for \/blog\/ \(title, description and header\)/)
@@ -130,7 +139,7 @@ test('reports stringified YAML keys once per post without printing the keys', t 
   const root = fixture(t)
   post(root, '2026-1-1-draft', 'published: false\n[PRIVATE_FIXTURE_KEY]: one\n[second]: two')
   post(root, '2026-1-2-selected', 'published: true\ntitle: Article\nkey: &key {private: PRIVATE_FIXTURE_KEY}\nnested:\n  *key : three')
-  post(root, '2026-1-3-values', 'published: false\ntags: [PRIVATE_FIXTURE_VALUE]\nlabels: !!set { [one]: null }')
+  post(root, '2026-1-3-values', 'published: false\ncategory: [PRIVATE_FIXTURE_VALUE]\nlabels: !!set { [one]: null }')
   const report = check(root, 0)
   assert.match(report, /1 post selected · 2 drafts · 2 warnings · 0 errors/)
   const warnings = report.split('\n').filter(line => line.startsWith('  WARN'))
@@ -172,17 +181,17 @@ test('a selected post needs id, date and author fields that match its filename',
 test('specialized field guides are discovered and validated like the default', t => {
   const root = fixture(t)
   const guide = source => writeFileSync(join(root, 'content/field-guide-writing.md'), source)
-  guide('---\ntags: [writing]\n---\n1. **Label**\n   Description\n')
+  guide('---\ncategory: writing\n---\n1. **Label**\n   Description\n')
   const found = check(root, 0)
-  assert.match(found, /OK +content\/field-guide-writing\.md → 1 entry for tags \[writing\] on Docs home, About, blog index and articles/)
+  assert.match(found, /OK +content\/field-guide-writing\.md → 1 entry for category writing on Docs home, About, blog index and articles/)
   assert.match(found, /2 introductions · 1 static page · 1 variant file · 2 directories · 0 posts selected · 0 drafts · 0 warnings · 0 errors\n/)
   rmSync(join(root, 'content/field-guide.md'))
   const missing = check(root, 1)
   assert.match(missing, /ERROR +content\/field-guide\.md → missing required source; intended for Docs home, About, blog index and articles/)
   for (const [source, issue] of [
-    ['---\ntags: [other]\n---\n1. **Label**\n   Description\n', /the filename must end with the tags joined by a hyphen \(content\/field-guide-other\.md\)/],
-    ['1. **Label**\n   Description\n', /expected a "tags" header before the guide list/],
-    ['---\ntags: []\n---\n1. **Label**\n   Description\n', /"tags" must be an array of non-empty strings/],
+    ['---\ncategory: other\n---\n1. **Label**\n   Description\n', /the filename must end with the category \(content\/field-guide-other\.md\)/],
+    ['1. **Label**\n   Description\n', /expected a "category" header before the guide list/],
+    ['---\ncategory: ""\n---\n1. **Label**\n   Description\n', /"category" must be a non-empty string/],
   ]) {
     writeFileSync(join(root, 'content/field-guide.md'), '- **Label**\n  Description\n')
     guide(source)

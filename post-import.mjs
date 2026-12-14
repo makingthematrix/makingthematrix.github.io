@@ -37,8 +37,8 @@ async function download(input, request, allowed, limit, interrupt) {
   throw new Error(`Too many redirects: ${input}`)
 }
 
-export async function importPost(root, input, { apply = false, expect, tags, language, request = fetch, print = console.log, signal = new AbortController().signal } = {}) {
-  const explicit = draftLabels(tags, language)
+export async function importPost(root, input, { apply = false, expect, category, language, request = fetch, print = console.log, signal = new AbortController().signal } = {}) {
+  const explicit = draftLabels(category, language)
   const { url } = postAddress(input)
   const blog = sourceBlog(url)
   const { labels, defaulted, recorded } = applyBlogConvention(explicit, blog.name)
@@ -50,7 +50,7 @@ export async function importPost(root, input, { apply = false, expect, tags, lan
   const id = createHash('sha256').update(JSON.stringify(p)).digest('hex')
   const blockers = [...p.blockers, ...conflicts(root, p)]
   if (p.media.length > 100) blockers.push('More than 100 uploads; import manually.')
-  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, ...labelLines(labels), ...(defaulted.length ? [`Labels applied from the ${blog.name} blog's convention: ${defaulted.join(', ')}`] : []), ...(!recorded && (explicit.tags === undefined || explicit.language === undefined) ? ['No --tags or --language supplied and no label convention is recorded for this blog; adding them later changes the preview ID.'] : []), `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
+  const lines = [`Title: ${p.title}`, `Draft: _posts/${p.name}`, ...labelLines(labels), ...(defaulted.length ? [`Labels applied from the ${blog.name} blog's convention: ${defaulted.join(', ')}`] : []), ...(!recorded && (explicit.category === undefined || explicit.language === undefined) ? ['No --category or --language supplied and no label convention is recorded for this blog; adding them later changes the preview ID.'] : []), `Address if published: ${p.route}`, `First: ${p.first}`, `Last: ${p.last}`, `Copy locally (${p.media.length}):`, ...p.media.map(m => `  ${m.url} → /${m.path}`), `Keep remote (${p.external.length}):`, ...p.external.map(h => `  ${h}`), ...p.warnings.map(w => `Review: ${w}`), ...blockers.map(b => `Blocked: ${b}`), `Preview ID: ${id}`]
   print(lines.map(cleanLine).join('\n'))
   if (!apply) { print('Preview only. Nothing was written.'); return { plan: p, blockers, id } }
   if (blockers.length) throw new Error('Cannot apply this import. Resolve the blockers or migrate manually.')

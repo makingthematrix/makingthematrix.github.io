@@ -5,7 +5,7 @@ title: "Egzemplarz próbny z Amazon.pl"
 date: "2024-02-12"
 author: "maciej-gorywoda"
 published: true
-tags: ["pozegnanie-slonca"]
+category: "pozegnanie-slonca"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Le secret de la potion magique"
 date: "2018-12-15"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

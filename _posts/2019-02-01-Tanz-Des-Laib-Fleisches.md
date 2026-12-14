@@ -5,7 +5,7 @@ title: "Tanz der Fleischbrote"
 date: "2019-02-01"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

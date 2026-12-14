@@ -67,6 +67,13 @@ test('the field-guide pages keep their documented geometry', async t => {
   writeFileSync(join(fixture.path, 'assets/posts/image-led/cover.png'), solidPng(1600, 1200, [110, 82, 48]))
   writeFileSync(join(fixture.path, '_posts/2026-02-02-image-led.md'),
     post('2026-02-02-image-led.md', 'Image led', `![A wide illustration that must sit beside the site directory.](/assets/posts/image-led/cover.png)\n\n${filler(8)}`))
+  mkdirSync(join(fixture.path, 'assets/posts/mid-led'), { recursive: true })
+  writeFileSync(join(fixture.path, 'assets/posts/mid-led/wide.png'), solidPng(1600, 1200, [46, 82, 110]))
+  writeFileSync(join(fixture.path, 'assets/posts/mid-led/small.png'), solidPng(240, 180, [82, 48, 110]))
+  writeFileSync(join(fixture.path, '_posts/2026-02-06-mid-led.md'),
+    post('2026-02-06-mid-led.md', 'Mid led', `${filler(4)}\n\n![A wide mid-article illustration that must sit below the site directory.](/assets/posts/mid-led/wide.png)\n\n${filler(2)}\n\n![A small mid-article illustration that must sit below the site directory.](/assets/posts/mid-led/small.png)\n\n${filler(2)}`))
+  writeFileSync(join(fixture.path, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'),
+    '---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Book page"\ndate: "2026-02-06"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\nBook page introduction paragraph.\n\n![A small illustration on a static page.](/assets/posts/mid-led/small.png)\n')
   for (let extra = 3; extra <= 5; extra++) {
     writeFileSync(join(fixture.path, `_posts/2026-02-${String(extra).padStart(2, '0')}-extra-${extra}.md`),
       post(`2026-02-${String(extra).padStart(2, '0')}-extra-${extra}.md`, `Extra ${extra}`, 'A short published post that lengthens the blog listing so its grid rows are not stretched by the spanning directory.'))
@@ -79,7 +86,7 @@ test('the field-guide pages keep their documented geometry', async t => {
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     const browser = await openBrowser()
-    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/']])
+    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/']])
     async function measure(width, path) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
       await context.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
@@ -110,6 +117,7 @@ test('the field-guide pages keep their documented geometry', async t => {
             notebook: box(notebook),
             heading: box(guide.querySelector('h1')),
             image: box(guide.querySelector('.guide-body img')),
+            images: [...guide.querySelectorAll('.guide-body img')].map(box),
             lines: [...guide.querySelectorAll('.guide-body p')].map(lines),
           }
         })
@@ -199,6 +207,38 @@ test('the field-guide pages keep their documented geometry', async t => {
         assert.ok(g.image, 'image on mobile: no image rendered')
         assert.ok(Math.abs(g.image.width - g.content.width) <= 2, `image on mobile: ${g.image.width.toFixed(1)}px wide, not the full ${g.content.width.toFixed(1)}px`)
         assert.ok(g.image.top > g.lead.bottom, 'image on mobile: the picture is not below the title')
+      })
+
+      await t.test('a standalone picture below the directory is centered in the body', () => {
+        for (const width of [1280, 681]) {
+          const g = pages.get('mid').get(width)
+          const [wide, small] = g.images
+          assert.ok(wide && small, `mid at ${width}px: expected two pictures, found ${g.images.filter(Boolean).length}`)
+          for (const [name, image] of [['wide', wide], ['small', small]]) {
+            assert.ok(image.top > g.notebook.bottom, `mid at ${width}px: the ${name} picture starts at ${image.top.toFixed(1)}px, still beside the directory bottom at ${g.notebook.bottom.toFixed(1)}px`)
+            const leftGap = image.left - g.content.left
+            const rightGap = g.content.right - image.right
+            assert.ok(Math.abs(leftGap - rightGap) <= 2, `mid at ${width}px: the ${name} picture is off-center (left gap ${leftGap.toFixed(1)}px, right gap ${rightGap.toFixed(1)}px)`)
+          }
+          assert.ok(wide.width > 200 && wide.width < g.content.width - 100, `mid at ${width}px: the wide picture is ${wide.width.toFixed(1)}px wide, not capped to the width beside the directory`)
+          assert.ok(Math.abs(small.width - 240) <= 1, `mid at ${width}px: the small picture rendered ${small.width.toFixed(1)}px wide, not its natural 240px`)
+        }
+        const g = pages.get('mid').get(360)
+        const small = g.images[1]
+        assert.ok(small, 'mid on mobile: no small picture rendered')
+        assert.ok(Math.abs((small.left - g.content.left) - (g.content.right - small.right)) <= 2, `mid on mobile: the small picture is off-center (left gap ${(small.left - g.content.left).toFixed(1)}px, right gap ${(g.content.right - small.right).toFixed(1)}px)`)
+      })
+
+      await t.test('a standalone picture on a static page is centered in its column', () => {
+        for (const width of [1280, 681]) {
+          const g = pages.get('book').get(width)
+          const image = g.images[0]
+          assert.ok(image, `book at ${width}px: no picture rendered`)
+          assert.ok(image.top > g.lead.bottom, `book at ${width}px: the picture starts at ${image.top.toFixed(1)}px, not below the heading at ${g.lead.bottom.toFixed(1)}px`)
+          const leftGap = image.left - g.body.left
+          const rightGap = g.body.right - image.right
+          assert.ok(Math.abs(leftGap - rightGap) <= 2, `book at ${width}px: the picture is off-center (left gap ${leftGap.toFixed(1)}px, right gap ${rightGap.toFixed(1)}px)`)
+        }
       })
     } finally { await browser.close() }
   } finally { await new Promise(resolve => { server.close(resolve); server.closeAllConnections() }) }

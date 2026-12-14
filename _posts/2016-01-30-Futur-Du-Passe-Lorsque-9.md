@@ -5,7 +5,7 @@ title: "futur du passé, lorsque (9)"
 date: "2016-01-30"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

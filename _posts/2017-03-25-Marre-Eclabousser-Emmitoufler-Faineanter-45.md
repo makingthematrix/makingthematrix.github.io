@@ -5,7 +5,7 @@ title: "marre, éclabousser, emmitoufler, fainéanter (45)"
 date: "2017-03-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

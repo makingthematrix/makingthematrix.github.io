@@ -1,7 +1,7 @@
 ---
 layout: post
 id: "2020-05-21-wire-android-archive"
-tags: [programming]
+category: programming
 language: English
 title: Wire Android Archive
 date: "2020-05-21"

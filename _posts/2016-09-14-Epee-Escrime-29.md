@@ -5,7 +5,7 @@ title: "épée, escrime (29)"
 date: "2016-09-14"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

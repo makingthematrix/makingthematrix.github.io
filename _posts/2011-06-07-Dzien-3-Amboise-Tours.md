@@ -5,7 +5,7 @@ title: "Dzień 3: Amboise, Tours"
 date: "2011-06-07"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

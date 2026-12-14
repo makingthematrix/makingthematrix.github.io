@@ -5,7 +5,7 @@ title: "Ale pojechałem…"
 date: "2011-04-27"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

@@ -1,5 +1,6 @@
 import { cpSync, lstatSync, mkdirSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { postAuthor } from './post-inputs.mjs'
 
 function independentInput(file) {
   if (lstatSync(file).isSymbolicLink()) throw new Error(`Synthetic fixture input cannot be a symlink: ${file}`)
@@ -24,13 +25,15 @@ export function copyNuxtProject(dir, { copyPostMedia = true } = {}) {
   }
 }
 
+const fixturePage = (id, title, body) => `---\nlayout: page\nid: "${id}"\ntitle: "${title}"\ndate: "2026-03-26"\nauthor: "${postAuthor}"\npublished: true\n---\n\n${body}`
+
 const fixtureContent = () => [
-  ['content/pages/home.md', '# Home\n\nFixture homepage introduction.\n'],
-  ['content/pages/about.md', '# About\n\nFixture about introduction.\n'],
-  ['content/pages/Pozegnanie-Slonca-Ksiazka.md', '# Ksiazka\n\nFixture book page body.\n'],
+  ['content/pages/home.md', fixturePage('home', 'making the matrix', 'Fixture homepage introduction.\n')],
+  ['content/pages/about.md', fixturePage('about', 'About', 'Fixture about introduction.\n')],
+  ['content/pages/Pozegnanie-Slonca-Ksiazka.md', fixturePage('Pozegnanie-Slonca-Ksiazka', 'Ksiazka', 'Fixture book page body.\n')],
   ['content/field-guide.md', '1. **[Journal](/blog/)**\n   Fixture guide entry\n'],
   ['content/blog-variants.json', JSON.stringify([
-    { tags: [], title: 'Fixture blog', description: 'The fixture blog introduction.', avatar: 'avatar_<width>.png', name: 'fixture site', href: '/', default: true },
+    { title: 'Fixture blog', description: 'The fixture blog introduction.', avatar: 'avatar_<width>.png', name: 'fixture site', href: '/', default: true },
   ])],
 ]
 

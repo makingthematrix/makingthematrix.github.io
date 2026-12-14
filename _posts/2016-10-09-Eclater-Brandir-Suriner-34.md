@@ -5,7 +5,7 @@ title: "éclater, brandir, suriner (34)"
 date: "2016-10-09"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

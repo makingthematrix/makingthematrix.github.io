@@ -5,7 +5,7 @@ title: "Normanowie vs Bizancjum"
 date: "2019-09-26"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

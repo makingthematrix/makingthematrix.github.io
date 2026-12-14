@@ -5,7 +5,7 @@ title: "pique, cœur, carreau, trèfle (44)"
 date: "2017-03-02"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

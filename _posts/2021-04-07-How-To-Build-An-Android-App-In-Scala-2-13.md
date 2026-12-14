@@ -5,7 +5,7 @@ title: "How to build an Android app in Scala 2.13"
 date: "2021-04-07"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

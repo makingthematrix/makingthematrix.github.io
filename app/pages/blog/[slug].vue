@@ -22,12 +22,11 @@ const { data: posts } = await useAsyncData('blog-list', async () => {
 import variants from '../../../content/blog-variants.json?parsed'
 
 const parent = computed(() => {
-  const tags = post.value?.meta.tags ?? []
-  const match = variants.find(variant => variant.tags.length && variant.tags.every(tag => tags.includes(tag)))
-    ?? variants.find(variant => variant.default)
-  return match.tags.length ? `/blog/?tag=${match.tags[0]}` : match.href
+  const category = post.value?.meta.category
+  const match = variants.find(variant => variant.category === category) ?? variants.find(variant => variant.default)
+  return match.default ? match.href : `/blog/?category=${match.category}`
 })
-const categoryOf = p => [...(p.meta.tags ?? [])].sort().join('\u0000')
+const categoryOf = p => p.meta.category ?? ''
 const neighbours = computed(() => {
   const current = post.value
   if (!current) return {}
@@ -38,7 +37,7 @@ const neighbours = computed(() => {
 </script>
 
 <template>
-  <FieldGuidePage v-if="post" as="article" article :tags="post.meta.tags ?? []">
+  <FieldGuidePage v-if="post" as="article" article :category="post.meta.category">
     <p class="overline"><NuxtLink class="quiet" :to="parent">writing</NuxtLink> / blog</p>
     <h1>{{ post.title }}</h1>
     <time :datetime="post.meta.date">{{ post.meta.date }}</time>

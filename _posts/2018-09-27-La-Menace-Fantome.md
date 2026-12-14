@@ -5,7 +5,7 @@ title: "La Menace fantôme"
 date: "2018-09-27"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

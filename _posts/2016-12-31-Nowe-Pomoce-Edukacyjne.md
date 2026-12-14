@@ -5,7 +5,7 @@ title: "Nowe pomoce edukacyjne :)"
 date: "2016-12-31"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "Animacje do odcinków na YouTube"
 date: "2024-03-15"
 author: "maciej-gorywoda"
 published: true
-tags: ["pozegnanie-slonca"]
+category: "pozegnanie-slonca"
 language: "Polish"
 ---
 

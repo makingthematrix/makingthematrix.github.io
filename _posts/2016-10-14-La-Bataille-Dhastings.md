@@ -5,7 +5,7 @@ title: "La Bataille d’Hastings"
 date: "2016-10-14"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

@@ -5,7 +5,7 @@ title: "même si, pourtant, etc (42)"
 date: "2017-02-19"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

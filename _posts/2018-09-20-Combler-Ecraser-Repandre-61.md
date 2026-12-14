@@ -5,7 +5,7 @@ title: "combler, écraser, répandre (61)"
 date: "2018-09-20"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

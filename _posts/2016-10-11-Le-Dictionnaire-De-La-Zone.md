@@ -5,7 +5,7 @@ title: "Le Dictionnaire de la Zone"
 date: "2016-10-11"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

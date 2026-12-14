@@ -5,7 +5,7 @@ title: "Pospisywałem się"
 date: "2011-04-01"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

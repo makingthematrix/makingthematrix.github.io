@@ -5,7 +5,7 @@ title: "Le château de Guédelon"
 date: "2018-02-25"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

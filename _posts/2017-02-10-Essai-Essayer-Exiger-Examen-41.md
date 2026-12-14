@@ -5,7 +5,7 @@ title: "essai, essayer, exiger, examen (41)"
 date: "2017-02-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

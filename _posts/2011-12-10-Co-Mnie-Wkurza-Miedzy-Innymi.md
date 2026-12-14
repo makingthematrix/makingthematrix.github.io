@@ -5,7 +5,7 @@ title: "Co mnie wkurza. Między innymi."
 date: "2011-12-10"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

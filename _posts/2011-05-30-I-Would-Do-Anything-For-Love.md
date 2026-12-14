@@ -5,7 +5,7 @@ title: "I would do anything for love…"
 date: "2011-05-30"
 author: "maciej-gorywoda"
 published: true
-tags: ["other"]
+category: "other"
 language: "Polish"
 ---
 

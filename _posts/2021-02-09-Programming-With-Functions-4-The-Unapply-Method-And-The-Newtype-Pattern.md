@@ -5,7 +5,7 @@ title: "Programming with Functions #4: „unapply” and the newtype pattern"
 date: "2021-02-09"
 author: "maciej-gorywoda"
 published: true
-tags: ["programming"]
+category: "programming"
 language: "English"
 ---
 

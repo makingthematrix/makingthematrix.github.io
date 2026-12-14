@@ -5,7 +5,7 @@ title: "La cambo mi fai mau"
 date: "2015-12-23"
 author: "maciej-gorywoda"
 published: true
-tags: ["francuski"]
+category: "francuski"
 language: "Polish"
 ---
 

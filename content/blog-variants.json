@@ -1,16 +1,15 @@
 [
   {
-    "tags": [],
     "title": "making the matrix",
-    "description": "My articles on Scala, my programming projects, and things I\u2019ve learned along the way.",
+    "description": "My articles on Scala, my programming projects, and things I’ve learned along the way.",
     "previewDescription": "This blog is just an electric impulse interpreted by your brain.",
     "avatar": "avatar_<width>.png",
     "name": "making the matrix",
-    "href": "/blog/?tag=programming",
+    "href": "/blog/?category=programming",
     "default": true
   },
   {
-    "tags": ["francuski"],
+    "category": "francuski",
     "title": "Zabierz Swego Lwa",
     "description": "Nauka francuskiego na poziomie średnio-zaawansowanym z wykorzystaniem trebuszy i trubadurów",
     "avatar": "fleur-de-lis_<width>.png",
@@ -18,19 +17,19 @@
     "default": false
   },
   {
-    "tags": ["archeologia"],
+    "category": "archeologia",
     "title": "Pożegnanie Słońca (blog)",
     "description": "Archeologia prehistoryczna i pierwsze cywilizacje",
     "avatar": "cup_<width>.png",
-    "name": "Farewell to the Sun (blog)",
+    "name": "Farewell to the Sun",
     "default": false
   },
   {
-    "tags": ["pozegnanie-slonca"],
+    "category": "pozegnanie-slonca",
     "title": "Pożegnanie Słońca (książka)",
     "description": "Opowieść z czasów niewyśnionych",
     "avatar": "cup_<width>.png",
-    "name": "Farewell to the Sun (book)",
+    "name": "Farewell to the Sun",
     "default": false
   }
 ]
