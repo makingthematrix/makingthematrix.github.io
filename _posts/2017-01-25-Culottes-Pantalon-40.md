@@ -11,7 +11,9 @@ language: "Polish"
 
 ![](/assets/posts/culottes-pantalon-40/1910.jpg)
 
-Tematem dzisiejszej notki w ramach projektu *« W 80 blogów dookoła świata »* są **St![80blogow](/assets/posts/culottes-pantalon-40/80blogow.png)roje w kraju X**. Czyli, w moim przypadku, we Francji. Zasady publikowania notek na szczęście są dość liberalne, nie muszę więc pisać o niewątpliwie bogatej modzie francuskiej, na którą zwrócone są oczy wszystkich Pudelków tego świata. Ten blog jest blogiem historycznym i raczej dość takim na luzie. Zdecydowałem więc, że dzisiejsza notka będzie o roli majtek w historii Francji.
+Tematem dzisiejszej notki w ramach projektu *« W 80 blogów dookoła świata »* są **Stroje w kraju X**. Czyli, w moim przypadku, we Francji. Zasady publikowania notek na szczęście są dość liberalne, nie muszę więc pisać o niewątpliwie bogatej modzie francuskiej, na którą zwrócone są oczy wszystkich Pudelków tego świata. Ten blog jest blogiem historycznym i raczej dość takim na luzie. Zdecydowałem więc, że dzisiejsza notka będzie o roli majtek w historii Francji.
+
+<a href="/assets/posts/culottes-pantalon-40/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/culottes-pantalon-40/80blogow.png" alt="80blogow" width="200"></a>
 
 > La perspective de le voi&#x72;**&#x20;culotte baissée** n’est pas particulièrement attirante.\
 > Perspektywa zobaczenia g&#x6F;**&#x20;z opuszczonymi gaciami** nie jest zbyt pociągająca.

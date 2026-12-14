@@ -11,8 +11,9 @@ language: "Polish"
 
 ![](/assets/posts/dauphin-nageoire-53/medieval-dolphin-570x433.png)
 
-*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy ![80blogow](/assets/posts/dauphin-nageoire-53/80blogow.png)zwierząt z kraju, którego dotyczy dany blog. O ile się orientuję, zwierzęta we Francji nie różnią się specjalnie od zwierząt gdziekolwiek indziej w Europie. Być może mówią « le miau » i « le hau », ale poza tym… Poszedłem więc trochę inną drogą. Oto przed Wami notka o delfinie.*\
+*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy zwierząt z kraju, którego dotyczy dany blog. O ile się orientuję, zwierzęta we Francji nie różnią się specjalnie od zwierząt gdziekolwiek indziej w Europie. Być może mówią « le miau » i « le hau », ale poza tym… Poszedłem więc trochę inną drogą. Oto przed Wami notka o delfinie.*
 
+<a href="/assets/posts/dauphin-nageoire-53/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/dauphin-nageoire-53/80blogow.png" alt="80blogow" width="200"></a>
 
 > – Papa, ce **dauphin** me fixe…\
 > – Ne t’inquiete pas! Bientôt la Revolution Française ne lui va faire preuve d’aucune pitié!

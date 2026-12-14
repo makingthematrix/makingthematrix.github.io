@@ -11,7 +11,9 @@ language: "Polish"
 
 ![](/assets/posts/frisotter-bambocher-inebranlablement-31/stanczyk.jpg)
 
-*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy ![80blogow](/assets/posts/frisotter-bambocher-inebranlablement-31/80blogow.png)śmiesznych słów w języku, którego dotyczy dany blog. Definicja śmieszności nie została podana, stwierdziłem więc, że opiszę: trzy słówka, które głupio brzmią, jedno, które dotyczy czynności, na jaką chyba żaden inny kraj nie ma pojedynczego słowa, oraz jedno, które wcale nie wydawało mi się śmieszne, dopóki nie doczytałem, że nie chodzi o pingwina.*
+*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy śmiesznych słów w języku, którego dotyczy dany blog. Definicja śmieszności nie została podana, stwierdziłem więc, że opiszę: trzy słówka, które głupio brzmią, jedno, które dotyczy czynności, na jaką chyba żaden inny kraj nie ma pojedynczego słowa, oraz jedno, które wcale nie wydawało mi się śmieszne, dopóki nie doczytałem, że nie chodzi o pingwina.*
+
+<a href="/assets/posts/frisotter-bambocher-inebranlablement-31/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/frisotter-bambocher-inebranlablement-31/80blogow.png" alt="80blogow" width="200"></a>
 
 > Toute la nuit nous **bambochions**.
 >

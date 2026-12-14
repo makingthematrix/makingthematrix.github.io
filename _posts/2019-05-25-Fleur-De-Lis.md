@@ -9,7 +9,7 @@ category: "francuski"
 language: "Polish"
 ---
 
-*![80blogow](/assets/posts/fleur-de-lis/80blogow.png)*
+<a href="/assets/posts/fleur-de-lis/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/fleur-de-lis/80blogow.png" alt="80blogow" width="200"></a>
 
 *Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy tradycyjnych marek z danego kraju. Czyli produkty i firmy, które szczególnie się kojarzą: niemiecki Volkswagen, szwedzka Ikea, polska… Biedronka?… Francja również kojarzy się bardzo łatwo, zarówno pod względem firm (Carrefour, Orange, Renault…) , jak i produktów (wina, sery, szampan, bagietki, więcej wina, więcej serów). Serek kiri, o, to jest ciekawa historia.*\
 *Ale nie. Ten blog nie jest o nowoczesnych firmach, a win powyżej 5 euro to ja nie kupuję. Najdroższe jakie piłem w życiu dostałem za darmo po przebiegnięciu maratonu w Médoc. Zamiast tego chciałbym Wam przybliżyć historię « marki » w sensie symbolu od wieków kojarzonego z Francją, ale wykorzystywanego wszędzie na świecie, od logo zespołów sportowych, po spinkę chusty harcerskiej. Lilijka, kwiat lilii, fleur de lis. To, co widzicie w lewym górnym rogu przeglądarki, czytając ten wpis.*

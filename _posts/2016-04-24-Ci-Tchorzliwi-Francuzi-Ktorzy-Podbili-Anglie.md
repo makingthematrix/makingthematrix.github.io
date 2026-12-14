@@ -9,7 +9,9 @@ category: "francuski"
 language: "Polish"
 ---
 
-*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy ![80blogow](/assets/posts/ci-tchorzliwi-francuzi-ktorzy-podbili-anglie/80blogow.png)najpopularniejszych mitów na temat kraju i języka, którego dotyczy dany blog. Chciałem upiec dwie pieczenie na jednym ogniu i dodać do tego wpisu jakieś zdanie po francusku z kilkoma ciekawymi słowami, albo dziwną konstrukcją gramatyczną, ale wpis zrobił się dość długi i bez tego. Będzie więc tylko trochę ciekawostek.*
+*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy najpopularniejszych mitów na temat kraju i języka, którego dotyczy dany blog. Chciałem upiec dwie pieczenie na jednym ogniu i dodać do tego wpisu jakieś zdanie po francusku z kilkoma ciekawymi słowami, albo dziwną konstrukcją gramatyczną, ale wpis zrobił się dość długi i bez tego. Będzie więc tylko trochę ciekawostek.*
+
+<a href="/assets/posts/ci-tchorzliwi-francuzi-ktorzy-podbili-anglie/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/ci-tchorzliwi-francuzi-ktorzy-podbili-anglie/80blogow.png" alt="80blogow" width="200"></a>
 
 - **_passé simple_ jest niepotrzebny**
 
@@ -18,7 +20,7 @@ Czas przeszły prosty, który wcale prosty nie jest. W mowie całkowicie zastąp
 
 - **Francja jest pełna imigrantów**
 
-Prawie połowa imigrantów mieszkających we Francji to imigrancji z innych krajów europejskich. Ci z krajów Maghrebu (Algieria, Maroko, Tunezja) stanowią jakieś 5,5% populacji, a z krajów Afryki subsaharyskiej jeszcze jakieś 2% ([źródło](https://fr.wikipedia.org/wiki/Immigration_en_France)). Mit, iż Francja pełna jest imigrantów spoza Europy bierze się z dwóch rzeczy:
+Prawie połowa imigrantów mieszkających we Francji to imigranci z innych krajów europejskich. Ci z krajów Maghrebu (Algieria, Maroko, Tunezja) stanowią jakieś 5,5% populacji, a z krajów Afryki subsaharyskiej jeszcze jakieś 2% ([źródło](https://fr.wikipedia.org/wiki/Immigration_en_France)). Mit, iż Francja pełna jest imigrantów spoza Europy bierze się z dwóch rzeczy:
 
 1. **Ludzie utożsamiają Francję z Paryżem**. Imigranci przyjeżdżają do Francji za pracą, siłą rzeczy większość z nich trafia więc do dużych miast, zwłaszcza Paryża i Marsylii.
 1. **Firmy obsługujące turystów zatrudniają imigrantów, ponieważ są tańsi**. Paryżanin z dziada pradziada w ciągu dnia roboczego przemieszcza się pomiędzy swoim domem, a biurem. Rzadko kiedy ma kontakt z ludźmi, którzy przyjechali do jego miasta na chwilę, by porobić sobie zdjęcia pod wieżą Eiffela. To imigranci wożą nas taksówkami i autobusami, sprzedają nam jedzenie na mieście i oferują tandetne pamiątki. W efekcie, nie dość, że w Paryżu mieszka i pracuje dużo więcej imigrantów, niż średnio w całej Francji, to jeszcze typowy turysta ma dużo większą niż średnia szansę natknięcia się na nich. Wisienką na torcie tego dysonansu jest fakt, iż z lotniska Charles de Gaulle do centrum jedzie się kolejką przez zamieszkałe przez imigrantów Saint-Denis. Lądujesz na CDG, wsiadasz w RER… i spędzasz pół godziny w towarzystwie pochodzących z północnej Afryki ludzi, którzy właśnie jadą do pracy, lub na zakupy.

@@ -10,9 +10,9 @@ language: "Polish"
 ---
 
 ![](/assets/posts/taufer-und-migration/dirk-willems-rescue-ncs_.jpg)
+*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy diaspory, lub innych form migracji ludzi mówiących danym językiem w inne miejsca na świecie. Pomyślałem, że w przypadku francuskiego byłoby to po pierwsze za łatwe zadanie, a po drugie, historii związanych z rozprzestrzenianiem się języka francuskiego jest tak wiele, że jedna notka to zdecydowanie za mało. Planuję więc dłuższą serię tekstów na ten temat, a dzisiaj będzie o czymś z zupełnie innej bajki: o niemieckich społecznościach religijnych w Ameryce.*\
 
-*Poniższy wpis jest częścią projektu « W 80 blogów dookoła świata » i dotyczy ![80blogow](/assets/posts/taufer-und-migration/80blogow.png)diaspory, lub innych form migracji ludzi mówiących danym językiem w inne miejsca na świecie. Pomyślałem, że w przypadku francuskiego byłoby to po pierwsze za łatwe zadanie, a po drugie, historii związanych z rozprzestrzenianiem się języka francuskiego jest tak wiele, że jedna notka to zdecydowanie za mało. Planuję więc dłuższą serię tekstów na ten temat, a dzisiaj będzie o czymś z zupełnie innej bajki: o niemieckich społecznościach religijnych w Ameryce.*\
-
+<a href="/assets/posts/taufer-und-migration/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/taufer-und-migration/80blogow.png" alt="80blogow" width="200"></a>
 
 Wszyscy na pewno słyszeliście o [Amiszach](https://de.wikipedia.org/wiki/Amische). To bardzo konserwatywni protestanci, żyjący w północnych stanach USA, oraz w Ontario w Kanadzie, którym religia zakazuje korzystania z nowoczesnej techniki. Jeżdżą bryczkami, mężczyźni noszą czarne kapelusze i długie brody, kobiety chodzą w czepkach i długich spódnicach, są farmerami i hodowcami bydła. Mówią po angielsku, ale część z nich używa również dialektów wywodzących się z języka niemieckiego sprzed kilkuset lat. Dlaczego? Ponieważ ich przodkowie przybyli z Niemiec i osiedlili się nie tylko w USA, ale też w wielu innych miejscach w całym Nowym Świecie. Nie wszyscy też jeżdżą bryczkami. Nie wszyscy noszą brody (lub czepki). Nie wszyscy też stronią od nowoczesnej techniki. Prawda, jak zwykle, jest dużo bardziej skomplikowana od stereotypów.
 

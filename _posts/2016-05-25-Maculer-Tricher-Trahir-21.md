@@ -11,7 +11,9 @@ language: "Polish"
 
 ![](/assets/posts/maculer-tricher-trahir-21/joffrey.jpg)
 
-Tematem dzisiejszej notki – w ramach projektu *« W 80 blogów dookoła świata »* – ma być ślub i wesele. ![80blogow](/assets/posts/maculer-tricher-trahir-21/80blogow.png) Ponieważ jednak mój blog nie jest blogiem kulturowym, tylko stricte językowym i chciałbym aby właśnie takim pozostał, postanowiłem, że przybliżę kilka słówek z alternatywnej rzeczywistości, w której wesela nie wyglądają do końca tak jak u nas… Chociaż nie. Kiedyś słyszałem opowieść z pierwszej ręki o góralskim weselu, na które przyjechała karetka, bo goście pocięli się ciupagami. To by mniej więcej pasowało.
+Tematem dzisiejszej notki – w ramach projektu *« W 80 blogów dookoła świata »* – ma być ślub i wesele. Ponieważ jednak mój blog nie jest blogiem kulturowym, tylko stricte językowym i chciałbym aby właśnie takim pozostał, postanowiłem, że przybliżę kilka słówek z alternatywnej rzeczywistości, w której wesela nie wyglądają do końca tak jak u nas… Chociaż nie. Kiedyś słyszałem opowieść z pierwszej ręki o góralskim weselu, na które przyjechała karetka, bo goście pocięli się ciupagami. To by mniej więcej pasowało.
+
+<a href="/assets/posts/maculer-tricher-trahir-21/80blogow.png" target="_blank" rel="noopener"><img src="/assets/posts/maculer-tricher-trahir-21/80blogow.png" alt="80blogow" width="200"></a>
 
 *« Krwawe Gody »*, śmierć Robba Starka, króla Północy:
 
