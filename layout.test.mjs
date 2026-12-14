@@ -72,6 +72,8 @@ test('the field-guide pages keep their documented geometry', async t => {
   writeFileSync(join(fixture.path, 'assets/posts/mid-led/small.png'), solidPng(240, 180, [82, 48, 110]))
   writeFileSync(join(fixture.path, '_posts/2026-02-06-mid-led.md'),
     post('2026-02-06-mid-led.md', 'Mid led', `${filler(4)}\n\n![A wide mid-article illustration that must sit below the site directory.](/assets/posts/mid-led/wide.png)\n\n${filler(2)}\n\n![A small mid-article illustration that must sit below the site directory.](/assets/posts/mid-led/small.png)\n\n${filler(2)}`))
+  writeFileSync(join(fixture.path, '_posts/2026-02-07-table-led.md'),
+    post('2026-02-07-table-led.md', 'Table led', `| alpha | beta | gamma |\n| --- | --- | --- |\n| one | two | three |\n| four | five | six |\n\n${filler(2)}`))
   writeFileSync(join(fixture.path, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'),
     '---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Book page"\ndate: "2026-02-06"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\nBook page introduction paragraph.\n\n![A small illustration on a static page.](/assets/posts/mid-led/small.png)\n')
   for (let extra = 3; extra <= 5; extra++) {
@@ -86,7 +88,7 @@ test('the field-guide pages keep their documented geometry', async t => {
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     const browser = await openBrowser()
-    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/']])
+    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/'], ['table', '/blog/table-led/']])
     async function measure(width, path) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
       await context.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
@@ -118,6 +120,15 @@ test('the field-guide pages keep their documented geometry', async t => {
             heading: box(guide.querySelector('h1')),
             image: box(guide.querySelector('.guide-body img')),
             images: [...guide.querySelectorAll('.guide-body img')].map(box),
+            tableCells: (() => {
+              const cells = [...guide.querySelectorAll('.guide-body tbody tr:first-child td')]
+              if (cells.length !== 3) return null
+              return cells.map(cell => {
+                const rect = cell.getBoundingClientRect()
+                const padding = parseFloat(document.defaultView.getComputedStyle(cell).paddingLeft)
+                return { left: rect.left, right: rect.right, contentLeft: rect.left + padding }
+              })
+            })(),
             lines: [...guide.querySelectorAll('.guide-body p')].map(lines),
           }
         })
@@ -238,6 +249,16 @@ test('the field-guide pages keep their documented geometry', async t => {
           const leftGap = image.left - g.body.left
           const rightGap = g.body.right - image.right
           assert.ok(Math.abs(leftGap - rightGap) <= 2, `book at ${width}px: the picture is off-center (left gap ${leftGap.toFixed(1)}px, right gap ${rightGap.toFixed(1)}px)`)
+        }
+      })
+
+      await t.test('table columns keep space between neighboring terms', () => {
+        for (const width of [1280, 681]) {
+          const g = pages.get('table').get(width)
+          assert.ok(g.tableCells, `table at ${width}px: no three-column table rendered`)
+          for (const [index, gap] of [g.tableCells[1].contentLeft - g.tableCells[0].right, g.tableCells[2].contentLeft - g.tableCells[1].right].entries()) {
+            assert.ok(gap >= 12, `table at ${width}px: ${gap.toFixed(1)}px between the terms of columns ${index + 1} and ${index + 2}, expected at least 12px`)
+          }
         }
       })
     } finally { await browser.close() }

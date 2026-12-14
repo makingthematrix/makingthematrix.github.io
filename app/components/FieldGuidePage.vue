@@ -64,6 +64,7 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
 /* 2px: the notebook border sits outside its content-box width */
 .article .guide-body :deep(img) { max-width: max(calc(100% - var(--notebook-w) - var(--notebook-gap) - 2px), 50%); }
 .guide-body :deep(a) { color: var(--accent); text-underline-offset: .16em; }
+.guide-body :deep(:is(th, td):not(:first-child)) { padding-inline-start: 1rem; }
 :is(.guide-lead, .guide-body) :deep(p:has(> :is(img, video, iframe):only-child)) { text-align: center; }
 :is(.guide-lead, .guide-body) :deep(p:has(> a:only-child > :is(img, video, iframe):only-child)) { text-align: center; }
 .notebook { min-width: 0; background: var(--page); color: var(--ink); border: 1px solid var(--rule); border-radius: .6rem; box-shadow: 8px 8px 0 var(--rule); overflow: hidden; transform: rotate(1deg); }
