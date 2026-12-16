@@ -30,7 +30,7 @@ export default defineNuxtConfig({
       nuxt.hook('close', () => { clearInterval(timer) })
     }
   }, '@nuxt/content'],
-  content: { experimental: { sqliteConnector: 'native' } },
+  content: { experimental: { sqliteConnector: 'native' }, renderer: { anchorLinks: { h2: false, h3: false, h4: false } } },
   dir: { public: '.site/public' },
   watch: [...copySources.map(source => `../${source.file}`), '../_posts', /^\.\.\/_posts\/[^/]+\.md$/i],
   compatibilityDate: '2026-03-26',

@@ -1,15 +1,13 @@
 ---
 layout: post
 id: "2026-12-16-history-of-thought"
-title: "Teaching Famous Creationist Will Duffy Evolutionary Theory (LIVE): History of Thought"
+title: "History of Thought"
 date: "2026-12-16"
 author: "gutsick-gibbon"
 published: true
 category: "evolution"
 language: "English"
 ---
-
-# History of Thought
 
 Lecture notes for the livestream [Teaching Famous Creationist Will Duffy Evolutionary Theory (LIVE): History of Thought](https://www.youtube.com/watch?v=XoE8jajLdRQ) by Gutsick Gibbon, streamed live on 3 November 2025 (duration 3:31:00).
 
@@ -23,70 +21,70 @@ Lecture notes for the livestream [Teaching Famous Creationist Will Duffy Evoluti
 | 3   | Advice on persuasion              | [summary](#chapter-3-advice-on-persuasion-719-to-1327)          | [7:19](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=439s)     |
 | 4   | Creationism vs. Flat Earth        | [summary](#chapter-4-creationism-vs-flat-earth-1327-to-2024)    | [13:27](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=807s)    |
 | 5   | Setting the agenda                | [summary](#chapter-5-setting-the-agenda-2024-to-2439)           | [20:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1224s)   |
-| 6   | Defining science (LECTURE BEGINS) | [summary](#chapter-6-defining-science-2439-to-2945)             | [24:39](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1479s)   |
+| 6   | Defining science (LECTURE BEGINS) | [summary](#chapter-6-defining-science-2439-to-2945-lecture-begins)             | [24:39](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1479s)   |
 | 7   | Scientific method                 | [summary](#chapter-7-scientific-method-2945-to-3724)            | [29:45](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1785s)   |
 | 8   | Theories vs. Laws                 | [summary](#chapter-8-theories-vs-laws-3724-to-4000)             | [37:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2244s)   |
 | 9   | Historical science                | [summary](#chapter-9-historical-science-4000-to-4625)           | [40:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2400s)   |
 | 10  | Peer review process               | [summary](#chapter-10-peer-review-process-4625-to-4847)         | [46:25](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2785s)   |
 | 11  | Creationist publishing            | [summary](#chapter-11-creationist-publishing-4847-to-5236)      | [48:47](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2927s)   |
 | 12  | Iterative science                 | [summary](#chapter-12-iterative-science-5236-to-5448)           | [52:36](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3156s)   |
-| 13  | Plato and Aristotle               | [summary](#chapter-13-plato-and-aristotle-5448-to-6018)         | [54:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3288s)   |
-| 14  | Medieval perspectives             | [summary](#chapter-14-medieval-perspectives-6018-to-6348)       | [1:00:18](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3618s) |
-| 15  | Archbishop Usher                  | [summary](#chapter-15-archbishop-usher-6348-to-7516)            | [1:03:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3828s) |
-| 16  | Rise of geology                   | [summary](#chapter-16-rise-of-geology-7516-to-8113)             | [1:15:16](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4516s) |
-| 17  | James Hutton                      | [summary](#chapter-17-james-hutton-8113-to-8504)                | [1:21:53](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4913s) |
-| 18  | Linaeus taxonomy                  | [summary](#chapter-18-linaeus-taxonomy-8504-to-9119)            | [1:25:04](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5104s) |
-| 19  | Extinction and Cuvier             | [summary](#chapter-19-extinction-and-cuvier-5519-to-5951)       | [1:31:59](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5519s) |
-| 20  | Lamarckism                        | [summary](#chapter-20-lamarckism-5951-to-6263)                  | [1:39:11](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5951s) |
-| 21  | Malthus and Lyell                 | [summary](#chapter-21-malthus-and-lyell-6263-to-6554)           | [1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s) |
-| 22  | Uniformitarianism                 | [summary](#chapter-22-uniformitarianism-6554-to-7183)           | [1:49:14](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6554s) |
-| 23  | Darwin's voyage                   | [summary](#chapter-23-darwins-voyage-7183-to-7505)              | [1:59:43](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7183s) |
-| 24  | Discoveries and Galapagos         | [summary](#chapter-24-discoveries-and-galapagos-7505-to-7929)   | [2:05:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7505s) |
-| 25  | Origin of Species                 | [summary](#chapter-25-origin-of-species-7929-to-8225)           | [2:12:09](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7929s) |
-| 26  | Alfred Russel Wallace             | [summary](#chapter-26-alfred-russel-wallace-8225-to-8466)       | [2:17:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8225s) |
-| 27  | Natural selection mechanism       | [summary](#chapter-27-natural-selection-mechanism-8466-to-8904) | [2:21:06](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8466s) |
-| 28  | Adoption of Darwinism             | [summary](#chapter-28-adoption-of-darwinism-8904-to-9214)       | [2:28:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8904s) |
-| 29  | Heredity problems (LECTURE ENDS)  | [summary](#chapter-29-heredity-problems-9214-to-9660)           | [2:33:34](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9214s) |
-| 30  | Superchats and conclusion         | [summary](#chapter-30-superchats-and-conclusion-9660-to-12660)  | [2:41:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9660s) |
+| 13  | Plato and Aristotle               | [summary](#chapter-13-plato-and-aristotle-5448-to-10018)         | [54:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3288s)   |
+| 14  | Medieval perspectives             | [summary](#chapter-14-medieval-perspectives-10018-to-10348)       | [1:00:18](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3618s) |
+| 15  | Archbishop Usher                  | [summary](#chapter-15-archbishop-usher-10348-to-11516)            | [1:03:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3828s) |
+| 16  | Rise of geology                   | [summary](#chapter-16-rise-of-geology-11516-to-12153)             | [1:15:16](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4516s) |
+| 17  | James Hutton                      | [summary](#chapter-17-james-hutton-12153-to-12504)                | [1:21:53](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4913s) |
+| 18  | Linaeus taxonomy                  | [summary](#chapter-18-linaeus-taxonomy-12504-to-13159)            | [1:25:04](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5104s) |
+| 19  | Extinction and Cuvier             | [summary](#chapter-19-extinction-and-cuvier-13159-to-13911)       | [1:31:59](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5519s) |
+| 20  | Lamarckism                        | [summary](#chapter-20-lamarckism-13911-to-14423)                  | [1:39:11](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5951s) |
+| 21  | Malthus and Lyell                 | [summary](#chapter-21-malthus-and-lyell-14423-to-14914)           | [1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s) |
+| 22  | Uniformitarianism                 | [summary](#chapter-22-uniformitarianism-14914-to-15943)           | [1:49:14](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6554s) |
+| 23  | Darwin's voyage                   | [summary](#chapter-23-darwins-voyage-15943-to-20505)              | [1:59:43](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7183s) |
+| 24  | Discoveries and Galapagos         | [summary](#chapter-24-discoveries-and-galapagos-20505-to-21209)   | [2:05:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7505s) |
+| 25  | Origin of Species                 | [summary](#chapter-25-origin-of-species-21209-to-21705)           | [2:12:09](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7929s) |
+| 26  | Alfred Russel Wallace             | [summary](#chapter-26-alfred-russel-wallace-21705-to-22106)       | [2:17:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8225s) |
+| 27  | Natural selection mechanism       | [summary](#chapter-27-natural-selection-mechanism-22106-to-22824) | [2:21:06](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8466s) |
+| 28  | Adoption of Darwinism             | [summary](#chapter-28-adoption-of-darwinism-22824-to-23334)       | [2:28:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8904s) |
+| 29  | Heredity problems (LECTURE ENDS)  | [summary](#chapter-29-heredity-problems-23334-to-24100-lecture-ends)           | [2:33:34](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9214s) |
+| 30  | Superchats and conclusion         | [summary](#chapter-30-superchats-and-conclusion-24100-to-33100)  | [2:41:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9660s) |
 
 
 ## Popular questions about the history of evolutionary thought
 
-1. Did Darwin or Alfred Russel Wallace come up with natural selection first? ([Chapter 25](#chapter-25-origin-of-species-7929-to-8225), [Chapter 26](#chapter-26-alfred-russel-wallace-8225-to-8466), [Chapter 27](#chapter-27-natural-selection-mechanism-8466-to-8904))
-2. Did the theory of evolution exist before Darwin? ([Chapter 20](#chapter-20-lamarckism-5951-to-6263), [Chapter 23](#chapter-23-darwins-voyage-7183-to-7505), [Chapter 25](#chapter-25-origin-of-species-7929-to-8225))
-3. Was Darwin racist, and what did he actually say about human races? ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024), [Chapter 18](#chapter-18-linaeus-taxonomy-8504-to-9119), [Chapter 27](#chapter-27-natural-selection-mechanism-8466-to-8904))
+1. Did Darwin or Alfred Russel Wallace come up with natural selection first? ([Chapter 25](#chapter-25-origin-of-species-21209-to-21705), [Chapter 26](#chapter-26-alfred-russel-wallace-21705-to-22106), [Chapter 27](#chapter-27-natural-selection-mechanism-22106-to-22824))
+2. Did the theory of evolution exist before Darwin? ([Chapter 20](#chapter-20-lamarckism-13911-to-14423), [Chapter 23](#chapter-23-darwins-voyage-15943-to-20505), [Chapter 25](#chapter-25-origin-of-species-21209-to-21705))
+3. Was Darwin racist, and what did he actually say about human races? ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024), [Chapter 18](#chapter-18-linaeus-taxonomy-12504-to-13159), [Chapter 27](#chapter-27-natural-selection-mechanism-22106-to-22824))
 4. Why do critics cite Piltdown Man and Nebraska Man, and how were such frauds believed? ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024))
-5. What was the "eclipse of Darwinism," and when did natural selection become accepted again? ([Chapter 28](#chapter-28-adoption-of-darwinism-8904-to-9214), [Chapter 29](#chapter-29-heredity-problems-9214-to-9660))
-6. What did Darwin get wrong about heredity, and did he ever know of Mendel's work? ([Chapter 29](#chapter-29-heredity-problems-9214-to-9660))
-7. What was Darwin's pangenesis, and why did blending inheritance cause problems? ([Chapter 29](#chapter-29-heredity-problems-9214-to-9660))
-8. Was Lamarck right about giraffes stretching their necks? ([Chapter 20](#chapter-20-lamarckism-5951-to-6263), [Chapter 28](#chapter-28-adoption-of-darwinism-8904-to-9214))
-9. Why are marsupials found mostly in Australia, and what is the Wallace Line? ([Chapter 26](#chapter-26-alfred-russel-wallace-8225-to-8466))
+5. What was the "eclipse of Darwinism," and when did natural selection become accepted again? ([Chapter 28](#chapter-28-adoption-of-darwinism-22824-to-23334), [Chapter 29](#chapter-29-heredity-problems-23334-to-24100-lecture-ends))
+6. What did Darwin get wrong about heredity, and did he ever know of Mendel's work? ([Chapter 29](#chapter-29-heredity-problems-23334-to-24100-lecture-ends))
+7. What was Darwin's pangenesis, and why did blending inheritance cause problems? ([Chapter 29](#chapter-29-heredity-problems-23334-to-24100-lecture-ends))
+8. Was Lamarck right about giraffes stretching their necks? ([Chapter 20](#chapter-20-lamarckism-13911-to-14423), [Chapter 28](#chapter-28-adoption-of-darwinism-22824-to-23334))
+9. Why are marsupials found mostly in Australia, and what is the Wallace Line? ([Chapter 26](#chapter-26-alfred-russel-wallace-21705-to-22106))
 10. Did the discovery of Tiktaalik really confirm a prediction of evolution? ([Chapter 9](#chapter-9-historical-science-4000-to-4625))
-11. What is a species, and do hybrids such as ligers count as separate species? ([Chapter 18](#chapter-18-linaeus-taxonomy-8504-to-9119), [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-12. How did the Catholic Church respond to evolution? ([Chapter 5](#chapter-5-setting-the-agenda-2024-to-2439), [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-13. How old did people think the Earth was, and where does 4004 BC come from? ([Chapter 15](#chapter-15-archbishop-usher-6348-to-7516), [Chapter 16](#chapter-16-rise-of-geology-7516-to-8113))
+11. What is a species, and do hybrids such as ligers count as separate species? ([Chapter 18](#chapter-18-linaeus-taxonomy-12504-to-13159), [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+12. How did the Catholic Church respond to evolution? ([Chapter 5](#chapter-5-setting-the-agenda-2024-to-2439), [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+13. How old did people think the Earth was, and where does 4004 BC come from? ([Chapter 15](#chapter-15-archbishop-usher-10348-to-11516), [Chapter 16](#chapter-16-rise-of-geology-11516-to-12153))
 14. Can evolution be tested if nobody was there? ([Chapter 7](#chapter-7-scientific-method-2945-to-3724), [Chapter 8](#chapter-8-theories-vs-laws-3724-to-4000), [Chapter 9](#chapter-9-historical-science-4000-to-4625))
 15. Why do mainstream journals not publish creationist research? ([Chapter 10](#chapter-10-peer-review-process-4625-to-4847), [Chapter 11](#chapter-11-creationist-publishing-4847-to-5236))
-16. How did the Galapagos finches convince Darwin that species change? ([Chapter 24](#chapter-24-discoveries-and-galapagos-7505-to-7929), [Chapter 25](#chapter-25-origin-of-species-7929-to-8225))
+16. How did the Galapagos finches convince Darwin that species change? ([Chapter 24](#chapter-24-discoveries-and-galapagos-20505-to-21209), [Chapter 25](#chapter-25-origin-of-species-21209-to-21705))
 
 ## Creationist claims mentioned or debunked in the video
 
-1. Young-Earth Creationism is not in the same category as Flat Earth belief (mentioned in [Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024) and [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660); debunked in [Chapter 6](#chapter-6-defining-science-2439-to-2945), [Chapter 7](#chapter-7-scientific-method-2945-to-3724) and [Chapter 9](#chapter-9-historical-science-4000-to-4625))
-2. Darwin described black people and Australian Aborigines as "savage races" destined to be replaced, and a pygmy was once displayed in a zoo, caged with an orangutan as a supposed missing link ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024); the word "races" in the Origin title is clarified in [Chapter 27](#chapter-27-natural-selection-mechanism-8466-to-8904))
+1. Young-Earth Creationism is not in the same category as Flat Earth belief (mentioned in [Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024) and [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100); debunked in [Chapter 6](#chapter-6-defining-science-2439-to-2945-lecture-begins), [Chapter 7](#chapter-7-scientific-method-2945-to-3724) and [Chapter 9](#chapter-9-historical-science-4000-to-4625))
+2. Darwin described black people and Australian Aborigines as "savage races" destined to be replaced, and a pygmy was once displayed in a zoo, caged with an orangutan as a supposed missing link ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024); the word "races" in the Origin title is clarified in [Chapter 27](#chapter-27-natural-selection-mechanism-22106-to-22824))
 3. Piltdown Man and Nebraska Man show that the fossil record is full of frauds and grave errors ([Chapter 4](#chapter-4-creationism-vs-flat-earth-1327-to-2024))
 4. "Were you there?", the claim that the past cannot be studied because nobody observed it (raised as a bad argument by Will himself in [Chapter 8](#chapter-8-theories-vs-laws-3724-to-4000); historical science is addressed in [Chapter 9](#chapter-9-historical-science-4000-to-4625))
 5. "Evolution is just a theory" ([Chapter 8](#chapter-8-theories-vs-laws-3724-to-4000))
 6. Historical science is not real science because it deals with unobserved past events (debunked in [Chapter 9](#chapter-9-historical-science-4000-to-4625); also [Chapter 7](#chapter-7-scientific-method-2945-to-3724))
 7. Tropical flora was found in the mouth of a frozen mammoth (raised and debunked in [Chapter 9](#chapter-9-historical-science-4000-to-4625))
-8. "We don't know what a species is"; species are arbitrary human categories, unlike real biological created kinds ([Chapter 18](#chapter-18-linaeus-taxonomy-8504-to-9119), [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-9. Scientists claim to be uniformitarians yet allow exceptions (raised in [Chapter 22](#chapter-22-uniformitarianism-6554-to-7183); addressed there with actualism and catastrophe signatures)
-10. Abiogenesis has no natural explanation (mentioned in [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-11. The Chicxulub crater does not exist (debunked in [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660); also discussed in [Chapter 22](#chapter-22-uniformitarianism-6554-to-7183))
-12. God of the gaps ([Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-13. ERVs in the human genome and the heat problem of a global flood ([Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
-14. Hundreds of PhDs are young-earth creationists (mentioned in [Chapter 30](#chapter-30-superchats-and-conclusion-9660-to-12660))
+8. "We don't know what a species is"; species are arbitrary human categories, unlike real biological created kinds ([Chapter 18](#chapter-18-linaeus-taxonomy-12504-to-13159), [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+9. Scientists claim to be uniformitarians yet allow exceptions (raised in [Chapter 22](#chapter-22-uniformitarianism-14914-to-15943); addressed there with actualism and catastrophe signatures)
+10. Abiogenesis has no natural explanation (mentioned in [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+11. The Chicxulub crater does not exist (debunked in [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100); also discussed in [Chapter 22](#chapter-22-uniformitarianism-14914-to-15943))
+12. God of the gaps ([Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+13. ERVs in the human genome and the heat problem of a global flood ([Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
+14. Hundreds of PhDs are young-earth creationists (mentioned in [Chapter 30](#chapter-30-superchats-and-conclusion-24100-to-33100))
 
-### Chapter 1: Introduction and setup ([0:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=0s) to [4:21](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=261s))
+### Chapter 1: Introduction and setup ([0:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=0s) to 4:21)
 
 Erika explains the project: a monthly lecture in which she will present evolutionary theory to Will, based on the university course she taught for four years, first as a teaching assistant and then as an instructor. The course combines general evolutionary theory with introductory biological anthropology and takes the form of a monthly online lecture, with Will free to ask questions at any point.
 
@@ -96,13 +94,13 @@ She states the goal of the series, first jokingly ("to convince him and bring hi
 
 She concludes by handing over to Will, who has prepared a presentation (which she has not seen) about where he is coming from and why he is doing this. The flexible online format allows the project to adapt as the series progresses.
 
-### Chapter 2: Will Duffy's background ([4:21](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=261s) to [7:19](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=439s))
+### Chapter 2: Will Duffy's background ([4:21](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=261s) to 7:19)
 
 Will Duffy introduces himself: he lives in Colorado and is best known as the creator of [The Final Experiment](https://www.the-final-experiment.com/) (TFE), which he devised and funded himself. TFE took flat earthers to Antarctica to witness the 24-hour sun, demonstrating that the Earth is a globe. The two-year project gained international attention and ended with nine participants: four flat earthers, four globe supporters, and Will himself. It is because of TFE that he is now here with Erika to learn about evolution.
 
 When it became known that he is a young-earth creationist, he received severe backlash, including from the YouTubers [Planet Peterson](https://www.youtube.com/channel/UCwNHueUsA11t3IZkgXLZ1xg) and [PhD Tony](https://www.youtube.com/user/Quiller67), who had recently debated evolution on the [Modern Day Debate](https://www.youtube.com/ModernDayDebate) channel against Donnie and Matt of [Standing for Truth](https://www.youtube.com/channel/UCEJjuJEkxO9MAiy1RYWRk0w). Will watched that debate in preparation for this stream. He notes that [Planet Peterson](https://www.youtube.com/channel/UCwNHueUsA11t3IZkgXLZ1xg) criticized him in the comments beforehand and that he emailed him afterward, still waiting for a response. He says that people quickly turned on him, calling him no different from a flat earther and writing him off as a science denier. He ends the chapter by saying that he wants to offer advice he learned through TFE; the advice continues in the next chapter.
 
-### Chapter 3: Advice on persuasion ([7:19](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=439s) to [13:27](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=807s))
+### Chapter 3: Advice on persuasion ([7:19](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=439s) to 13:27)
 
 Will begins with advice on persuasion drawn from TFE. First, mocking someone never changes their mind; it only makes the mocker feel good. Second, instead of name-calling, he proposed that both sides test their claims together: each side predicted what its model would produce in Antarctica (a 24-hour sun on a globe, a rising and setting sun on a flat earth), and both agreed in advance to accept the results. The globe prediction was confirmed, producing the largest exodus from flat earth to date. Will notes that TFE is now taught in at least one school curriculum, which he sees as how science should work.
 
@@ -110,7 +108,7 @@ During TFE, Will had a "light bulb moment": flat earthers argued confidently aga
 
 He closes by noting Erika's reputation as an evolutionist who can teach without name-calling. He is here to learn with an open mind, acknowledging that he might be wrong and refusing to be dogmatic about evolution before learning it. He adds that one more connection with the flat earth episode follows in the next chapter.
 
-### Chapter 4: Creationism vs. Flat Earth ([13:27](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=807s) to [20:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1224s))
+### Chapter 4: Creationism vs. Flat Earth ([13:27](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=807s) to 20:24)
 
 Will argues that flat earth belief and young-earth creationism should never be equated. Flat earth concerns the shape of an object in the present, which can be demonstrated directly, whereas evolution tries to reconstruct the distant past, which science itself does not claim to prove the way mathematics does. 
 
@@ -118,13 +116,13 @@ Turning to evolution, Will asks the audience to consider that fraud and racism h
 
 Erika responds that she is also excited, that she agrees with some of it and disagrees with some of it, and that she hopes to correct what is factually incorrect. She commends his honesty in beginning from his background of exposure mostly to creationist sources.
 
-### Chapter 5: Setting the agenda ([20:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1224s) to [24:39](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1479s))
+### Chapter 5: Setting the agenda ([20:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1224s) to 24:39)
 
 Erika responds to Will's remarks. She appreciates his honesty and notes that everyone's knowledge contains both correct and incorrect parts, but his comes from young-earth creationism, so from a scientific perspective more of it is incorrect. She is here to explain, from the perspective of conventional science, why evolution is the cornerstone of biology and why scientists have confidence in it despite misdeeds and racism in the history of science, which she notes are part of human history generally. She says Will's framing is perfect for the first lesson, the history of science, and mentions that she is currently working on [a large video about the history of science](https://www.youtube.com/watch?v=XoE8jajLdRQ) and where creationism fits into it, since the two have been intertwined in the West since their inception.
 
 She sets the agenda: today's lecture covers the history of thought on evolutionary theory and the age of the earth, which she calls boilerplate material. She adds that she knows something of the theological trends of the time, for example the Catholic Church's response to [Copernicus](https://en.wikipedia.org/wiki/Nicolaus_Copernicus) and [Galileo](https://en.wikipedia.org/wiki/Galileo_Galilei). Will agrees to dive in. Erika reminds the audience that Will may interrupt with questions at any time, that this is intended, and that she will provide a list of sources at the end. She notes that the slides come from her years teaching biological anthropology, first as a lab instructor and then as the instructor of the honors course. She then shares her screen and the lecture begins.
 
-### Chapter 6: Defining science ([24:39](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1479s) to [29:45](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1785s)) (LECTURE BEGINS)
+### Chapter 6: Defining science ([24:39](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1479s) to 29:45) (LECTURE BEGINS)
 
 Erika opens the first lesson with a photograph of ochre hand stencils from [Pettakere Cave](https://en.wikipedia.org/wiki/Caves_in_the_Maros-Pangkep_karst) in Indonesia, made roughly 50,000 years ago, using it to frame the human urge to leave a mark and to ask where we come from and how long the world has existed. She briefly introduces herself: a bachelor's in pre-professional animal science (University of Arkansas), a master's in primate biology, behavior and conservation (University of Roehampton), current PhD candidacy in biological anthropology, and work as a science communicator.
 
@@ -132,7 +130,7 @@ She addresses Will's earlier point about why scientists equate young-earth creat
 
 She outlines the roadmap in three units: the basics of evolutionary theory, a deeper look at fields within and adjacent to evolutionary biology, and human evolution. Today's topic is the history of evolutionary thought, starting with the basic question: what is science?
 
-### Chapter 7: Scientific method ([29:45](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1785s) to [37:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2244s))
+### Chapter 7: Scientific method ([29:45](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=1785s) to 37:24)
 
 Erika defines science as a way of knowing. From a Popperian perspective, it seeks natural causal explanations for observable phenomena; [it cannot address supernatural](https://plato.stanford.edu/entries/naturalism/) ([also](https://plato.stanford.edu/entries/religion-science/)), unobservable, or unique events, though those questions remain worth asking. It requires observable regularities that can be tested repeatedly and can make predictions; empirical observation by independent observers; and falsifiability, meaning proposed explanations [must be able to be shown false](https://plato.stanford.edu/entries/pseudo-science/). Because claims are provisional and open to rejection in light of new data, science is adaptable; Erika calls this its greatest strength, even though critics complain that "science changes all the time."
 
@@ -143,13 +141,13 @@ Erika then walks through [the scientific method](https://undsci.berkeley.edu/und
 - [Karl Popper](https://en.wikipedia.org/wiki/Karl_Popper)
 - [Thomas Kuhn](https://en.wikipedia.org/wiki/Thomas_Kuhn)
 
-### Chapter 8: Theories vs. Laws ([37:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2244s) to [40:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2400s))
+### Chapter 8: Theories vs. Laws ([37:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2244s) to 40:00)
 
 Erika explains the difference between hypotheses, theories, and laws. A well-supported hypothesis can become a theory or, if it describes what happens, a law, but [hypotheses do not graduate into theories and theories into laws](https://undsci.berkeley.edu/understanding-science-101/how-science-works/science-at-multiple-levels/): theories explain why something happens, while [laws describe what happens](https://plato.stanford.edu/entries/laws-nature/), which is why laws are usually mathematical. Examples of theories: [germ theory](https://en.wikipedia.org/wiki/Germ_theory_of_disease), [general relativity](https://en.wikisource.org/wiki/Translation:The_Field_Equations_of_Gravitation), and [evolution](https://darwin-online.org.uk/content/contentblock?basepage=1&itemID=F373&viewtype=text). Examples of laws: [conservation of energy](https://en.wikipedia.org/wiki/Conservation_of_energy) and [universal gravitation](https://en.wikipedia.org/wiki/Philosophi%C3%A6_Naturalis_Principia_Mathematica).
 
 Will interjects to tell fellow creationists to stop using two bad arguments: "were you there?" (invalid, since everyone studies the past) and ["evolution is just a theory"](https://evolution.berkeley.edu/teach-evolution/misconceptions-about-evolution/) (a misunderstanding of science). Erika agrees that colloquially "theory" means "hypothesis," so the confusion is not limited to creationists, which is why the course opens by clarifying these definitions.
 
-### Chapter 9: Historical science ([40:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2400s) to [46:25](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2785s))
+### Chapter 9: Historical science ([40:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2400s) to 46:25)
 
 Erika addresses the "historical" versus "observational" science distinction, terms she says creationists use to imply the former is lesser. Functionally they are the same: science explains past events with theories and laws supported in the present, or by applying predictions to the past. Example: Shubin's team predicted where the transitional fossil [Tiktaalik](https://en.wikipedia.org/wiki/Tiktaalik) should be found and then found it; similar reasoning applies in oil exploration and cosmology. Theories and laws also predict the future when regularities hold. The same inference works in geology (modern earthquake stress fractures, for example at [the San Andreas Fault](https://www.usgs.gov/publications/earthquake-geology-and-paleoseismology-major-strands-san-andreas-fault-system) ([also](https://www.usgs.gov/programs/earthquake-hazards/science/back-future-san-andreas-fault)), in the rock record mean past earthquakes), cosmology ([impact craters forming today explain ancient craters on the moon and planets](https://www.science.org/doi/10.1126/science.208.4448.1095)), and biology ([fossil plants needing warm climates today indicate a similar past climate](https://www.sciencedaily.com/releases/2012/08/120801132339.htm) ([also](https://digitalcommons.unl.edu/context/andrillaffiliates/article/1002/viewcontent/Francis_AAKCW_2007_100_Million_years.pdf))).
 
@@ -161,48 +159,48 @@ Finally, she notes that inferring unwitnessed events underlies many fields, from
 - The "historical" versus "observational" science distinction is creationist terminology, popularized by creationist leaders such as Henry Morris beginning around 1961, and is not a mainstream scientific classification ([kgov.com](https://kgov.com/historical-and-observational-science-equally-good-argument-creationists-should-not-use/)) ([Answers in Genesis](https://answersingenesis.org/what-is-science/first-usage-origins-vs-operational-science/)).
 - Will's mammoth claim traces to the Berezovka mammoth (1901) and is documented as recycled creationist folklore; buttercups and sedges do grow in the Arctic tundra, so plant remains in mammoth stomachs do not indicate tropical flora ([Jason Colavito](https://www.jasoncolavito.com/blog/flash-frozen-mammoths-and-their-buttercups-yet-another-case-of-repetition-and-recycling-of-bad-data/)) ([Wikipedia, Woolly mammoth](https://en.wikipedia.org/wiki/Woolly_mammoth)).
 
-### Chapter 10: Peer review process ([46:25](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2785s) to [48:47](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2927s))
+### Chapter 10: Peer review process ([46:25](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2785s) to 48:47)
 
 Because science is provisional, [peer review tests the rigor of ideas](https://en.wikipedia.org/wiki/Peer_review) ([also](https://en.wikipedia.org/wiki/Scholarly_peer_review)): research is scrutinized by experts before publication in a journal or book. Top journals such as Nature or Cell [publish only about 5 to 12 percent of submissions](https://casrai.org/guides/nature-acceptance-rate) ([also](https://pmc.ncbi.nlm.nih.gov/articles/PMC6097313/)), with many rejected outright or after revisions; most other journals publish around 25 percent. Erika illustrates this with her own peer-reviewed grant writing: reviewers, the few experts in her narrow field, flagged details she had missed, such as the missing power analysis justifying her sample size. That, she says, is the wonder and agony of peer review.
 
-### Chapter 11: Creationist publishing ([48:47](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2927s) to [52:36](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3156s))
+### Chapter 11: Creationist publishing ([48:47](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=2927s) to 52:36)
 
 Will raises a concern about peer review and creationists: the claim that mainstream journals will not publish creationist work, and that when they do, the journal is dismissed as not top-tier, an apparently impossible situation. Erika responds that top journals publish only 5 to 12 percent of submissions because papers go to world experts in the field, so a claim as grand as young-earth creationism should appear in the highest-standard journals. In her experience, creationist papers tend to appear in creationist journals such as the [Answers Research Journal](https://answersresearchjournal.org/), where review is done by other creationists with too little staffing for robust cross-disciplinary review (a geologist once reviewed a genetics paper there), or in ID-friendly journals such as [Biocomplexity](https://www.bio-complexity.org/), where work tends not to rule out alternatives. Her challenge: if the idea and data are robust, they should withstand the harshest expert peer review. Will notes that some young-earth creationists have been published in reputable journals, and Erika agrees to examine those papers together.
 
 - Creationist papers tend to appear in creationist journals such as the Answers Research Journal, whose editorial board is undisclosed and which is led by a young-earth-creationist geologist; mainstream rejection of creationist claims is quality control, not censorship ([Wikipedia, "Answers Research Journal"](https://en.wikipedia.org/wiki/Answers_Research_Journal)) ([ARJ "About" page](https://answersresearchjournal.org/about/)) ([TalkOrigins CA325](https://talkorigins.org/indexcc/CA/CA325.html)).
 - ID-friendly outlets such as BIO-Complexity are published by the Discovery Institute-affiliated Biologic Institute and are not indexed in the major biomedical databases ([NCSE](https://www.ncse.ngo/latest-intelligent-design-journal)) ([RationalWiki, "BIO-Complexity"](https://rationalwiki.org/wiki/BIO-Complexity)) ([journal editorial policies](https://www.bio-complexity.org/ojs/index.php/main/about/editorialPolicies)).
 
-### Chapter 12: Iterative science ([52:36](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3156s) to [54:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3288s))
+### Chapter 12: Iterative science ([52:36](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3156s) to 54:48)
 
 Erika notes that science happens in real time (she mentions possible past life on Mars) and uses the Homo naledi burial debate as her example of science working as it should. Berger and colleagues claimed deliberate burial by Homo naledi, outlandish given its brain only slightly larger than a chimpanzee's and similar to Australopithecus ([1](https://elifesciences.org/articles/89106), [2](https://www.biorxiv.org/content/10.1101/2023.06.01.543127v1), [3](https://elifesciences.org/articles/09561), [4](https://www.pnas.org/doi/full/10.1073/pnas.1720842115), [5](https://bpb-us-e1.wpmucdn.com/wordpressua.uark.edu/dist/e/97/files/2017/08/Garvin-et-al_in-press.pdf)). Critics, including Martinón-Torres and others, found no scientific or sedimentological evidence, down to the geochemical minutiae of the site ([6](https://www.sciencedirect.com/science/article/abs/pii/S0047248423001434), [7](https://www.cenieh.es/en/press/news/there-no-proof-homo-naledi-exhibited-cognitively-advanced-behaviors), [8](https://hal.science/hal-04679648/)); Berger answered with an expanded paper of over 100 pages ([9](https://www.biorxiv.org/content/10.1101/2023.06.01.543127v1.full.pdf)). Erika is not convinced, but she uses the exchange to show that science is full of vigorous challenge, the opposite of unchallengeable.
 
-### Chapter 13: Plato and Aristotle ([54:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3288s) to [1:00:18](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3618s))
+### Chapter 13: Plato and Aristotle ([54:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3288s) to 1:00:18)
 
 Erika frames the history of evolutionary thought: how people in the past explained life's diversity, leading to today's understanding of the age of the Earth and evolution. Evolution answers the big questions (why so many species, why similar groups exist, where humans fit) this way: populations form lineages that [evolve with environmental change, potentially producing new species](https://en.wikipedia.org/wiki/Speciation), and rewinding time all lineages converge on a [last universal common ancestor](https://www.nature.com/articles/nature09014), including humans. She quotes [Dobzhansky's 1973 line that nothing in biology makes sense except in the light of evolution](https://online.ucpress.edu/abt/article/35/3/125/9833/Nothing-in-Biology-Makes-Sense-except-in-the-Light). The story begins around 400 to 300 BC with the Greeks, among the first in the West to write such ideas down. [Plato proposed essentialism](https://plato.stanford.edu/entries/plato-metaphysics/): every living thing has an unchanging essence, and variation is an aberrant deviation from the ideal, so species cannot change. His student Aristotle agreed and arranged life in the [great chain of being (scala naturae)](https://en.wikipedia.org/wiki/Great_chain_of_being), from inanimate things through plants, animals, and humans to angels and gods, all locked in place.
 
-### Chapter 14: Medieval perspectives ([1:00:18](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3618s) to [1:03:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3828s))
+### Chapter 14: Medieval perspectives ([1:00:18](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3618s) to 1:03:48)
 
 Erika broadens the view beyond the West. [Zhuangzi (around 400 BC)](https://plato.stanford.edu/entries/zhuangzi/), a Taoist, held that humans and nature are in constant transformation, so species could develop features suited to their environments. Augustine of Hippo (around 400 AD) argued in [De Genesi ad litteram](https://en.wikipedia.org/wiki/De_Genesi_ad_litteram) that Genesis is non-literal: God created all in an instant, the six days existing only for human understanding, and forms could change. In the Islamic Golden Age, [al-Tusi](https://azer.com/aiweb/categories/magazine/92_folder/92_articles/92_tusi.html) and [Ibn Khaldun](https://en.wikipedia.org/wiki/Ibn_Khaldun) held that animals adapt to their environments and that humans may descend from other animals; [Ibn Khaldun said humans came from the world of monkeys](https://en.wikipedia.org/wiki/Muqaddimah), which Erika links to the fact that thinkers living near primates were likelier to see the human-primate connection. In the medieval West, [geocentrism](https://www.luminarium.org/encyclopedia/medievalcosmology.htm) was revived: the Earth, known to be a globe, was placed at the center of the universe as part of a designed, harmonious, constant order, the theme of fixity.
 
-### Chapter 15: Archbishop Usher ([1:03:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3828s) to [1:15:16](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4516s))
+### Chapter 15: Archbishop Usher ([1:03:48](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=3828s) to 1:15:16)
 
 Erika closes this part of the lecture with William Paley's teleology: his [Natural Theology](https://en.wikipedia.org/wiki/Natural_Theology_or_Evidences_of_the_Existence_and_Attributes_of_the_Deity) argued for an intelligent creator from perceived design (the pocket-watch argument), which [Darwin himself admired before the Beagle voyage](https://en.wikipedia.org/wiki/Religious_views_of_Charles_Darwin). Erika shows [why teleology fails as science](https://plato.stanford.edu/entries/teleological-arguments/): complex things can appear designed without being so (the nose is not designed to hold glasses; [the Giant's Causeway](https://en.wikipedia.org/wiki/Giant%27s_Causeway) forms naturally), and ecosystems emerge undesigned through [primary succession on volcanic islands](https://en.wikipedia.org/wiki/Primary_succession), moss and lichen first, interdependent food webs later. Will finds the design intuition compelling (a cave carving is obviously designed), but Erika counters with [pareidolia](https://en.wikipedia.org/wiki/Pareidolia): teleology is non-falsifiable and cannot separate designed from natural. Then the age of the Earth: [Archbishop James Ussher](https://en.wikipedia.org/wiki/James_Ussher) first computed one at the edge of the Enlightenment by adding the biblical patriarchs to extra-biblical sources; his chronology appeared in the margins of early King James Bibles, reaching millions of Western households and fueling young-earth creationism. Ussher dated creation to [October 23 (sometimes the 22nd), 4004 BC](http://law2.umkc.edu/faculty/projects/ftrials/scopes/ussher.html), an Earth of 6,004 years. Will notes he leans toward about 10,000 years, as other theologians proposed.
 
-### Chapter 16: Rise of geology ([1:15:16](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4516s) to [1:21:53](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4913s))
+### Chapter 16: Rise of geology ([1:15:16](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4516s) to 1:21:53)
 
 Will digresses briefly on Ussher: he owns Ussher's Annales and wants creationist outlets to drop the 6,000-year figure, since textual criticism shows [Genesis chronologies differ across manuscripts](https://biblearchaeology.org/images/Genesis-5-and-11/Smith-Henry-The-Case-for-the-Septuagint-s-Chronology-in-Gen-5-and-11-ICC.pdf) (Masoretic Text, Dead Sea Scrolls, Septuagint, Josephus, Samaritan Pentateuch) and the older texts give higher ages. Erika jokes she will then pull people to 4.5 billion years. She notes the Enlightenment challenges fixity and the young Earth: [heliocentrism](https://en.wikipedia.org/wiki/Copernican_Revolution) (Copernicus, Galileo) shifts interpretation from theistic to naturalistic. Fossils then drive geology's shift: in the 1600s-1700s their [organic origin was debated](https://en.wikipedia.org/wiki/History_of_paleontology); Hooke, Steno, and John Ray argued convincingly for organic fossils, yet as natural theologians rejected a global flood for the whole geologic column. The first [flood geologists](https://en.wikipedia.org/wiki/Flood_geology) (deluvialists), Burnet ([The Sacred Theory of the Earth, 1681](https://answersingenesis.org/age-of-the-earth/the-history-of-the-development-of-the-geological-column/)), Woodward (1695), and Whiston, did posit a global flood but also vast pre-Flood time (gap or day-age theory). This changes with the first geologists, above all James Hutton, and [precursors](http://www.geology.19thcenturyscience.org/books/1901-Zittel-HistGeol/htm/doc.html) such as Arduino, Lehmann, Fuchs, and Guittard.
 
-### Chapter 17: James Hutton ([1:21:53](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4913s) to [1:25:04](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5104s))
+### Chapter 17: James Hutton ([1:21:53](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=4913s) to 1:25:04)
 
 Erika presents [James Hutton](https://en.wikipedia.org/wiki/Hutton,_James,_1726-1797), who revolutionized geology with [Theory of the Earth](https://humansofhistory.com/person/james-hutton) (1795, two years before his death). A [physician](https://mathshistory.st-andrews.ac.uk/Biographies/Hutton_James/) drawn to deep time by Hooke, Steno, and Ray, he reportedly noticed while walking Hadrian's Wall that the Roman wall was barely eroded while the Glen Tilt valley around it was deeply cut, implying vast timescales for slow processes like erosion and sedimentation. His famous, controversial conclusion: the Earth has "[no vestige of a beginning and no prospect of an end"](https://humansofhistory.com/person/james-hutton). Erika then turns to classifying life: Edward Tyson, father of comparative anatomy, was the first in the West to [dissect a chimpanzee](https://en.wikipedia.org/wiki/Orang-Outang,_sive_Homo_Sylvestris) and found chimps closer to humans than to monkeys, even in brain structure. This influenced [Linnaeus](https://en.wikipedia.org/wiki/Carl_Linnaeus), a creationist who cataloged nature in [Systema Naturae](https://pl.wikipedia.org/wiki/Systema_Naturae) (kingdom to species) to understand God's creation and who established binomial nomenclature.
 
 - The Hadrian's Wall anecdote is traditional but not the best-documented one: the well-attested deep-time moment is Hutton's 1788 visit to Siccar Point with John Playfair, where the angular unconformity convinced him of deep time ([Wikipedia, "Hutton's Unconformity"](https://en.wikipedia.org/wiki/Hutton's_Unconformity)) ([also](https://all-geo.org/highlyallochthonous/2011/01/the-making-of-an-angular-unconformity-huttons-unconformity-at-siccar-point/)).
 
-### Chapter 18: Linaeus taxonomy ([1:25:04](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5104s) to [1:31:59](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5519s))
+### Chapter 18: Linaeus taxonomy ([1:25:04](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5104s) to 1:31:59)
 
 Erika explains Linnaean taxonomy: binomial names (Panthera pardus, Homo sapiens) nest in ever more specific categories (genus, family, order, class). [Linnaeus](https://en.wikipedia.org/wiki/Carl_Linnaeus) was the first to name humans Homo sapiens. Will cites [a line from a creationist movie "Expelled](https://www.imdb.com/title/tt1091617/quotes/?item=qt0487987)", "we don't know what a species is," and doubts about the fertile-offspring definition, especially for fossils; Erika agrees, citing [20-plus species concepts](https://faculty.uca.edu/benw/biol4415/papers/DeQueiroz2007.pdf) ([also](https://rhinoresourcecenter.com/wp-content/uploads/2019/02/1555032624.pdf)) (Zachos 2016) and hybrids like [ligers](https://www.nationalgeographic.com/animals/article/ligers-zorses-pizzlies-how-animal-hybrids-happen), arguing species are a useful human concept, not a biological reality, as expected if populations blend. A slide shows ostrich, dog, and human sharing kingdom Animalia and phylum Chordata, then splitting at class and order down to species. Linnaeus was a strict essentialist ("[we count as many species as different forms were created in the beginning](https://archive.org/stream/cbarchive_53979_linnaeus1758systemanaturae1758/linnaeus1758systemanaturae1758_djvu.txt)"), holding species fixed for 6,000 to 10,000 years, though he later softened; he grouped apes with humans in Anthropomorpha (later Primates), daring critics to name one anatomical trait excluding humans, yet [wrongly treated human races as biological varieties](https://www.sapiens.org/biology/race-scientific-taxonomy/). The chapter ends with Erika mentioning [Mary Anning](https://en.wikipedia.org/wiki/Mary_Anning) who found "impossible monsters" on the Dorset coast around 1812.
 
-### Chapter 19: Extinction and Cuvier ([1:31:59](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5519s) to [1:39:11](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5951s))
+### Chapter 19: Extinction and Cuvier ([1:31:59](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5519s) to 1:39:11)
 
 Erika picks up [Mary Anning](https://en.wikipedia.org/wiki/Mary_Anning), whose ichthyosaur, plesiosaur and pterodactyl finds were pivotal yet [largely uncredited](https://www.cambridge.org/core/journals/geological-magazine/article/abs/mary-annings-legacy-to-french-vertebrate-palaeontology/B01A533FFFF70459FB315E2EA6A5E6E2) because women were barred from the [Geological Society of London](https://en.wikipedia.org/wiki/Geological_Society_of_London). Before these discoveries, fossils were mostly small marine forms such as ammonites, trilobites and brachiopods that could still be imagined alive somewhere, so extinction was not an accepted idea. That view followed the theological [plenitude of creation](https://www.cambridge.org/core/journals/british-journal-for-the-history-of-science/article/abs/principle-of-plenitude-and-natural-theology-in-nineteenthcentury-britain/AA2174615132BD97747CACD7027A9290) ([also](https://pmc.ncbi.nlm.nih.gov/articles/PMC11895738/)): nothing God created could vanish forever. Thomas Jefferson illustrated this by telling [Lewis and Clark](https://www.loc.gov/exhibits/lewisandclark/transcript57.html) that mammoth bones from [Big Bone Lick](https://en.wikipedia.org/wiki/Big_Bone_Lick_State_Park) probably belonged to a giant elephant still living in the West.
 
@@ -212,7 +210,7 @@ That leads to [Georges Cuvier](https://en.wikipedia.org/wiki/Georges_Cuvier), th
 
 - A note on the Kirkdale cave: it should not be read as if Buckland rejected the Flood altogether. He argued that the cave bones were accumulated in an antediluvian hyena den rather than washed in by the Flood, while still attributing the overlying mud to a later universal deluge ([Cambridge Core, Reliquiae Diluvianae](https://www.cambridge.org/core/books/reliquiae-diluvianae/86838F57D892202BA9A40A7E2587F3E9), [History Today](https://www.historytoday.com/archive/great-debates/william-bucklands-theology-geology)).
 
-### Chapter 20: Lamarckism ([1:39:11](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5951s) to [1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s))
+### Chapter 20: Lamarckism ([1:39:11](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=5951s) to 1:44:23)
 
 Erika contrasts Cuvier with [Jean-Baptiste Lamarck](https://en.wikipedia.org/wiki/Jean-Baptiste_Lamarck). Cuvier accepted extinction but [held species fixed](https://www.britannica.com/biography/Georges-Cuvier) ([also](https://www.nature.com/articles/33057)), reading the fossil record as repeated catastrophes followed by repopulation. Lamarck read the same succession as evidence that forms changed over time, a naturalistic "transmutation." He coined the term "biology" and proposed the [inheritance of acquired characteristics](https://en.wikipedia.org/wiki/Lamarckism): use strengthens a trait, as in a giraffe stretching for high leaves, disuse weakens it, and the acquired trait passes to offspring. Some examples of living animals seemed to support him: moles without eyes, fish without lungs, etc.
 
@@ -220,13 +218,13 @@ Will says Darwin was influenced by Lamarck and cites a bear-to-whale story. Erik
 
 - A note on the bear-to-whale passage: it appeared in the first edition of Origin (1859), page 184, and was shortened or removed in later editions after criticism; it was an illustration of natural selection, not LErika concludes that this is less "natural selection" than "natural filtration".amarckian inheritance ([Darwin Online variorum](https://darwin-online.org.uk/Variorum/1859/1859-184-c-1860.html), [Darwin Correspondence Project, "The whale-bear"](https://www.darwinproject.ac.uk/letters/darwins-works-letters/rewriting-origin-later-editions/whale-bear)).
 
-### Chapter 21: Malthus and Lyell ([1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s) to [1:49:14](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6554s))
+### Chapter 21: Malthus and Lyell ([1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s) to 1:49:14)
 
 Erika adds that Darwin encountered Lamarckist ideas at the Plinian Society around age 16 or 17, accepted that species might change, but rejected Lamarck's mechanism and later proposed natural selection. She then introduces [Thomas Malthus](https://en.wikipedia.org/wiki/Thomas_Malthus), whose [Essay on the Principle of Population](https://en.wikipedia.org/wiki/An_Essay_on_the_Principle_of_Population) argued that population outgrows subsistence, so unchecked growth ends in famine, disease and crash, especially for the poor; this later supplied Darwin's struggle for existence.
 
 [Charles Lyell](https://en.wikipedia.org/wiki/Charles_Lyell), Buckland's student and an admirer of Cuvier, traveled through Italy and the Pyrenees with a notebook. With Hutton he is a father of modern geology; his [uniformitarianism](https://en.wikipedia.org/wiki/Uniformitarianism) holds that present natural laws and processes also shaped the past, slowly. Evidence included glacial gorges, risen sea levels marked by barnacles at the [Temple of Serapis](https://en.wikipedia.org/wiki/Temple_of_Serapis_(Pozzuoli)), and raindrop and ripple marks in stone.
 
-### Chapter 22: Uniformitarianism ([1:49:14](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6554s) to [1:59:43](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7183s))
+### Chapter 22: Uniformitarianism ([1:49:14](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6554s) to 1:59:43)
 
 Erika continues describing the Lyell's method: present processes apply everywhere, so fossil ripples and mud cracks can be compared with modern ones and, once lithified, record ancient environments. Lyell's [Principles of Geology](https://en.wikipedia.org/wiki/Principles_of_Geology) ([also](https://www.gutenberg.org/files/33224/33224-h/33224-h.htm)), published before Cuvier died, persuaded Buckland, Gideon Mantell, Richard Owen and others to move from Cuvier's catastrophism toward [uniformitarianism](https://en.wikipedia.org/wiki/Uniformitarianism) ([also](https://evolution.berkeley.edu/the-history-of-evolutionary-thought/1800s/uniformitarianism-charles-lyell/)) as the dominant view, because it pairs present observations with matching features in the geologic record.
 
@@ -237,7 +235,7 @@ Will compares a global flood with the [Chicxulub impactor](https://en.wikipedia.
 - Timing note: Cuvier died in 1832, while Principles of Geology appeared in three volumes from 1830 to 1833, so only the earlier volumes predate his death ([Principles of Geology](https://en.wikipedia.org/wiki/Principles_of_Geology), [Britannica, Cuvier](https://www.britannica.com/biography/Georges-Cuvier)).
 - The claim "Present processes apply everywhere" should be understood in the sense that modern geology is using present processes where their products and contexts match while allowing variable rates and rare local catastrophes ([Romano 2015, ADS](https://ui.adsabs.harvard.edu/abs/2015ESRv..148...65R/abstract), [Baker 1998](https://www.lyellcollection.org/doi/abs/10.1144/gsl.sp.1998.143.01.15)).
 
-### Chapter 23: Darwin's voyage ([1:59:43](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7183s) to [2:05:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7505s))
+### Chapter 23: Darwin's voyage ([1:59:43](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7183s) to 2:05:05)
 
 Erika notes that by the early 1800s many people imagined creation in stages, placing dinosaurs and primordial animals in antediluvian times, and "antediluvian" art was common. Even after Lyell made geological change mainstream, species fixity remained entrenched. Lyell stayed publicly neutral, while Lamarck and Geoffroy Saint-Hilaire argued for change; Richard Owen, William Buckland and Cuvier argued against it.
 
@@ -247,7 +245,7 @@ Erika quotes Darwin's point that survival belongs to the most adaptable, not the
 
 Darwin was born the fifth of six children to affluent parents, studied medicine but left because blood and Scottish winters bothered him, then collected plants and insects until his father sent him to Christ's College, Cambridge, to train as an Anglican parson. He became absorbed in entomology, graduated in 1831, and read [Alexander von Humboldt](https://en.wikipedia.org/wiki/Alexander_von_Humboldt) and other expedition accounts, feeding his appetite for travel and collecting.
 
-### Chapter 24: Discoveries and Galapagos ([2:05:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7505s) to [2:12:09](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7929s))
+### Chapter 24: Discoveries and Galapagos ([2:05:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7505s) to 2:12:09)
 
 Darwin accepts an offer to join the [voyage of HMS Beagle](https://en.wikipedia.org/wiki/Second_voyage_of_HMS_Beagle) around the world ([itinerary](https://darwin-online.org.uk/converted/Ancillary/Rookmaaker_Beagle_Itinerary_A575.html)). The expedition charts coastlines, but Darwin serves as gentleman naturalist and as companion to Captain [Robert FitzRoy](https://en.wikipedia.org/wiki/Robert_FitzRoy), collecting organisms, geology and observations of people at each stop. He sails in December 1831 on a trip planned for two years and lasting five, via Plymouth, South America, Oceania, New Zealand, Australia and Africa, with a return to South America.
 
@@ -255,19 +253,19 @@ Aboard, he reads [Lyell's Principles of Geology](https://en.wikipedia.org/wiki/P
 
 - The Harriet anecdote is disputed: Harriet was assigned to the Santa Cruz subspecies, but Darwin did not land on Santa Cruz and the Beagle tortoises came from other islands, so the claim that Darwin collected her is uncertain ([New Scientist](https://www.newscientist.com/article/mg18324645-000-the-origin-of-harriet/), [Snopes](https://www.snopes.com/articles/465740/harriet-charles-darwin-steve-irwin/)).
 
-### Chapter 25: Origin of Species ([2:12:09](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7929s) to [2:17:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8225s))
+### Chapter 25: Origin of Species ([2:12:09](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=7929s) to 2:17:05)
 
 After the voyage, Darwin corresponds with Lyell about coral atolls and geology ([Darwin Correspondence Project](https://darwin-staging.lib.cam.ac.uk/commentary/geology/darwin-coral-reefs), [Darwin Online, Coral Reefs 1842](https://darwin-online.org.uk/converted/published/1842_Coral_F271/1842_Coral_F271.html)), and Lyell connects him with leading naturalists while Darwin publishes on barnacles, pigeons and other subjects. Erika quotes a letter in which he writes that "he is very poorly and hates everything and everybody"; for about twenty years he privately works on the finches.
 
 He compares the Galapagos finches, whose thin, thick and generalist beaks suit grubs, nuts and mixed food, with a generic mainland finch from Ecuador. He asks whether that mainland finch could be the ancestor of the island finches and of earlier finches, with lineages converging on common ancestors when traced backward. In an 1837 sketch he draws a branching tree and [writes only "I think"](https://www.darwinproject.ac.uk/commentary/evolution/darwin-s-species-notebooks-i-think). For twenty more years he publishes and gathers evidence while withholding the transmutation idea, mindful of Lamarck and Erasmus Darwin and needing a mechanism; his pre-1859 bibliography conspicuously lacks the Origin. The chapter ends by introducing [Alfred Russel Wallace](https://en.wikipedia.org/wiki/Alfred_Russel_Wallace).
 
-### Chapter 26: Alfred Russel Wallace ([2:17:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8225s) to [2:21:06](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8466s))
+### Chapter 26: Alfred Russel Wallace ([2:17:05](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8225s) to 2:21:06)
 
 Wallace is Darwin's opposite in circumstance: poor, [one of nine children, bereaved early and forced into odd jobs](https://wallacefund.myspecies.info/content/biography-wallace), he became a naturalist after reading expedition accounts and hoped to sell duplicate specimens. With Henry Bates and Richard Spruce he collected thousands in Brazil, but the ship sank on the return; he survived in a lifeboat and lost the collection. Encouraged to try the Malay Archipelago, he sent specimens home in batches and collected [more than 125,000 specimens](https://link.springer.com/chapter/10.1007/978-3-319-26161-4_2).
 
 There he noted animals adapted to their environments and the [Wallace Line](https://pmc.ncbi.nlm.nih.gov/articles/PMC7986858/): primates on one side, marsupials on the other, yet similar niches. Aware of Darwin's private transmutation idea, Wallace sent him the [1858 essay "On the tendency of varieties to depart indefinitely from the original type"](https://darwin-online.org.uk/converted/published/1858_species_F350.html). Darwin called it a "striking coincidence" and said Wallace could not have abstracted his 1842 sketch better; the ideas were presented jointly at the [Linnean Society](https://www.linnean.org/news/2018/07/01/1st-july-2018-160th-anniversary-of-the-presentation-of-on-the-tendency-of-species-to-form-varieties) in 1858, and Darwin published [On the Origin of Species](https://darwin-online.org.uk/content/contentblock?basepage=1&itemID=F373&viewtype=text) in 1859, whereupon [it sold out](https://darwin-online.org.uk/EditorialIntroductions/Freeman_OntheOriginofSpecies.html).
 
-### Chapter 27: Natural selection mechanism ([2:21:06](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8466s) to [2:28:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8904s))
+### Chapter 27: Natural selection mechanism ([2:21:06](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8466s) to 2:28:24)
 
 Erika gives the full title, [On the origin of species by means of natural selection, or the preservation of favoured races in the struggle for life](https://royalsocietypublishing.org/doi/10.1098/rsnr.2018.0015), and notes that six full editions appeared. She clarifies that "races" meant varieties, species or breeds, not a racial claim, then quotes Darwin's ["multiply, vary, let the strongest live and the weakest die,"](https://www.gutenberg.org/files/1228/1228-h/1228-h.htm) and shows the tree diagram showing lineages converging on common ancestors when traced backward.
 
@@ -277,13 +275,13 @@ His five observations are that populations could expand indefinitely, as frogs s
 
 - Scientific sources for the work mentioned: Darwin's finch genomics ([PMC4659394](https://pmc.ncbi.nlm.nih.gov/articles/PMC4659394/), [Nature](https://www.nature.com/articles/nature14181)); LUCA ([Nature Microbiology](https://www.nature.com/articles/nmicrobiol2016116), [PMC5348977](https://pmc.ncbi.nlm.nih.gov/articles/PMC5348977/)); natural selection concepts ([PMC11175172](https://pmc.ncbi.nlm.nih.gov/articles/PMC11175172/), [SEP](https://plato.stanford.edu/archives/spr2012/entries/natural-selection/)).
 
-### Chapter 28: Adoption of Darwinism ([2:28:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8904s) to [2:33:34](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9214s))
+### Chapter 28: Adoption of Darwinism ([2:28:24](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=8904s) to 2:33:34)
 
 Erika describes natural selection: organisms are not killed by hostile environments as such; those better at getting resources and reproducing leave more offspring, and because offspring resemble parents, populations adapt over generations. The giraffe example is variation in an originally short-necked population, not Lamarckian stretching; "fittest" means best suited to the local environment, so lineages change, speciate, and converge backward on a last universal common ancestor, including humans.
 
 Darwin argued by analogy to artificial selection: dogs and pigeons show what selection can produce, while in nature the environment selects traits and explains biodiversity. The Origin succeeded, as did The Descent of Man; Darwin [still professed Christianity at the first edition](https://darwin-online.org.uk/content/contentblock?itemID=F1497&basepage=1&viewtype=side) and closed with the ["grandeur" passage](https://darwin-online.org.uk/Variorum/1859/1859-490-c-1860.html) ("breathed by a Creator," later "breathed into a few forms or into one"). Defenders included Huxley, Gray, Lyell, and Hooker; by 1882 evolution - as the theory of common descent - was the scientific consensus. ([1](https://en.wikipedia.org/wiki/History_of_evolutionary_thought), [2](https://en.wikipedia.org/wiki/Eclipse_of_Darwinism), [3](https://en.wikipedia.org/wiki/Modern_synthesis_(20th_century)))
 
-### Chapter 29: Heredity problems ([2:33:34](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9214s) to [2:41:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9660s)) (LECTURE ENDS)
+### Chapter 29: Heredity problems ([2:33:34](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9214s) to 2:41:00) (LECTURE ENDS)
 
 Erika flags the remaining problem: selection needs heritable variation, but the source of variation and the mechanism of heredity were unknown. Earlier proposals were Leeuwenhoek's homunculus, Lamarck's acquired traits, and Darwin's pangenesis with blending gemmules, which could not explain why siblings differ. Mendel's pea experiments in an Augustinian abbey supplied the answer, to be covered next time. (LECTURE ENDS)
 
@@ -295,7 +293,7 @@ Erika flags the remaining problem: selection needs heritable variation, but the 
   - "The curious case of blending inheritance," 2014: [PubMed 24803228](https://pubmed.ncbi.nlm.nih.gov/24803228/)
 - A note on the homunculus attribution: Leeuwenhoek discovered the seminal animalcules (sperm) in 1677 and held a spermist, preformationist view, but the famous homunculus drawing is Nicolaas Hartsoeker's 1694 sketch in Essai de Dioptrique, and Leeuwenhoek himself drew a homunculus in order to refute the idea, so the safer phrasing is "Leeuwenhoek's preformationism (spermism)" ([Embryo Project Encyclopedia, Hartsoeker's sketch](https://embryo.asu.edu/pages/hartsoekers-homunculus-sketch-essai-de-dioptrique), [history of semen analysis, PMC5799927](https://pmc.ncbi.nlm.nih.gov/articles/PMC5799927/)).
 
-### Chapter 30: Superchats and conclusion ([2:41:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9660s) to [3:31:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=12660s))
+### Chapter 30: Superchats and conclusion ([2:41:00](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=9660s) to 3:31:00)
 
 Will opens the chat for the first time and praises the history lesson. Erika says it once bored her until Michael Taylor's [Impossible Monsters](https://wwnorton.com/books/9781324093923) humanized the scientists, and notes that Wallace himself debated a flat earther over the Bedford Level experiments, so the same debates recur across centuries.
 

@@ -31,5 +31,13 @@
     "avatar": "cup_<width>.png",
     "name": "Farewell to the Sun",
     "default": false
+  },
+  {
+    "category": "evolution",
+    "title": "Evolution",
+    "description": "Work in progress",
+    "avatar": "avatar_<width>.png",
+    "name": "Evolution",
+    "default": false
   }
 ]
