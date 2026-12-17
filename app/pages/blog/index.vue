@@ -61,6 +61,7 @@ const matches = computed(() => posts.value.filter(post =>
 </template>
 
 <style scoped>
+#published-posts { text-align: left; }
 [role=status] { font: .8rem/1.6 ui-monospace, monospace; }
 .posts { list-style: none; padding: 0; }
 .posts li { padding: .9rem 0; border-bottom: 1px dashed var(--rule); }

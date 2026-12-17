@@ -52,8 +52,8 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
 .spread { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: center; gap: clamp(2rem, 7vw, 6rem); }
 .reading .spread { grid-template-columns: minmax(0, 2fr) minmax(13rem, 1fr); grid-template-rows: auto 1fr; align-items: start; row-gap: 0; }
 .column { display: contents; }
-.guide-lead { min-width: 0; overflow-wrap: anywhere; }
-.guide-body { max-width: 65ch; margin-top: 2rem; border-top: 1px solid var(--rule); min-width: 0; overflow-wrap: anywhere; }
+.guide-lead { min-width: 0; overflow-wrap: anywhere; text-align: justify; }
+.guide-body { max-width: 65ch; margin-top: 2rem; border-top: 1px solid var(--rule); min-width: 0; overflow-wrap: anywhere; text-align: justify; }
 .reading:not(.article) .guide-lead { grid-column: 1; grid-row: 1; }
 .reading:not(.article) .notebook { grid-column: 2; grid-row: 1 / span 2; }
 .reading:not(.article) .guide-body { grid-column: 1; grid-row: 2; margin-top: calc(2rem - var(--intro-size, 1rem)); }

@@ -9,7 +9,7 @@ category: "evolution"
 language: "English"
 ---
 
-Lecture notes for the livestream [Teaching Famous Creationist Will Duffy Evolutionary Theory (LIVE): History of Thought](https://www.youtube.com/watch?v=XoE8jajLdRQ) by Gutsick Gibbon, streamed live on 3 November 2025 (duration 3:31:00).
+Lecture notes for the livestream [Teaching Famous Creationist Will Duffy Evolutionary Theory (LIVE): History of Thought](https://www.youtube.com/watch?v=XoE8jajLdRQ) by Gutsick Gibbon, streamed live on 3 November 2025 (duration 3:31:00). [English transcription](/assets/posts/history-of-thought/01-history-of-thought-transcript-en.srt).
 
 ## Chapters
 
