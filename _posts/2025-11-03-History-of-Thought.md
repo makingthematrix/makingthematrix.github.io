@@ -1,8 +1,8 @@
 ---
 layout: post
-id: "2026-12-16-history-of-thought"
+id: "2025-11-03-history-of-thought"
 title: "History of Thought"
-date: "2026-12-16"
+date: "2025-11-03"
 author: "gutsick-gibbon"
 published: true
 category: "evolution"
@@ -216,7 +216,7 @@ Erika contrasts Cuvier with [Jean-Baptiste Lamarck](https://en.wikipedia.org/wik
 
 Will says Darwin was influenced by Lamarck and cites a bear-to-whale story. Erika clarifies that Darwin speculated in an early Origin draft that semi-aquatic bears could become whale-like over generations, then removed it after pushback; the correspondence survives in the [Darwin Correspondence Project](https://www.darwinproject.ac.uk/). She notes Darwin still admired Lamarck, although British naturalists disparaged "French science," and Darwin's own reading was mainly Paley.
 
-- A note on the bear-to-whale passage: it appeared in the first edition of Origin (1859), page 184, and was shortened or removed in later editions after criticism; it was an illustration of natural selection, not LErika concludes that this is less "natural selection" than "natural filtration".amarckian inheritance ([Darwin Online variorum](https://darwin-online.org.uk/Variorum/1859/1859-184-c-1860.html), [Darwin Correspondence Project, "The whale-bear"](https://www.darwinproject.ac.uk/letters/darwins-works-letters/rewriting-origin-later-editions/whale-bear)).
+- A note on the bear-to-whale passage: it appeared in the first edition of Origin (1859), page 184, and was shortened or removed in later editions after criticism; it was an illustration of natural selection, not Lamarckian inheritance ([Darwin Online variorum](https://darwin-online.org.uk/Variorum/1859/1859-184-c-1860.html), [Darwin Correspondence Project, "The whale-bear"](https://www.darwinproject.ac.uk/letters/darwins-works-letters/rewriting-origin-later-editions/whale-bear)).
 
 ### Chapter 21: Malthus and Lyell ([1:44:23](https://www.youtube.com/watch?v=XoE8jajLdRQ&t=6263s) to 1:49:14)
 
