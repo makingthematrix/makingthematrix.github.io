@@ -280,10 +280,10 @@ Use the steps below when a page needs manual migration. For an automatically imp
 3. **Make an unpublished Markdown copy.** Follow the [existing post format](_posts/2026-03-26-Scala-Learning-Roadmap.md), but use `published: false`. Put the displayed title (punctuation included) in the quoted `title` field, not in a second heading. Convert only the authored body. Preserve its wording, heading hierarchy, lists, quotes, code, intentional line breaks, captions and link destinations. Optional shortcut: save just the selected body as `body.html` outside the repository and run `pandoc -f html -t commonmark --wrap=none body.html -o body.md`. Review the result; do not paste WordPress scripts, styling or share buttons into the post.
 4. **Collect the media, including files that are only linked.** Inspect both the image source and the surrounding link. For this blog’s own uploads, download the original file (often `data-orig-file` or the link around a thumbnail), not a resized `?w=…` preview or an HTML attachment page. Open each download to check it. Save it once under `assets/posts/<slug>/`; if different originals have the same filename, give them distinct names. Put only files meant for readers there: the whole folder ships when its post is published. Use regular files, not symlinks. Leave third-party URLs unchanged, including YouTube, Google Drive and externally hosted images. Preserve link versus embed and add useful alt text, especially when a screenshot contains words not repeated in the article.
 
-   For an image that also opens its full-size version, update **both** addresses. Start them with `/` so they work from the nested article page:
+   A saved local image opens its own file — the full-resolution original — in a new tab when clicked, automatically (the rendering rule in [nuxt-app](SPEC.md)); the Markdown needs no link for that. Write the linked-image form only when the click target differs from the embedded file, as with a preserved external preview that links to its full-size original:
 
    ```markdown
-   [![What the diagram shows](/assets/posts/my-post/diagram.png)](/assets/posts/my-post/diagram.png)
+   [![What the diagram shows](https://example.com/preview.png)](https://example.com/full.png)
    ```
 
 5. **Check the draft and preview publication separately.** Run `npm run content:check` in the main checkout; the new file should say `DRAFT`. Run `npm run site:verify`; neither `/blog/<slug>/` nor `/assets/posts/<slug>/` should exist in `.output/public/`.

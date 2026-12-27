@@ -5,7 +5,6 @@ title: "About"
 date: "2026-12-14"
 author: "maciej-gorywoda"
 published: true
-category: "programming"
 language: "English"
 ---
 

@@ -103,7 +103,8 @@ test('the field-guide pages keep their documented geometry', async t => {
           const notebook = guide.querySelector('.notebook')
           if (notebook) notebook.style.transform = 'none'
           const box = el => { if (!el) return null; const r = el.getBoundingClientRect(); return { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height } }
-          const lines = el => { const range = document.createRange(); range.selectNodeContents(el); return [...range.getClientRects()].map(r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })) }
+          // Range rects miss media nested in an inline link, so measure the media boxes too.
+          const lines = el => { const range = document.createRange(); range.selectNodeContents(el); const rects = [...range.getClientRects()].map(r => ({ left: r.left, top: r.top, right: r.right, bottom: r.bottom })); for (const media of el.querySelectorAll('img, video, iframe')) { const r = media.getBoundingClientRect(); rects.push({ left: r.left, top: r.top, right: r.right, bottom: r.bottom }) } return rects }
           const style = document.defaultView.getComputedStyle(guide)
           const frame = guide.getBoundingClientRect()
           const paddingLeft = parseFloat(style.paddingLeft)

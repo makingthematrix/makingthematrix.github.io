@@ -25,7 +25,7 @@ Still with me? Okay. Let us go.
 
 ![Eating a pain au chocolat](/assets/posts/on-writing-good-code-with-ai/bug_found.jpg)
 
-* #### Tech stack
+## Tech stack
 
   - **LLM**: [Mistral 5 Flash](https://mistral.ai/news/mistral-5/) and Mistral-hosted [GLM 5.4](https://docs.mistral.ai/models/zai-glm-5-4) as a reviewer (details below)
   - **IDE / harness / CLI**: [Mistral Vibe](https://mistral.ai/products/vibe/) + [IntelliJ IDEA with Scala Plugin](https://jetbrains.com/scala) for manual coding
@@ -33,7 +33,7 @@ Still with me? Okay. Let us go.
   - **Skills and tools**: a small custom set, made for testing, versioning, and Spec-Driven Development
   - **Programming language**: [Scala 3.9](https://www.scala-lang.org/)
 
-#### Q&A
+## Q&A
 
 * **Why Mistral?** It is European, which in my European mind means [better privacy](https://superkind.ai/blog/mistral-gdpr), better support for EU industry, and being more ethical than the other big players. I admit their models are not on par with current frontier models from Anthropic and OpenAI, but they are good enough for what I do and they are cheap as potatoes. More on this later.
 * **Why IntelliJ IDEA?** Because I actually touched the code while implementing this new feature. Barbaric, I know.
@@ -41,13 +41,13 @@ Still with me? Okay. Let us go.
 * **So why Mistral Vibe instead of ThinkRail?** Recently Mistral decided to promote their own software over third-party apps. It is understandable, and I am not going to fight it, but I am a bit disappointed. I still use ThinkRail for many tasks, though.
 * **Why Scala?** Scala has been my language of choice for a long time now. I believe it is one of the best programming languages out there. It has got a mature ecosystem, while Java interoperability means that if something is missing natively, I can surely find it among a bazillion of Java libraries. But what is even more important, Scala features (1) [first-class support for Functional Programming](https://docs.scala-lang.org/scala3/book/taste-functions.html), (2) [an advanced type system](https://docs.scala-lang.org/tour/tour-of-scala.html), and (3) [a compiler that will tell you in detail how you messed up](https://docs.scala-lang.org/scala3/reference/error-codes/index.html). Together with (4) Spec-Driven Development and (5) a very generous number of tests in the projects, these five keep the AI agent on track.
 
-#### The new feature: Persistence
+## The new feature: Persistence
 
 Persistence is a crucial feature of the Actor architecture, needed for the ability to shut down and restart the system (or a single actor) with exactly the same state. It is also important for the ability of shutting down a malfunctioning actor and restarting it, keeping the system healthy.
 
 In short, an actor consists of (1) a queue of messages received from outside, (2) internal logic (a function) used to handle these messages and send responses (that is, other messages), and (3) internal state that may change as a result of handling the aforementioned messages. To persist them, I needed to serialize them, i.e., create a text or binary representation of them (text in this case) that can be stored in a file and then, based on that representation, the actor can be reconstructed. Some parts of (3), the internal state, are numbers and strings, and these can be serialized easily, but other parts are more complex than that. For example, it is not so straightforward to serialize a function (which is a piece of code, not just some data). Another complication is that both messages and a significant portion of internal state are of custom types, `Msg` and `State`, respectively. I, the author of the feature, do not know what they are. It is the job of the programmer who will use my code to define those types; therefore, it is also their job to tell me how to serialize and deserialize them. I needed to incorporate that custom serializing into my own serialization logic.
 
-#### Preparations
+## Preparations
 
 Herodotus wrote that ancient Persians had a curious way of coming up with ideas: they discussed the problem and possible solutions first sober, then drunk, then on the next day, sober again (and probably hungover). I do not recommend that you follow that procedure to the letter, but starting your work on a feature with brainstorming is definitely a good approach. Use it. There are skills for that.
 
@@ -57,13 +57,13 @@ Also, I would ask you to read more about Spec-Driven Development ([this article]
 
 And one more note about skills. You do not need to hunt for them online. Some universal skills, like those for SDD and brainstorming, are easy to find and copy, but for anything more specialized I would rather suggest that you use your AI agent to write them. After all, a skill is just a Markdown document describing how to use some scripts or adding some context to the prompt. It is actually better if they are hand-crafted specifically for your project.
 
-#### Brainstorming
+## Brainstorming
 
 What followed was a discussion with the AI agent (Mistral Vibe CLI + Mistral 5 Flash with reasoning set to max). We simplified my initial idea a little bit, listed what needed to be serialized, and identified that one important field of the `Actor` trait had yet no means to be serialized: a "heartbeat strategy", that is, logic which told the actor how often it should check for new messages and process them. Notes about the heartbeats, how to handle `Msg` and `State`, the list of other fields that needed to be serialized and deserialized, as well as how to handle errors, were added to [Persistence.md](https://github.com/makingthematrix/signals3/blob/265554d2f6bd73c40dbdf342c984556cd41dbce1/src/main/scala/io/github/makingthematrix/signals3/actors/Persistence.md).
 
 Also, we discussed the scope of the feature and, as a result, a paragraph "**Planned for v2**" was created. The current scope, **v1**, focused on the persistence of a single actor. While working on it, it had become increasingly evident that persisting a whole actor system (a network of actors communicating with one another) would require more than just persisting all the actors one after another. I had known it from the start but chose not to trouble myself with it until the right moment, and just kept track of new ideas and anticipated issues. I recommend this approach. It helps us avoid getting overwhelmed by the scope of our work.
 
-#### The to-do list
+## The to-do list
 
 Based on the improved description from the last step, Mistral produced [a detailed to-do list](https://github.com/makingthematrix/signals3/blob/a085e5bb8afbae05d7334d7cf9aa2fe41572a271/src/main/scala/io/github/makingthematrix/signals3/actors/Persistence.md) and another list of questions for me to answer before the implementation began. I responded by [updating the document](https://github.com/makingthematrix/signals3/blob/063ea659c1a391b0a7b449d46d150f6d2a1939fb/src/main/scala/io/github/makingthematrix/signals3/actors/Persistence.md). It went like this:
 
@@ -76,13 +76,13 @@ Based on the improved description from the last step, Mistral produced [a detail
 - [**Phase 6**](https://github.com/makingthematrix/signals3/commit/9e5c6aa) would be about tests. Each previous phase would end with adding tests that covered the new functionality, but Mistral had decided to make a whole phase about it anyway. I left it on the to-do list, thinking that it could work as a checklist of what tests were already there and what else should be covered. This phase would end with adding the end-to-end test I described above.
 - [**Phase 7**](https://github.com/makingthematrix/signals3/commit/9e5c6aa) would be about documentation, both in comments next to the code, in `Persistence.md`, and maybe in other files.
 
-#### The reviewer
+## The reviewer
 
 After the to-do list was ready, I set up the main AI agent for coding (Mistral 5 Flash [max]) and for reviewing (GLM 5.4 [max]). If I were to do it again, I would probably use Mistral 5 Flash for both, with the coding agent's reasoning set to [high] and the reviewer's to [max]. I am generally skeptical about using many agents for a single task, especially if it is always the same LLM in the backend, but I accept the idea of having a stronger, more expensive LLM as the reviewer. Only... [GLM 5.4 is not really stronger than Mistral 5 Flash](https://artificialanalysis.ai/models/comparisons?compare=mistral-5-0-flash%2Cglm-5-4). It is just more expensive.
 
 ![Reviewer](/assets/posts/on-writing-good-code-with-ai/reviewer.jpg)
 
-#### The loop
+## The loop
 
 In the document, you may see that each phase consists of its own sub-steps (and in fact the whole persistence feature is but one item in the big [ TODO.md](https://github.com/makingthematrix/signals3/blob/main/TODO.md) document). But also, on another level, each phase is implemented as a sequence of steps that form a loop:
 
@@ -97,7 +97,7 @@ In the document, you may see that each phase consists of its own sub-steps (and 
 9. Finally, the agent updates the to-do list and other docs. Sometimes refactoring changes the names of classes and fields; sometimes the implementation details become different from what the docs claim (a so-called documentation drift). It is important to keep the docs up to date, as they will be used by the agent in the next phases.
 10. The last thing: /compact the session. (I also committed the new code to the git repo at this point, but as you can see in [ the git history](https://github.com/makingthematrix/signals3/commits/main/?since=2026-12-21&until=2026-12-25), I was not very consistent about it).
 
-#### Divergence from the plan
+## Divergence from the plan
 
 It is important to keep in mind that nothing on the to-do list is sacred: we may have a list of phases to go through, but it does not mean that at each phase we should work only on what is described in its entry on the to-do list, and that we should only make the changes that are described. A lot of issues come up only during the work. It is natural. We need to be allowed to go back and forth, move items around, refactor code written in a previous phase, and so on. The to-do list is a roadmap, but how we actually hike is up to us.
 
@@ -107,7 +107,7 @@ On the other hand, LLMs are notoriously... optional. I do not know if I can expl
 
 **Example 2**: One such case was when Mistral wanted to use optional serializers for `Msg` and `State`. The user of my code would provide them as parameters if they wanted to persist the actor, but... maybe they did not. Maybe they wanted to create an actor that was never meant to be persisted, so why have serializers for it? Reasonable, but that optionality meant a lot of complications: the information about the existence or non-existence of the serializers would have to be passed to each actor and preserved, passed along, and so on. Instead, I am a fan of default parameters. I created a `noSerializer` that does nothing and can be used when you do not need a serializer in practice, but it is still required by the code. And then, thanks to being able to always require a serializer, I got rid of optional parameters and their checks.
 
-#### Conclusions
+## Conclusions
 
 It is difficult for me to say how much time I spent implementing this feature. In total, it took me 4 days, from writing the initial `Persistence.md` to marking the last item on the to-do list. That was just before Christmas, and I did it between making pierogi and walking my dog in darkness, rain, and mud (also known as the "Polish winter of 2026–27"). I made 18 commits between December 21 and 25: 15 for this feature, and 3 more for another. I worked in short bursts: on the one hand, I was able to leave Mistral working and go do something else; on the other hand, I was thinking about possible refactorings and improvements even when I was not sitting at my desk. I think it would be possible for me to do all this work within one working day, but I also believe that there is value in shelving the ideas in the background of your head, taking a break, and coming back to work on them later.
 

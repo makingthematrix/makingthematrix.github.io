@@ -3,6 +3,30 @@ import { parse as parseYaml } from 'yaml'
 
 const markdown = new MarkdownIt({ html: false })
 
+markdown.core.ruler.push('link_local_images', state => {
+  for (const token of state.tokens) {
+    if (token.type !== 'inline' || !token.children) continue
+    const children = token.children
+    let depth = 0
+    for (let i = 0; i < children.length; i++) {
+      const child = children[i]
+      if (child.type === 'link_open') { depth++; continue }
+      if (child.type === 'link_close') { depth--; continue }
+      if (child.type !== 'image' || depth > 0) continue
+      const src = child.attrGet('src')
+      if (!src || !src.startsWith('/') || src.startsWith('//')) continue
+      const open = new state.Token('link_open', 'a', 1)
+      open.attrs = [['href', src], ['target', '_blank'], ['rel', 'noopener']]
+      open.level = child.level
+      const close = new state.Token('link_close', 'a', -1)
+      close.level = child.level
+      child.level += 1
+      children.splice(i, 1, open, child, close)
+      i += 2
+    }
+  }
+})
+
 function parseMeta(source, filename) {
   const header = /^---\r?\n([\s\S]*?)\r?\n---(?:\r?\n|$)/.exec(source)
   if (!header) throw new Error(`${filename}: expected page metadata between --- markers before the content`)

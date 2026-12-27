@@ -46,7 +46,7 @@ const neighbours = computed(() => {
         <NuxtLink v-if="neighbours.previous" :to="`${neighbours.previous.path}/`">&lt;- Previous</NuxtLink>
         <NuxtLink v-if="neighbours.next" :to="`${neighbours.next.path}/`" class="next">Next -&gt;</NuxtLink>
       </nav>
-      <ContentRenderer :value="post" />
+      <ContentBody :value="post" />
       <p><NuxtLink to="/blog/">← All articles</NuxtLink></p>
     </template>
   </FieldGuidePage>

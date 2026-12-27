@@ -13,6 +13,8 @@ import { populateSiteFixture } from './site-fixture.mjs'
 import { postAuthor, postFilenameParts } from './post-inputs.mjs'
 import { preparePosts, prepareSite } from './site-inputs.mjs'
 import { parseFieldGuide, parseTaggedFieldGuide } from './field-guide.mjs'
+import { wrapContentImages } from './app/utils/content-images.mjs'
+import { parsePageBody, parsePageIntro } from './page-intro.mjs'
 
 const identity = name => {
   const { date, slug } = postFilenameParts(name)
@@ -616,4 +618,88 @@ test('generated pages, copies, draft exclusion and empty blog', async t => {
   assert.match(readFileSync(join(output, 'blog/index.html'), 'utf8'), /No posts published yet/)
   for (const slug of ['older', 'newer', 'draft', 'sun', 'lion', 'arch-old', 'arch-newest']) assert.ok(!existsSync(join(output, 'blog', slug)))
   verifyNoPrivateText(/Never ship this draft|Previously published body|Second published body|Archaeology body|Older archaeology body|Newer archaeology body|French body|Hidden article|VeryPrivateCategory|VeryPrivateLanguage|RetiredCategory|RetiredLanguage/)
+})
+
+test('content images with a local src open their full-resolution file in a new tab', () => {
+  const img = (src, props = {}) => ({ type: 'element', tag: 'img', props: { src, alt: 'Alt', ...props }, children: [] })
+  const root = (...children) => ({ type: 'root', children })
+  const para = (...children) => ({ type: 'element', tag: 'p', props: {}, children })
+
+  const wrapped = wrapContentImages(root(para(img('/assets/posts/x/figure.png'))))
+  const anchor = wrapped.children[0].children[0]
+  assert.equal(anchor.tag, 'a')
+  assert.deepEqual(anchor.props, { href: '/assets/posts/x/figure.png', target: '_blank', rel: 'noopener' })
+  assert.equal(anchor.children[0].tag, 'img')
+  assert.equal(anchor.children[0].props.alt, 'Alt')
+
+  for (const src of ['https://example.com/x.png', '//cdn.example.com/x.png', 'data:image/png;base64,x']) {
+    assert.equal(wrapContentImages(root(para(img(src)))).children[0].children[0].tag, 'img', src)
+  }
+
+  const linked = root(para({ type: 'element', tag: 'a', props: { href: '/elsewhere' }, children: [img('/assets/x.png')] }))
+  const untouched = wrapContentImages(linked)
+  assert.equal(untouched.children[0].children[0].tag, 'a')
+  assert.equal(untouched.children[0].children[0].props.href, '/elsewhere')
+  assert.equal(untouched.children[0].children[0].children[0].tag, 'img')
+
+  assert.deepEqual(wrapContentImages(wrapped), wrapped)
+
+  const sized = wrapContentImages(root(para(img('/assets/x.png', { width: '200' }))))
+  assert.equal(sized.children[0].children[0].children[0].props.width, '200')
+})
+
+test('page Markdown bodies link local images to their full-resolution file', () => {
+  const page = body => `---\nlayout: page\nid: "x"\ntitle: "X"\ndate: "2026-01-01"\nauthor: "maciej-gorywoda"\npublished: true\n---\n\n${body}\n`
+  const local = parsePageBody(page('![Alt](/assets/x.png)'), 'content/pages/x.md').bodyHtml
+  assert.match(local, /<a href="\/assets\/x\.png" target="_blank" rel="noopener"><img src="\/assets\/x\.png" alt="Alt"><\/a>/)
+
+  const external = parsePageBody(page('![Alt](https://example.com/x.png)'), 'content/pages/x.md').bodyHtml
+  assert.doesNotMatch(external, /<a /)
+
+  const linked = parsePageBody(page('[![Alt](/assets/x.png)](/elsewhere)'), 'content/pages/x.md').bodyHtml
+  assert.match(linked, /<a href="\/elsewhere"><img src="\/assets\/x\.png" alt="Alt"><\/a>/)
+  assert.doesNotMatch(linked, /target="_blank"/)
+
+  const intro = parsePageIntro(page('See ![Alt](/assets/x.png) here.'), 'content/pages/x.md').introHtml
+  assert.match(intro, /<a href="\/assets\/x\.png" target="_blank" rel="noopener"><img src="\/assets\/x\.png" alt="Alt"><\/a>/)
+})
+
+test('generated article and book pages link local content images to their files', t => {
+  const dir = siteFixture(t)
+  mkdirSync(join(dir, 'assets/posts/example'), { recursive: true })
+  writeFileSync(join(dir, 'assets/posts/example/figure.png'), 'image')
+  post(dir, '2026-01-01-Example.md', 'Example', [
+    '![Figure](/assets/posts/example/figure.png)',
+    '',
+    '[![Linked](/assets/posts/example/figure.png)](/blog/)',
+    '',
+    '![External](https://example.com/ext.png)',
+  ].join('\n'))
+  writeFileSync(join(dir, 'content/pages/Pozegnanie-Slonca-Ksiazka.md'), `---\nlayout: page\nid: "Pozegnanie-Slonca-Ksiazka"\ntitle: "Ksiazka"\ndate: "2026-03-26"\nauthor: "${postAuthor}"\npublished: true\n---\n\nBook ![Cover](/assets/posts/example/figure.png) body.\n`)
+  const result = buildSite(dir)
+  assert.equal(result.status, 0, result.log)
+  const output = join(dir, '.output/public')
+
+  const article = htmlNodes(readFileSync(join(output, 'blog/example/index.html'), 'utf8'))
+  const body = article.find(n => n.tagName === 'div' && (attr(n, 'class') || '').split(' ').includes('guide-body'))
+  const inBody = elements(body)
+  const figure = inBody.find(n => n.tagName === 'img' && attr(n, 'src') === '/assets/posts/example/figure.png' && attr(n, 'alt') === 'Figure')
+  const anchor = inBody.find(n => n.tagName === 'a' && attr(n, 'href') === '/assets/posts/example/figure.png' && elements(n).includes(figure))
+  assert.ok(anchor, 'the article image is wrapped in a link to its file')
+  assert.equal(attr(anchor, 'target'), '_blank')
+  assert.equal(attr(anchor, 'rel'), 'noopener')
+
+  const linkedAnchors = inBody.filter(n => n.tagName === 'a' && elements(n).some(c => c.tagName === 'img'))
+  assert.equal(linkedAnchors.length, 2)
+  assert.ok(linkedAnchors.some(n => attr(n, 'href') === '/blog/' && attr(n, 'target') === undefined), 'the hand-linked image keeps its own target')
+
+  const external = inBody.find(n => n.tagName === 'img' && attr(n, 'src') === 'https://example.com/ext.png')
+  assert.ok(external)
+  assert.ok(!inBody.some(n => n.tagName === 'a' && elements(n).includes(external)), 'the external image stays unlinked')
+
+  const book = htmlNodes(readFileSync(join(output, 'Pozegnanie-Slonca-Ksiazka/index.html'), 'utf8'))
+  const cover = book.find(n => n.tagName === 'img' && attr(n, 'src') === '/assets/posts/example/figure.png')
+  assert.ok(book.some(n => n.tagName === 'a' && attr(n, 'href') === '/assets/posts/example/figure.png' && attr(n, 'target') === '_blank' && elements(n).includes(cover)), 'the book page image is wrapped')
+
+  assert.ok(existsSync(join(output, 'assets/posts/example/figure.png')))
 })
