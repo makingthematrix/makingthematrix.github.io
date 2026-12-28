@@ -67,6 +67,8 @@ test('the field-guide pages keep their documented geometry', async t => {
     post('2026-02-08-chapters-led.md', 'Chapters led', `## Alpha\n\n${filler(2)}\n\n### Alpha sub\n\n${filler(1)}\n\n## Beta\n\n${filler(6)}`))
   writeFileSync(join(fixture.path, '_posts/2026-02-09-letters-led.md'),
     post('2026-02-09-letters-led.md', 'Letters led', `## A\n\n${filler(1)}\n\n## B\n\n${filler(1)}\n\n## C\n\n${filler(6)}`))
+  writeFileSync(join(fixture.path, '_posts/2026-02-10-long-titled.md'),
+    post('2026-02-10-long-titled.md', 'Long titled', `## Krótka\n\n${filler(1)}\n\n## Datowanie metodą badania racemizacji aminokwasów w zębach zwierząt\n\n${filler(1)}\n\n## AAAABBBBCCCCDDDDEEEEFFFFGGGGHHHHIIIIJJJJKKKKLLLLMMMMNNNN\n\n${filler(6)}`))
   mkdirSync(join(fixture.path, 'assets/posts/image-led'), { recursive: true })
   writeFileSync(join(fixture.path, 'assets/posts/image-led/cover.png'), solidPng(1600, 1200, [110, 82, 48]))
   writeFileSync(join(fixture.path, '_posts/2026-02-02-image-led.md'),
@@ -92,7 +94,7 @@ test('the field-guide pages keep their documented geometry', async t => {
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     const browser = await openBrowser()
-    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/'], ['table', '/blog/table-led/'], ['chapters', '/blog/chapters-led/'], ['letters', '/blog/letters-led/']])
+    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/'], ['table', '/blog/table-led/'], ['chapters', '/blog/chapters-led/'], ['letters', '/blog/letters-led/'], ['long', '/blog/long-titled/']])
     const pageBox = (page, sel) => page.evaluate(s => {
       const el = document.querySelector(s)
       if (!el) return null
@@ -354,6 +356,29 @@ test('the field-guide pages keep their documented geometry', async t => {
           const radius = await page.evaluate(() => 0.6 * parseFloat(window.getComputedStyle(document.documentElement).fontSize))
           assert.ok(Math.abs((folded.width - nav.width) - 2 * radius) <= 2, `narrow entries: folded ${folded.width.toFixed(1)}px vs entries ${nav.width.toFixed(1)}px, expected a difference of twice the corner radius (${(2 * radius).toFixed(1)}px)`)
           assert.ok(folded.width < notebook.width - 2, `narrow entries: the folded list spans ${folded.width.toFixed(1)}px, expected it to shrink below the field guide at ${notebook.width.toFixed(1)}px`)
+        } finally { await context.close() }
+      })
+
+      await t.test('long chapter titles and unbreakable tokens wrap inside the dropdown instead of overflowing it', async () => {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
+        try {
+          const page = await context.newPage()
+          await page.goto(origin + '/blog/long-titled/', { waitUntil: 'load', timeout: 30000 })
+          await page.evaluate(() => document.fonts.ready.then(() => true))
+          await page.waitForFunction(() => document.querySelector('details.chapters')?.style.getPropertyValue('--entries-width'), null, { timeout: 30000 })
+          await page.click('details.chapters summary')
+          const entries = await page.evaluate(() => {
+            const nav = document.querySelector('details.chapters nav').getBoundingClientRect()
+            return [...document.querySelectorAll('details.chapters nav a')].map(a => {
+              const r = a.getBoundingClientRect()
+              return { left: r.left, right: r.right, height: r.height, navLeft: nav.left, navRight: nav.right }
+            })
+          })
+          for (const entry of entries) {
+            assert.ok(entry.left >= entry.navLeft - 1 && entry.right <= entry.navRight + 1, `long titles: an entry spans ${entry.left.toFixed(1)}..${entry.right.toFixed(1)}, outside the dropdown ${entry.navLeft.toFixed(1)}..${entry.navRight.toFixed(1)}`)
+          }
+          assert.ok(entries[1].height > entries[0].height + 10, `long titles: the long entry did not wrap (heights ${entries[0].height.toFixed(1)} vs ${entries[1].height.toFixed(1)})`)
+          assert.ok(entries[2].height > entries[0].height + 10, `unbreakable token: the token entry did not wrap (heights ${entries[0].height.toFixed(1)} vs ${entries[2].height.toFixed(1)})`)
         } finally { await context.close() }
       })
     } finally { await browser.close() }

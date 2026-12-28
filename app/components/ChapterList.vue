@@ -113,6 +113,8 @@ onMounted(() => {
   z-index: 2;
   display: flex;
   flex-direction: column;
+  /* stretch: SiteShell's generic nav rule centers entries, letting long titles overflow */
+  align-items: stretch;
   padding: .4rem .6rem;
   border: 1px solid var(--rule);
   border-top: none;
@@ -123,12 +125,10 @@ onMounted(() => {
 .chapters nav a {
   color: var(--ink);
   text-decoration: none;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   padding-block: .2rem;
   padding-inline-end: .5rem;
-  font: 500 1rem/1.4 var(--display-font);
+  font: 500 calc(1rem - 3pt)/1.4 var(--display-font);
 }
 .chapters nav a + a { border-top: 1px dashed var(--rule); }
 .chapters nav a:hover { text-decoration: underline; text-underline-offset: .16em; }
