@@ -15,6 +15,7 @@ import { preparePosts, prepareSite } from './site-inputs.mjs'
 import { parseFieldGuide, parseTaggedFieldGuide } from './field-guide.mjs'
 import { wrapContentImages } from './app/utils/content-images.mjs'
 import { parsePageBody, parsePageIntro } from './page-intro.mjs'
+import { extractChapters } from './app/utils/chapters.mjs'
 
 const identity = name => {
   const { date, slug } = postFilenameParts(name)
@@ -702,4 +703,66 @@ test('generated article and book pages link local content images to their files'
   assert.ok(book.some(n => n.tagName === 'a' && attr(n, 'href') === '/assets/posts/example/figure.png' && attr(n, 'target') === '_blank' && elements(n).includes(cover)), 'the book page image is wrapped')
 
   assert.ok(existsSync(join(output, 'assets/posts/example/figure.png')))
+})
+
+test('chapter extraction uses the most frequent level and nests by outline depth', () => {
+  const h = (level, id, label = id) => ({ type: 'element', tag: `h${level}`, props: { id }, children: [{ type: 'text', value: label }] })
+  const root = (...children) => ({ type: 'root', children })
+  const p = () => ({ type: 'element', tag: 'p', props: {}, children: [{ type: 'text', value: 'x' }] })
+
+  assert.deepEqual(extractChapters(root(h(1, 'title'), h(2, 'a'), p(), h(2, 'b'), h(3, 'a1'), h(2, 'c'))), [
+    { id: 'a', label: 'a', depth: 0 },
+    { id: 'b', label: 'b', depth: 0 },
+    { id: 'a1', label: 'a1', depth: 1 },
+    { id: 'c', label: 'c', depth: 0 },
+  ])
+
+  assert.equal(extractChapters(root(h(2, 'only'))), null)
+  assert.equal(extractChapters(root(p(), p())), null)
+  assert.equal(extractChapters(root(h(1, 't'), h(2, 'only'))), null)
+
+  assert.deepEqual(extractChapters(root(h(2, 'a'), h(3, 'b'), h(2, 'c'), h(3, 'd'))).map(c => [c.id, c.depth]), [
+    ['a', 0], ['b', 1], ['c', 0], ['d', 1],
+  ])
+
+  assert.deepEqual(extractChapters(root(h(2, 'a'), h(2, 'b'), h(1, 'x'), h(1, 'y'), h(2, 'c'))).map(c => c.id), ['a', 'b', 'c'])
+
+  assert.deepEqual(extractChapters(root(h(2, 'a'), h(2, 'b'), h(5, 'deep'))), [
+    { id: 'a', label: 'a', depth: 0 },
+    { id: 'b', label: 'b', depth: 0 },
+    { id: 'deep', label: 'deep', depth: 1 },
+  ])
+
+  assert.equal(extractChapters(root({ type: 'element', tag: 'h2', props: {}, children: [] }, h(2, 'b'))), null)
+
+  const rich = { type: 'element', tag: 'h2', props: { id: 'rich' }, children: [{ type: 'text', value: 'A ' }, { type: 'element', tag: 'em', props: {}, children: [{ type: 'text', value: 'rich' }] }, { type: 'text', value: ' title' }] }
+  assert.deepEqual(extractChapters(root(rich, h(2, 'b')))[0], { id: 'rich', label: 'A rich title', depth: 0 })
+})
+
+test('generated articles carry a foldable chapter list matching their headings', t => {
+  const dir = siteFixture(t)
+  post(dir, '2026-01-01-Chapters.md', 'Chapters', '## Alpha\n\nText one.\n\n### Alpha sub\n\nText two.\n\n## Beta\n\nText three.\n')
+  post(dir, '2026-01-02-Single.md', 'Single', '## Only chapter\n\nText.\n')
+  post(dir, '2026-01-03-Plain.md', 'Plain', 'No headings here.\n')
+  const result = buildSite(dir)
+  assert.equal(result.status, 0, result.log)
+  const output = join(dir, '.output/public')
+
+  const nodes = htmlNodes(readFileSync(join(output, 'blog/chapters/index.html'), 'utf8'))
+  const details = nodes.find(n => n.tagName === 'details' && (attr(n, 'class') || '').split(' ').includes('chapters'))
+  assert.ok(details, 'multi-chapter article has the foldable list')
+  const summary = elements(details).find(n => n.tagName === 'summary')
+  assert.equal(text(summary).trim(), 'CHAPTERS')
+  const links = elements(details).filter(n => n.tagName === 'a')
+  assert.deepEqual(links.map(n => attr(n, 'href')), ['#alpha', '#alpha-sub', '#beta'])
+  assert.deepEqual(links.map(n => text(n).trim()), ['Alpha', 'Alpha sub', 'Beta'])
+  const headingIds = nodes.filter(n => /^h[1-6]$/.test(n.tagName)).map(n => attr(n, 'id')).filter(Boolean)
+  for (const link of links) assert.ok(headingIds.includes(attr(link, 'href').slice(1)), `missing heading for ${attr(link, 'href')}`)
+  const notebook = nodes.find(n => n.tagName === 'aside' && (attr(n, 'class') || '').includes('notebook'))
+  assert.ok(nodes.indexOf(details) < nodes.indexOf(notebook), 'the list sits above the field guide')
+
+  for (const slug of ['single', 'plain']) {
+    const other = readFileSync(join(output, `blog/${slug}/index.html`), 'utf8')
+    assert.ok(!other.includes('class="chapters"'), `${slug} has no chapter list`)
+  }
 })

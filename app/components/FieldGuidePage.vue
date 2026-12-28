@@ -28,20 +28,23 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
     <div class="spread">
       <div class="column">
         <div class="guide-lead"><slot /></div>
-        <aside class="notebook" aria-label="Site directory">
-          <div class="spine">Field guide <span>01 / {{ number(guide.entries.length) }}</span></div>
-          <ol class="entries" role="list">
-            <li v-for="(entry, index) in directory" :key="index" class="directory">
-              <span aria-hidden="true">{{ number(index + 1) }}</span>
-              <strong class="label">
-                <a v-if="entry.href?.startsWith('#')" :href="entry.href">{{ entry.label }}</a>
-                <NuxtLink v-else-if="entry.href" :to="entry.href" :external="!appRoute(entry.href)">{{ entry.label }}</NuxtLink>
-                <template v-else>{{ entry.label }}</template>
-              </strong>
-              <small v-html="entry.descriptionHtml" />
-            </li>
-          </ol>
-        </aside>
+        <div class="margin-column">
+          <slot name="above-guide" />
+          <aside class="notebook" aria-label="Site directory">
+            <div class="spine">Field guide <span>01 / {{ number(guide.entries.length) }}</span></div>
+            <ol class="entries" role="list">
+              <li v-for="(entry, index) in directory" :key="index" class="directory">
+                <span aria-hidden="true">{{ number(index + 1) }}</span>
+                <strong class="label">
+                  <a v-if="entry.href?.startsWith('#')" :href="entry.href">{{ entry.label }}</a>
+                  <NuxtLink v-else-if="entry.href" :to="entry.href" :external="!appRoute(entry.href)">{{ entry.label }}</NuxtLink>
+                  <template v-else>{{ entry.label }}</template>
+                </strong>
+                <small v-html="entry.descriptionHtml" />
+              </li>
+            </ol>
+          </aside>
+        </div>
         <div v-if="$slots.body" class="guide-body"><slot name="body" /></div>
       </div>
     </div>
@@ -55,11 +58,12 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
 .guide-lead { min-width: 0; overflow-wrap: anywhere; text-align: justify; }
 .guide-body { max-width: 65ch; margin-top: 2rem; border-top: 1px solid var(--rule); min-width: 0; overflow-wrap: anywhere; text-align: justify; }
 .reading:not(.article) .guide-lead { grid-column: 1; grid-row: 1; }
-.reading:not(.article) .notebook { grid-column: 2; grid-row: 1 / span 2; }
+.reading:not(.article) .margin-column { grid-column: 2; grid-row: 1 / span 2; }
 .reading:not(.article) .guide-body { grid-column: 1; grid-row: 2; margin-top: calc(2rem - var(--intro-size, 1rem)); }
 .article .spread { display: block; }
 .article .column { display: flow-root; --notebook-w: clamp(13rem, 30%, 20rem); --notebook-gap: clamp(2rem, 7vw, 6rem); }
-.article .notebook { float: right; width: var(--notebook-w); margin: 2rem 0 2rem var(--notebook-gap); }
+.article .margin-column { float: right; width: calc(var(--notebook-w) + 2px); margin: 2rem 0 2rem var(--notebook-gap); }
+.article .margin-column .notebook { float: none; box-sizing: border-box; width: 100%; margin: 0; }
 .article .guide-body { max-width: none; border-top: none; }
 /* 2px: the notebook border sits outside its content-box width */
 .article .guide-body :deep(img) { max-width: max(calc(100% - var(--notebook-w) - var(--notebook-gap) - 2px), 50%); }
@@ -78,13 +82,17 @@ const appRoute = href => href === '/' || /^\/(?:about|blog|Pozegnanie-Slonca-Ksi
 .directory small { grid-column: 2; }
 @media (max-width: 680px) {
   .spread, .reading .spread { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
-  .reading:not(.article) .guide-lead, .reading:not(.article) .notebook, .reading:not(.article) .guide-body { grid-column: auto; grid-row: auto; }
-  .reading:not(.article) .notebook { order: 1; }
+  .reading:not(.article) .guide-lead, .reading:not(.article) .margin-column, .reading:not(.article) .guide-body { grid-column: auto; grid-row: auto; }
+  .reading:not(.article) .margin-column { order: 1; }
   .reading:not(.article) .guide-body { order: 2; }
-  .notebook { order: 10; transform: none; margin-top: clamp(2rem, 7vw, 6rem); }
+  .margin-column { order: 10; margin-top: clamp(2rem, 7vw, 6rem); }
+  .notebook { transform: none; }
+  .reading:not(.article) .margin-column .notebook { margin-top: 0; }
   .article .spread { display: grid; }
   .article .column { display: contents; }
-  .article .notebook { float: none; width: auto; margin: clamp(2rem, 7vw, 6rem) 0 0; }
+  .article .margin-column { display: contents; }
+  .article .margin-column .notebook { order: 10; width: auto; margin: clamp(2rem, 7vw, 6rem) 0 0; }
+  .article .guide-body { order: 2; }
   .article .guide-body :deep(img) { max-width: 100%; }
 }
 </style>

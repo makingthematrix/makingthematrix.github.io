@@ -63,6 +63,8 @@ test('the field-guide pages keep their documented geometry', async t => {
   using fixture = mkdtempDisposableSync(join(tmpdir(), 'site-layout-'))
   populateSiteFixture(fixture.path)
   writeFileSync(join(fixture.path, '_posts/2026-02-01-text-led.md'), post('2026-02-01-text-led.md', 'Text led', filler(8)))
+  writeFileSync(join(fixture.path, '_posts/2026-02-08-chapters-led.md'),
+    post('2026-02-08-chapters-led.md', 'Chapters led', `## Alpha\n\n${filler(2)}\n\n### Alpha sub\n\n${filler(1)}\n\n## Beta\n\n${filler(6)}`))
   mkdirSync(join(fixture.path, 'assets/posts/image-led'), { recursive: true })
   writeFileSync(join(fixture.path, 'assets/posts/image-led/cover.png'), solidPng(1600, 1200, [110, 82, 48]))
   writeFileSync(join(fixture.path, '_posts/2026-02-02-image-led.md'),
@@ -88,7 +90,7 @@ test('the field-guide pages keep their documented geometry', async t => {
   const origin = `http://127.0.0.1:${server.address().port}`
   try {
     const browser = await openBrowser()
-    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/'], ['table', '/blog/table-led/']])
+    const routes = new Map([['home', '/'], ['about', '/about/'], ['blog', '/blog/'], ['book', '/Pozegnanie-Slonca-Ksiazka'], ['text', '/blog/text-led/'], ['image', '/blog/image-led/'], ['mid', '/blog/mid-led/'], ['table', '/blog/table-led/'], ['chapters', '/blog/chapters-led/']])
     async function measure(width, path) {
       const context = await browser.newContext({ viewport: { width, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
       await context.route(/^https?:/, route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort())
@@ -118,6 +120,7 @@ test('the field-guide pages keep their documented geometry', async t => {
             intro: box(guide.querySelector('.guide-lead .intro')),
             body: box(guide.querySelector('.guide-body')),
             notebook: box(notebook),
+            chapters: box(guide.querySelector('details.chapters')),
             heading: box(guide.querySelector('h1')),
             image: box(guide.querySelector('.guide-body img')),
             images: [...guide.querySelectorAll('.guide-body img')].map(box),
@@ -261,6 +264,53 @@ test('the field-guide pages keep their documented geometry', async t => {
             assert.ok(gap >= 12, `table at ${width}px: ${gap.toFixed(1)}px between the terms of columns ${index + 1} and ${index + 2}, expected at least 12px`)
           }
         }
+      })
+      await t.test('the chapter list folds above the field guide and sits at the top of the body on mobile', () => {
+        for (const width of [1280, 681]) {
+          const g = pages.get('chapters').get(width)
+          assert.ok(g.chapters, `chapters at ${width}px: no chapter list rendered`)
+          assert.ok(g.chapters.bottom <= g.notebook.top + 2, `chapters at ${width}px: the list ends at ${g.chapters.bottom.toFixed(1)}px, below the field guide top at ${g.notebook.top.toFixed(1)}px instead of above it`)
+          assert.ok(g.chapters.width <= g.notebook.width + 2, `chapters at ${width}px: the list is ${g.chapters.width.toFixed(1)}px wide, wider than the field guide at ${g.notebook.width.toFixed(1)}px`)
+        }
+        const g = pages.get('chapters').get(360)
+        assert.ok(g.chapters, 'chapters on mobile: no chapter list rendered')
+        assert.ok(g.chapters.bottom <= g.body.top + 2, `chapters on mobile: the list ends at ${g.chapters.bottom.toFixed(1)}px, below the body top at ${g.body.top.toFixed(1)}px instead of above it`)
+        assert.ok(g.notebook.top > g.body.bottom - 2, 'chapters on mobile: the field guide is not below the body')
+      })
+
+      await t.test('the chapter list unfolds over the field guide and folds back on click', async () => {
+        const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, serviceWorkers: 'block' })
+        try {
+          const page = await context.newPage()
+          await page.goto(origin + '/blog/chapters-led/', { waitUntil: 'load', timeout: 30000 })
+          await page.evaluate(() => document.fonts.ready.then(() => true))
+          await page.evaluate(() => { const n = document.querySelector('aside.notebook'); if (n) n.style.transform = 'none' })
+          const box = sel => page.evaluate(s => {
+            const el = document.querySelector(s)
+            if (!el) return null
+            const r = el.getBoundingClientRect()
+            return { top: r.top + window.scrollY, bottom: r.bottom + window.scrollY, width: r.width }
+          }, sel)
+          const folded = await box('details.chapters')
+          const notebook = await box('aside.notebook')
+          assert.ok(folded && folded.bottom <= notebook.top + 2, 'folded: the list is not above the field guide')
+          await page.click('details.chapters summary')
+          const nav = await box('details.chapters nav')
+          assert.ok(nav, 'unfolded: no chapter entries rendered')
+          assert.ok(nav.top >= folded.bottom - 3, `unfolded: the entries start at ${nav.top.toFixed(1)}px, above the folded line bottom at ${folded.bottom.toFixed(1)}px`)
+          assert.ok(nav.bottom > notebook.top, 'unfolded: the entries do not overlay the field guide')
+          assert.ok(nav.width <= notebook.width + 2, `unfolded: the entries are ${nav.width.toFixed(1)}px wide, wider than the field guide at ${notebook.width.toFixed(1)}px`)
+          assert.equal(await page.evaluate(() => document.querySelectorAll('details.chapters nav a').length), 3)
+          await page.click('details.chapters nav a[href="#beta"]')
+          assert.equal(await page.evaluate(() => document.querySelector('details.chapters').open), false, 'click: the list did not fold back')
+          assert.equal(await page.evaluate(() => window.location.hash), '#beta', 'click: the address did not move to the chapter')
+          await page.click('details.chapters summary')
+          await page.keyboard.press('Escape')
+          assert.equal(await page.evaluate(() => document.querySelector('details.chapters').open), false, 'escape: the list did not fold back')
+          await page.setViewportSize({ width: 360, height: 800 })
+          await page.click('details.chapters summary')
+          assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth), true, 'unfolded on mobile: the page scrolls sideways')
+        } finally { await context.close() }
       })
     } finally { await browser.close() }
   } finally { await new Promise(resolve => { server.close(resolve); server.closeAllConnections() }) }

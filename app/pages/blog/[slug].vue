@@ -1,4 +1,7 @@
 <script setup>
+import { decompressTree } from '@nuxt/content/runtime'
+import { extractChapters } from '../../utils/chapters.mjs'
+
 const route = useRoute()
 const { data: post, error } = await useAsyncData(() => `post:${route.path}`, () =>
   queryCollection('posts').path(route.path.replace(/\/$/, '')).first(),
@@ -27,6 +30,12 @@ const parent = computed(() => {
   return match.default ? match.href : `/blog/?category=${match.category}`
 })
 const categoryOf = p => p.meta.category ?? ''
+const chapters = computed(() => {
+  const body = post.value?.body
+  if (!body) return null
+  const tree = body.type === 'minimark' || body.type === 'minimal' ? decompressTree(body) : body
+  return extractChapters(tree)
+})
 const neighbours = computed(() => {
   const current = post.value
   if (!current) return {}
@@ -41,6 +50,9 @@ const neighbours = computed(() => {
     <p class="overline"><NuxtLink class="quiet" :to="parent">writing</NuxtLink> / blog</p>
     <h1>{{ post.title }}</h1>
     <time :datetime="post.meta.date">{{ post.meta.date }}</time>
+    <template #above-guide>
+      <ChapterList v-if="chapters" :chapters="chapters" />
+    </template>
     <template #body>
       <nav v-if="neighbours.previous || neighbours.next" class="post-nav" aria-label="Previous and next articles">
         <NuxtLink v-if="neighbours.previous" :to="`${neighbours.previous.path}/`">&lt;- Previous</NuxtLink>
