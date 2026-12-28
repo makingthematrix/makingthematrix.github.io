@@ -3,9 +3,33 @@ const props = defineProps({ chapters: { type: Array, required: true } })
 
 const root = ref(null)
 
+const syncWidth = () => {
+  const el = root.value
+  if (!el || !el.isConnected) return
+  const nav = el.querySelector('nav')
+  if (!nav) return
+  const wasOpen = el.open
+  el.style.removeProperty('--entries-width')
+  nav.style.left = '0'
+  nav.style.right = 'auto'
+  nav.style.width = 'fit-content'
+  el.open = true
+  const width = nav.getBoundingClientRect().width
+  el.open = wasOpen
+  nav.style.left = ''
+  nav.style.right = ''
+  nav.style.width = ''
+  el.style.setProperty('--entries-width', `${width}px`)
+}
+
+watch(() => props.chapters, syncWidth, { flush: 'post' })
+
 onMounted(() => {
   const el = root.value
   if (!el) return
+  syncWidth()
+  document.fonts.ready.then(syncWidth)
+  window.addEventListener('resize', syncWidth)
   const onClick = event => {
     if (event.target.closest('a')) el.open = false
   }
@@ -25,6 +49,7 @@ onMounted(() => {
     el.removeEventListener('click', onClick)
     document.removeEventListener('click', onDocumentClick)
     document.removeEventListener('keydown', onKeydown)
+    window.removeEventListener('resize', syncWidth)
   })
 })
 </script>
@@ -47,25 +72,34 @@ onMounted(() => {
 .chapters {
   position: relative;
   box-sizing: border-box;
-  width: 100%;
-  border: 2px solid var(--ink);
+  width: calc(var(--entries-width, 100%) + 1.2rem);
+  min-width: min-content;
+  max-width: 100%;
+  margin: 0 auto 1rem;
+  border: 1px solid var(--rule);
   border-radius: .6rem;
   background: var(--page);
   color: var(--ink);
+  box-shadow: 8px 8px 0 var(--rule);
 }
+.chapters[open] { box-shadow: none; }
 .chapters summary {
   cursor: pointer;
   list-style: none;
   text-align: center;
   font: .78rem ui-monospace, monospace;
-  padding: .45rem 2rem .45rem 1rem;
+  padding: .8rem 2rem .8rem 1.2rem;
   position: relative;
+  background: var(--band);
+  color: var(--on-band, #effaf3);
+  border-radius: calc(.6rem - 1px) calc(.6rem - 1px) 0 0;
 }
+.chapters:not([open]) summary { border-radius: calc(.6rem - 1px); }
 .chapters summary::-webkit-details-marker { display: none; }
 .chapters summary::after {
   content: '▾';
   position: absolute;
-  right: .7rem;
+  right: 1.2rem;
   top: 50%;
   transform: translateY(-50%);
 }
@@ -73,15 +107,14 @@ onMounted(() => {
 .chapters nav {
   position: absolute;
   top: 100%;
-  left: 50%;
-  transform: translateX(-50%);
+  /* inset by the corner radius minus the 1px border, so the top corners meet the rounded lower edges exactly */
+  left: calc(.6rem - 1px);
+  right: calc(.6rem - 1px);
   z-index: 2;
   display: flex;
   flex-direction: column;
-  width: fit-content;
-  max-width: 100%;
   padding: .4rem .6rem;
-  border: 2px solid var(--ink);
+  border: 1px solid var(--rule);
   border-top: none;
   border-radius: 0 0 .6rem .6rem;
   background: var(--page);
@@ -97,6 +130,7 @@ onMounted(() => {
   padding-inline-end: .5rem;
   font: 500 1rem/1.4 var(--display-font);
 }
+.chapters nav a + a { border-top: 1px dashed var(--rule); }
 .chapters nav a:hover { text-decoration: underline; text-underline-offset: .16em; }
 @media (max-width: 680px) {
   .chapters { order: 1; }

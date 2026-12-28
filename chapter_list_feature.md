@@ -37,7 +37,7 @@ The description above left several points open; these were settled in the design
 - **Folding interactions.** Clicking a chapter link folds the list while the native fragment scroll proceeds; Escape folds it and returns focus to the summary; clicking outside folds it. Scrolling is the native fragment jump — no smooth-scroll JS.
 - **Links reuse the renderer's heading ids** (`props.id` from the Nuxt Content AST) verbatim; the parser already dedupes duplicate heading texts (`first-chapter`, `first-chapter-1`), so scroll targets are unambiguous and diacritics keep working.
 - **Indentation is 1.25rem per depth** (styling detail replacing the literal "4 whitespaces"); overlong titles are nowrap with text-overflow ellipsis; the unfolded width is fit-content capped at the field-guide width.
-- **Theme-aware chrome.** The circle border and arrow use palette variables (`--ink`, `currentColor`) rather than literal black/white, so day/night themes follow automatically. The "CHAPTERS" label is hardcoded English, consistent with the existing chrome ("Field guide", "Previous/Next").
+- **Theme-aware chrome.** All colors come from palette variables rather than literal black/white, so day/night themes follow automatically. The "CHAPTERS" label is hardcoded English, consistent with the existing chrome ("Field guide", "Previous/Next"). (The border and header were later restyled to mirror the field guide — see the follow-up rounds below.)
 - **Mobile (<680px): the folded list moves to the top of the article body**; the field guide stays at the bottom. A chapter list stacked at the bottom would be useless for navigation.
 
 # Implementation summary
@@ -51,6 +51,23 @@ Built, reviewed, and committed on master as `19eee6f` (the unrelated subtitle tw
 - Tests — `site.test.mjs`: unit tests for the heuristic (mode + ties, singleton dividers, trigger threshold, skipped levels, an AI-post-shaped fixture) plus prerendered-fixture assertions (a multi-chapter post gets a details list whose hrefs match the heading ids; single-chapter and heading-less posts get none). `layout.test.mjs`: two Chrome tests covering folded/unfolded geometry, the folding interaction, mobile placement, and no sideways scroll; all pre-existing geometry assertions stayed green through the wrapper refactor. `eslint.config.mjs` gains a `window` global for the layout test.
 - Specs amended — `SPEC.md` (the chapter-list rule: trigger, heuristic, placement, interaction, no-JS behavior), `_posts/SPEC.md` (heading levels now feed navigation), `architecture.md` (test descriptions). The full design record lives in `.thinkrail/context/TASK-chapter-list.md` (status: done).
 - Verification — npm test 174/174, lint clean, content:check 0 errors, test:layout 12/12 in Chromium, site:verify 0 errors over 231 pages. On the real build 28 posts render chapter lists; the AI post gets its 10-section list. An independent reviewer subagent approved the change set and re-approved after the commit-split resolution.
+
+# Follow-up rounds (current state)
+
+Two polish rounds after the first build refined the width rule and the visual style. They supersede the equal-width idea, the thick `--ink` circle border and the plain header described in the sections above; everything else there still holds.
+
+## Round 1 — spacing, centering, synchronized width
+
+- The folded list and the field guide touched, so the list gained a 1rem bottom margin and is centered horizontally over the guide.
+- The folded line's width is synchronized to the entries' natural width by a small client-side enhancement (`syncWidth` in `ChapterList.vue`: briefly opens the list, measures the nav with its inline offsets neutralized, sets a `--entries-width` custom property; re-runs on resize, font loading and chapter changes, listeners removed on unmount).
+- A `min-width: min-content` floor keeps the CHAPTERS line from wrapping when entries are very narrow (e.g. the alphabet-index post's single-letter chapters), with the entries stretching to the shared width. A reviewer caught this floor breaking width equality on that real post; it was fixed structurally and locked in with a single-letter-chapters regression fixture.
+- Before hydration and without JavaScript the folded line spans the full column width; folding and fragment scrolling keep working.
+
+## Round 2 — field-guide style and the radius calculation
+
+- **Style mirrored from the field guide notebook:** the same 1px rule-colored border, .6rem corner radius and 8px offset rule-colored shadow (suppressed on the folded line while open, so cap and dropdown don't double-shadow), a band-colored monospace header line like the guide's spine, and dashed separators between entries. Deliberately not mirrored: the notebook's 1° rotation (it would tilt the interactive dropdown text). The summary keeps 2rem right padding to clear the absolutely positioned arrow at the minimum width.
+- **Junction glitch and the calculation.** With equal widths the dropdown's square top corners protruded past the circle's flat bottom edge. A rounded rectangle of width W with corner radius r has a flat bottom edge of W − 2r, so for the rounded lower edges to begin exactly at the dropdown's top corners the folded line must be wider than the entries by **2r — 0.6rem per side, 1.2rem total** (≈10.5px per side, ≈21px total at the site's 110% root font). The dropdown is positioned by insets of exactly r per side (`left/right: calc(.6rem - 1px)`, the radius minus the 1px border), which keeps the junction flush in every regime: natural entries width, the CHAPTERS-line minimum, and the column cap. This refines round 1's equal-width rule to folded = entries + 2r.
+- **Verified on the real build:** folded − entries = 2r and inset = r per side on every checked post (AI post 264.53px vs 243.44px; alphabet post 124.38px vs 103.28px). 13/13 layout tests in Chromium (including computed-style match against the notebook and spine, the 2r/inset geometry assertions, and the narrow-entries fixture), 174/174 unit tests, lint clean, content:check 0 errors, site:verify 0 errors over 231 pages. The independent reviewer approved each round, re-measuring all three width regimes on the real build. Design records: `.thinkrail/context/TASK-chapter-list-polish.md` and `.thinkrail/context/TASK-chapter-list-style.md` (both status: done).
 
 
 
