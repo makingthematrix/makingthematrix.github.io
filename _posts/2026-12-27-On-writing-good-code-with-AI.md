@@ -9,7 +9,7 @@ category: "programming"
 language: "English"
 ---
 
-**or how I've read the books and followed the instructions**
+**... or how I've read the books and followed the instructions**
 
 On social media groups about AI agents, we constantly see questions about which LLM is the best for programming, asked without context, as if it were a simple question that requires only finding one right metric and seeing what is on top. In response, people usually point to their favorite models or to benchmarks that necessarily show only [a small part of a bigger picture](https://arxiv.org/html/2608.13566): how good a given model is at solving this or that set of coding tasks. At the same time, when asked what they actually work on, they often give only vague answers. The reason why is interesting on its own, but here it only highlights a problem: we talk past each other. We live now in a moment when the old methodologies no longer fit and [new ones are still only slowly emerging](https://arxiv.org/html/2606.05608v1). As a consequence, each of us works in a different way. Some of us are conservative and only slowly adopt AI as their assistants, others went full vibe-coding and have not opened an IDE for a year. And it is not even only this one spectrum. There are many different ways we use or do not use AI for programming, research, CI/CD, with different programming languages and tech stacks, in combination with an IDE or not, and so on. There is no single dimension along which one LLM can be called better or worse than another.
 
