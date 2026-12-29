@@ -38,7 +38,7 @@ But don’t run away in fear just yet. Before you are ready to let GraalVM take 
 
 4\. Add this to your `~/.bash_profile`:
 
-```
+```bash
 export GRAALVM_HOME=<path to GraalVM home directory>
 export JAVA_HOME=$GRAALVM_HOME
 export PATH=$GRAALVM_HOME/bin:$PATH
@@ -46,7 +46,7 @@ export PATH=$GRAALVM_HOME/bin:$PATH
 
 When you type in `java -version` it should display something like this now:
 
-```
+```bash
 > java -version
 openjdk version "11.0.10" 2021-01-19
 OpenJDK Runtime Environment GraalVM CE 21.0.0 (build 11.0.10+8-jvmci-21.0-b06)
@@ -57,7 +57,7 @@ OpenJDK 64-Bit Server VM GraalVM CE 21.0.0 (build 11.0.10+8-jvmci-21.0-b06, mixe
 
 5\. Type `native-image` to check if it’s already there on the path. If not, install it with:
 
-```
+```bash
 gu install native-image
 ```
 
@@ -116,25 +116,25 @@ By the way, at this point you should be able to easily see how you can delete ev
 
 As I mentioned already, building an Android native image takes time, so we want to avoid doing it too often. Even before running the app for the first time, you should invest some time in unit, component, and integration tests, so that if you change something in your app you could still be sure it works correctly even before any manual testing. Then, to check how your GUI looks like and works, use:
 
-```
+```bash
 mvn gluonfx:run
 ```
 
 If everything looks fine, build the native image… but first, for your desktop:
 
-```
+```bash
 mvn gluonfx:build gluonfx:nativerun
 ```
 
 After all, we are cross-platform here. Unless you want to test features of your app that will only work on a mobile device, you can first run it as a standalone desktop application. This will again let you test some layers of the app without actually running it on an Android device. And then, if all looks good, or if you decide to skip this step:
 
-```
+```bash
 mvn -Pandroid gluonfx:build gluonfx:package
 ```
 
 Successful execution of this command will create an APK file in the` target/client/aarch64-android/gvm` directory. Connect your Android phone to the computer with an USB cable, give the computer permission to send files to the phone, and type `adb devices` to check if your phone is recognized. It should display something like this in the console:
 
-```
+```bash
 > adb devices
 List of devices attached
 16b3a5c8	device

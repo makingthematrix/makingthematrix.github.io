@@ -15,14 +15,14 @@ Please note this is an **unofficial** channel of distribution.
 ### How to install an APK?
 
 My favourite method is with [adb](https://developer.android.com/studio/command-line/adb). Download it, install it, connect your phone and make sure it's allowed to install apps on it through USB. Then go to the console and type:
-```
+```bash
 > adb devices
 List of devices attached
 [device id]	device
 ```
 
 This is to make sure your phone is connected. If it is, type:
-```
+```bash
 > adb install -r -d /[path to downloaded APK]/wire-prod-release-[release number].apk 
 ```
 

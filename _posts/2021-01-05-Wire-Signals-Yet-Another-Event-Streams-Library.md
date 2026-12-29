@@ -44,7 +44,7 @@ But where the events come from? In the original Observer pattern, we assume the 
 
 Let’s say our producer here is an `OkHttpClient`. [OkHttp](https://square.github.io/okhttp/) is an HTTP client library very often used on Android. Let’s say we have an instance of it and we open a web socket **—** that is, a connection to the backend **—** and we wait for some data from it. So we don’t actually produce anything, it’s more like another link in a chain, but from the point of view of our Android app this is how our events are produced.
 
-```
+```scala
 val stream = EventStream[String]()
 okHttpClient.newWebSocket(request, new WebSocketListener {
   override def onMessage(webSocket: OkWebSocket, text: String): Unit = {
@@ -55,7 +55,7 @@ okHttpClient.newWebSocket(request, new WebSocketListener {
 
 And the subscriber here can then be modelled as a trait and be implemented as such.
 
-```
+```scala
 trait Subscriber[E] {
   def onEvent(event: E): Unit
 }
@@ -69,7 +69,7 @@ class EventStream[E] {
 
 But forcing every class to extend `Subscriber `to enable it to receive events is tedious. It’s verbose. We’re too lazy for that. Fortunately, we can turn this subscribe method above a foreach that will take a function.
 
-```
+```scala
 class EventStream[E] {
   private class EventSubscriber[E](f: E => Unit) extends Subscriber[E] {
     override def onEvent(event: E): Unit = f(event)
@@ -87,7 +87,7 @@ Oh, and I took this opportunity to also introduce the exclamation mark operator 
 
 For example, this is now how we can display the event. We can use this foreach to subscribe to the stream and for example we can use it this way to display the text of the message in the message view.
 
-```
+```scala
 val messageView: View = …
 stream.foreach { str => messageView.setText(str) }
 ```
@@ -100,7 +100,7 @@ But first, transformations. If broadcasting events was all an event stream could
 
 To address those needs event streams implementations come with a long list of methods such as `map`,` flatMap`,` filter`,` collect`,` zip`, and so on. With them, you can move the logic which would otherwise have to be implemented in the subscriber, to the event stream. In fact, each of them creates a new event stream that has the original one as its producer. The map creates a new event stream that publishes the transformed events, and the filter creates an event stream that publishes the event from the parent only if a certain condition is fulfilled.
 
-```
+```scala
 class EventStream[E] {
   def map[V](f: E => V): EventStream[V]
   def flatMap[V](f: E => EventStream[V]): EventStream[V]
@@ -115,7 +115,7 @@ You may notice how all those methods are basically the same as in the case of st
 
 And since we can treat an event stream as a collection, especially that we can use `flatMap` on it, allows us use for-comprehensions:
 
-```
+```scala
 val stream1 = EventStream[String]()
 val stream2 = EventStream[Int]()
 val resultStream = for {
@@ -127,7 +127,7 @@ val resultStream = for {
 
 which is equivalent to:
 
-```
+```scala
 val resultStream = stream1.flatMap { str => stream2.map(i => s”$str: $i”) }
 ```
 
@@ -137,7 +137,7 @@ It might not look like it, because the example is simple, but the ability to use
 
 A moment ago I skipped over one important issue. I said that a subscriber waits for an event coming from the event stream. But waiting means something different depending on if we talk about working with only one thread, or with two or more. Consider this:
 
-```
+```scala
 def main(): Unit = {
   val stream = EventStream[String]() // 1
   stream.foreach(println) // 2
@@ -149,7 +149,7 @@ If this code works on only one thread, we will create a stream in the first line
 
 In Android, for example, it’s customary to work with at least two threads belonging to separate execution contexts: `UI`, and `Background`. The `UI` thread should be used only to display and refresh things on the screen. If our code does not touch the UI directly, it should work on the `Background` thread. So if we have a list of items we want to display we do it on the `UI` thread, but to retrieve those items from the storage we should use the `Background` thread…
 
-```
+```scala
 val storage: MyStorage[Item] = …
 val adapter = new MyItemsAdapter[Item](
   this, 
@@ -170,13 +170,13 @@ storage.updateItems(...)
 
 You may already see the problem. If we don’t have a way to differentiate between `UI` and `Background` then when an update happens to the storage, the `foreach` method of the `onChanged` event stream, and consequently updateItems on the adapter will be called on the same thread. Fortunately, event streams are exactly the tool we need to jump from one thread to another with little ceremony. We use the foreach method to subscribe to the event stream. That works because the foreach method is a bit special. It’s different from map and flatMap in one important detail.
 
-```
+```scala
 def foreach(f: Event => Unit)(implicit executionContext: ExecutionContext): Unit
 ```
 
 In standard collections foreach is called immediately, so no execution context is needed. But in event streams, we can differentiate between the execution context of the source and the execution context of the subscriber. We can implement the foreach so that it will take not only the function to execute but also a reference to the execution context in which the function should be executed in. When a new event comes, the event stream goes through the collection of those subscribers, and **for each** calls the function f… but not immediately. Instead the behaviour here is that it wraps the function f in the future and run it in the execution context of the subscriber.
 
-```
+```scala
 trait Subscriber[E] {
   def onEvent(event: E): Unit
 }
@@ -219,7 +219,7 @@ You can think of it as of traffic lights. You’re the driver. You come to the c
 
 This second example is quite unrealistic if we talk about traffic lights, but consider this:
 
-```
+```scala
 val signal = Signal[Int]()
 signal.foreach {
   case n if n % 2 == 0 => complexComputations()
@@ -238,7 +238,7 @@ This is a signal of ints, and let’s say we want to perform some complex comput
 
 But we can do better.
 
-```
+```scala
 signal.map(_ %2 == 0).foreach { 
   case true => complexComputations()
   case _ =>

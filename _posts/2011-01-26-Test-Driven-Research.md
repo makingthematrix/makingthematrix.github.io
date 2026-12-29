@@ -33,7 +33,7 @@ No dobra, czas na przykład 🙂 Swój kod piszę w Javie 6 i przy użyciu środ
 
 **RED PHASE**
 
-```
+```java
 @Test public void shouldCreateOutput() throws Exception { // when // sygnał na wejściu double input = 1.0; // waga pomiędzy neuronem wejściowym a ukrytym double weight21 = 0.9; // waga pomiędzy neuronem ukrytym a wyjściowym double weight32 = 0.9; // "próg" - powyżej tej wartości na wejściu neuron sygnalizuje 1.0, poniżej - 0.0 . double threshold = 0.5; // neuron wejściowy Neuron n1 = new Neuron(threshold); // neuron ukryty Neuron n2 = new Neuron(threshold); // tworzenie synapsy między n1 a n2 - sama synapsa należy do n2. n2.connectTo(n1,weight21); // neuron wyjściowy Neuron n3 = new Neuron(threshold); // tworzenie synapsy między n2 a n3 - sama synapsa należy do n3 n3.connectTo(n2,weight32); //then // ustawiamy wejście na n1 n1.setInput(input); // n1 wylicza swoje wyjście na podstawie progu // i podanego wejścia n1.run(); // n2 wylicza swoje wyjście na podstawie progu // i sygnału pobranego od n1 poprzez synapsę n2.run(); // n3 wylicza swoje wyjście na podstawie progu // i sygnału pobranego od n2 poprzez synapsę n3.run(); double output = n3.getOutput(); // check // metoda JUnit pozwalająca sprawdzić, czy obliczone wyjście n3 zgadza się z tym, co zakładamy // z dokładnością do trzeciego miejsca po przecinku. assertEquals(1.0,output,0.001); } 
 ```
 
@@ -41,7 +41,7 @@ To jest nasz przykładowy test – pierwsza rzecz, jaką piszemy. Można powiedz
 
 Aby test w ogóle zadziałał, nawet jeśli miałby sie nie udać, potrzebujemy jeszcze utworzyć klasę neuron i napisać w niej stuby metod. Eclipse bardzo ułatwia to zadanie, odwalając większośc pracy za nas:
 
-```
+```java
  public class Neuron { public Neuron(double threshold) { // TODO Auto-generated constructor stub } public void connectTo(Neuron n1, double weight21) { // TODO Auto-generated method stub } public void setInput(double input) { // TODO Auto-generated method stub } public void run() { // TODO Auto-generated method stub } public double getOutput() { // TODO Auto-generated method stub return 0.0; } } 
 ```
 
@@ -49,7 +49,7 @@ Aby test w ogóle zadziałał, nawet jeśli miałby sie nie udać, potrzebujemy 
 
 Tak zaprogramowana klasa Neuron pozwoli nam na uruchomienie testu, ale test zakończy się na czerwono. Metoda getOutput() w powyższej wersji zawsze zwraca zero i assertEquals na końcu testu nie przejdzie. Aby przeszedł, musimy zaimplementować wszystkie potrzebne metody.
 
-```
+```java
  public class Neuron { // raz ustawiona wartość progu już nie ulegnie zmianie private final double threshold; // synapsa to po prostu para "Neuron x wartość z przedziału " private final Map<Neuron,Double> synapsesMap = new HashMap<Neuron,Double>(); private double input = 0.0; private double output = 0.0; public Neuron(double threshold) { this.threshold = threshold; } public void connectTo(Neuron n1, double weight21) { // to nie jest dobra praktyka programowania - wrócimy do tego synapsesMap.put(n1,weight21); } public void setInput(double input) { this.input = input; } public void run() { // powiększamy wejście o wartość wyjścia połączonych neuronów // * waga prowadzących do nich synaps for(Neuron n: synapsesMap.keySet()){ input += n.getOutput() * synapsesMap.get(n); } // jeśli wejście >= próg, to na wyjściu ustawiamy zero output = (input >= threshold)? 1.0:0.0; // reset wejścia input = 0.0; } public double getOutput() { return output; } } 
 ```
 
@@ -61,13 +61,13 @@ Jeśli nasz test już działa, to znak, że czas na fazę refactoringu. W fazie 
 
 W naszym przypadku coś takiego zdarzyło się przy implementacji synaps. Tworzenie mapy, w której kluczami są obiekty Neuron, a wartościami liczby Double nie świadczy specjalnie o geniuszu programistycznym. Poza tym być może w przyszłości chcielibyśmy uczynić synapsę czymś więcej niż tylko parą „Neuron x waga”. Dlatego fajnie byłoby już teraz uczynić ją osobnym obiektem:
 
-```
+```java
  public class Synapse { private final Neuron neuron; private final double weight; public Synapse(Neuron n1, double weight21) { this.neuron = n1; this.weight = weight21; } public double getSignal() { return neuron.getOutput() * weight; } } 
 ```
 
 A w klasie Neuron dokonujemy odpowiednich zmian:
 
-```
+```java
  private final Collection<Synapse> synapses = new ArrayList<Synapse>(); public void connectTo(Neuron n1, double weight21) { // teraz lepiej :) synapses.add(new Synapse(n1,weight21)); } public void run() { for(Synapse s: synapses){ input += s.getSignal(); } output = (input >= threshold)? 1.0:0.0; input = 0.0; } 
 ```
 

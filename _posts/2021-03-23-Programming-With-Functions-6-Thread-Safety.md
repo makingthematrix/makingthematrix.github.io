@@ -19,7 +19,7 @@ The simple answer to how immutability helps with thread safety is — basically 
 
 As an example, let’s discuss something I see a lot when working on the Android platform. Displaying elements — rows of buttons with titles on them, tiles with pictures, etc. — is done through “adapters”. An adapter keeps a list of items given to it from the outside and based on data from some data source. When the data changes, the list of elements is updated and the adapter is prompted to refresh and display elements created from that new list of items. A simplified version of the adapter’s code, using mutable collections, looks something like this:
 
-```
+```scala
 import scala.collection.mutable
 
 class DataSet {
@@ -53,7 +53,7 @@ In the common case, it works very well. The adapter receives a list of new items
 
 The problem is, n`otifyDataSetChanged()` only notifies Android that the data set changed (d’oh). Android is then allowed to refresh the screen when it thinks it’s a good time to do so — not necessarily right away. So what will happen if in the meantime we register a click? We still have the old button holder on the screen. It will receive the click and then call `DataSet.onClick` with its old position. But the data in the data set is already different and that new position may point to a different item from the one we expect — or it may point to nothing at all. We can’t let it happen. And the way to do it is to replace a mutable collection in a data set assigned to a `val` with an immutable one in a data set assigned to a `var`.
 
-```
+```scala
 case class DataSet(items: List[Item] = Nil) {
   def onClick(itemIndex: Int): Unit = 
     doStuffOnItem(items(itemIndex))

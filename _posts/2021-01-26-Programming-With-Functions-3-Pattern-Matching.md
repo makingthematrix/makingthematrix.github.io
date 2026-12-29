@@ -33,7 +33,7 @@ The only real superpower of the apply is that it can be called without the use o
 
 I believe there is value in keeping things simple, and so I will tell you this: use the `apply` method as a constructor and only as a constructor. Don’t use overloaded constructors in the classes, use `apply`. Yes, you can define a method with this name for any purpose, and put it either in the class or in the companion object, but if you care about the readability of your code, put it only in the companion object, never in the class, and use it only as a constructor. There are a few other ways you can use apply, for example, the collections library uses it often to retrieve data from a collection which superficially looks as if Scala traded the square brackets of more traditional languages for parentheses:
 
-```
+```scala
 val entry1 = listOfEntries(5) // listOfEntries: List[Entry]
 val entry2 = listOfEntries.apply(5) // this is the same as above
 ```
@@ -42,7 +42,7 @@ and this use is popular enough that people understand it when they see it, but i
 
 But even when you stick to using `apply` as a constructor, you can still take advantage of the fact that it can take any arguments and return a result of any type — you can create a smart constructor. It’s still a constructor but it can do more: depending on the arguments it can return one of the subclasses or classes implementing a trait (the `apply` method can also be defined for a trait), which to the outside world will be known only as an entity of the superclass. The underlying logic is hidden.
 
-```
+```scala
 sealed trait CatColour
 sealed trait PrimaryCatColour extends CatColour
 object CatColour {
@@ -60,7 +60,7 @@ object CatColour {
 
 and you create a case class which takes one of those as an argument:
 
-```
+```scala
 case class Cat(colour: CatColour)
 
 import CatColour._
@@ -72,7 +72,7 @@ val cowCat   = Cat(Mixed(White, Black))
 
 So far so good. But one day your manager has a brilliant idea: Let’s introduce `CheshireCat` which is invisible (so no colour) and has superpowers. Obviously, some changes in the design are needed. And here a smart constructor can be of use:
 
-```
+```scala
 sealed trait Cat
 case class RealCat(colour: CatColour) extends Cat
 case object CheshireCat extends Cat
@@ -98,7 +98,7 @@ Okay. Sealed traits. We have already touched this subject a little, now let’s 
 
 Let’s expand on the example from the previous paragraph:
 
-```
+```scala
 val cat: Cat = ...
 
 cat match {
@@ -108,7 +108,7 @@ cat match {
 
 It will work and display „`We’re all mad here`” in case the cat is the Cheshire Cat, as it should, but during the compilation you will see a warning: `match may not be exhaustive. It would fail on the following input: RealCat(_)`. It not only tells you that you missed some subtypes, but even tries to give you a hint what it is you missed — `RealCat` is the other possible subtype of the sealed trait `Cat`. It is possible that you really wanted to write a match/case which does not cover all possible subtypes, but it’s highly unlikely. It’s more possible that this is a mistake and using sealed traits is a way to prevent it from happening. Just add one more line with
 
-```
+```scala
 case RealCat(_) => println(“meow”)
 // or case _: RealCat => …
 // or just case _ => …

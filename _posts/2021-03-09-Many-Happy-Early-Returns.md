@@ -16,7 +16,7 @@ language: "English"
 
 I decided to write this article because I remember that back when I started to learn Scala around 2013-2014 the problem of how to return early from a loop actually happened to me a few times. I had a collection which I wanted to go through looking for the first entry which fulfilled some requirements, and then I wanted to jump out of the loop, taking that fitting result with me. At the time I was working in Java on a time-management webapp and situations as the one described above happened to me pretty often: There were long collections of entries of how much time a given person worked on a given project in a given day, and I ran complicated queries against them. *„Find an occurrence of a day when the team worked more person-hours than X”*. *„Find an example of a bug which took more than Y days to fix”*. And so on. In Java, I was usually following one and the same pattern — I took a collection of original entries (let’s call them `foos` of the type `Foo`), performed a sometimes quite expensive conversion to a derivate entry (a `bar` of the type `Bar`), then made an also sometimes pretty complex validation of that `bar`, checking if it fulfills the requirements, and if yes, then I returned it. If I didn’t find anything, I returned `null`.
 
-```
+```java
 Bar complexConversion(Foo foo) {
   ...
 }
@@ -38,7 +38,7 @@ Bar findFirstValidBar(Collection<Foo> foos) {
 
 Naturally, my first steps in Scala as a Java developer were to simply translate the Java code to Scala almost one to one, a word for word:
 
-```
+```scala
 def complexConversion(foo: Foo): Bar = ...
 def complexValidation(bar: Bar): Boolean = ...
 
@@ -63,7 +63,7 @@ But this is not so easy in this case. First I learned a few half-solutions to ge
 
 First, let’s just go along the line of the least resistance: Every standard collection in Scala defines methods [find](https://www.scala-lang.org/api/current/scala/collection/Seq.html#find\(p:A=%3EBoolean\):Option\[A]) and [map](https://www.scala-lang.org/api/current/scala/collection/Seq.html#map\[B]\(f:A=%3EB\):CC\[B]). `find` returns the first element of the collection satisfying a predicate as an option — it will return `None` if no element fulfills the requirements. `map` converts a collection of elements of one type into a collection of elements of another type. And since `Option` is a collection too, we can use it here and so turn the whole `findFirstValidBar` method into this:
 
-```
+```scala
 def findFirstValidBar(seq: Seq[Foo]): Option[Bar] = 
   seq.find(foo => complexValidation(complexConversion(foo)))
      .map(complexConversion)
@@ -73,7 +73,7 @@ For every `foo` in `seq`, we convert it to a `bar`, then we validate it, and if 
 
 In the Scala standard collection library there is a method called [collect](https://www.scala-lang.org/api/current/scala/collection/Seq.html#collect\[B]\(pf:PartialFunction\[A,B]\):CC\[B]) which merges the functionality of [filter](https://www.scala-lang.org/api/current/scala/collection/Seq.html#filter\(pred:A=%3EBoolean\):C) and `map`. Filtering a collection and then mapping the results to a collection of something else is so common that there is an advantage in writing in shorter. Similarly, there is a method [collectFirst](https://www.scala-lang.org/api/current/scala/collection/Seq.html#collectFirst\[B]\(pf:PartialFunction\[A,B]\):Option\[B]) which merges `find` and `map` — after all, `find` is just a `filter` which stops after finding the first valid element. So we can modify the version from above and write it as:
 
-```
+```scala
 def findFirstValidBar(seq: Seq[Foo]): Option[Bar] =   
   seq.collectFirst {
     case foo if complexValidation(complexConversion(foo)) => complexConversion(foo) 
@@ -90,7 +90,7 @@ But wait, isn’t `unapply` used simply to extract field values from case classe
 
 Nope.
 
-```
+```scala
 object ValidBar {
   def unapply(foo: Foo): Option[Bar] = {
     val bar = complexConversion(foo)
@@ -101,7 +101,7 @@ object ValidBar {
 
 In virtually any place in the code, we can create a new object, call it something meaningful (note that objects do not have to always be companion objects to classes), and implement inside it an `unapply` method which will take an instance of one type, and return an `Option` of another. In our case, it takes a `foo`, convert it, validate it, and returns `Some(bar)` if the validation is successful, or `None` otherwise. Afterward, we can use the `unapply` method in pattern matching everywhere, just like this:
 
-```
+```scala
 foo match {
   case ValidBar(bar) => // do something with our valid bar
   case _ => // ...
@@ -110,7 +110,7 @@ foo match {
 
 So let’s use it in `collectFirst`:
 
-```
+```scala
 object ValidBar {
   def unapply(foo: Foo): Option[Bar] = {
     val bar = complexConversion(foo)
@@ -130,7 +130,7 @@ What we may not like about this solution, however, is its verbosity. It’s no l
 
 Imagine that the conversion from `Foo` to `Bar` may not always be possible. Instead of `def complexConversion(foo: Foo): Bar` we need to have `def safeComplexConversion(foo: Foo): Option[Bar]` where we return `Some(bar)` if the conversion was successful, and `None` otherwise. Now our imperative version of `findFirstValidBar` needs to look something like this:
 
-```
+```scala
 def safeComplexConversion(foo: Foo): Option[Bar] = ...
 def complexValidation(bar: Bar): Boolean = ...
 
@@ -150,7 +150,7 @@ It’s more complex and it’s ugly. The `return` keyword is nested not only in 
 
 Meanwhile, since our `unapply` method deals with options, the changes in the last version of `findFirstValidBar` make the code even simpler than before:
 
-```
+```scala
 def safeComplexConversion(foo: Foo): Option[Bar] = ...
 def complexValidation(bar: Bar): Boolean = ...
 
@@ -167,7 +167,7 @@ def findFirstValidBar(seq: Seq[Foo]): Option[Bar] =
 
 Besides, the conversion and validation methods also need to go somewhere — if they are always used together, now they can be put next to `unapply`, inside the object. It means that if `Foo` needs to be deconstructed in several ways in your code — it’s quite common that from one original data structure we can derive more than one secondary type — you will only need to care about meaningful object names for those derivations:
 
-```
+```scala
 object ValidBar {
   def convert(foo: Foo): Option[Bar] = ...
   def validate(bar: Bar): Boolean = ...
@@ -192,7 +192,7 @@ object BarValidInADifferentWay {
 
 This allows for significant code reuse. Not only we can now use those `unapply` methods in `collectFirst` and `collect`, but also in `match/case` and in virtually any method from the Scala collections library that accepts partial functions. `map`, `flatMap`, `foreach` — whichever you need. We can also combine them in partial functions if, let’s say, we look for a foo that can be converted and validated in either one way or another:
 
-```
+```scala
 seq.collectFirst {
   case ValidBar(bar) => bar
   case BarValidInADifferentWay(bar) => bar
@@ -203,7 +203,7 @@ seq.collectFirst {
 
 And if you get used to this pattern, you may as well notice that `unapply` is always the same and extract the common logic to a trait:
 
-```
+```scala
 // one such trait for the whole codebase
 trait Deconstruct[From, To] {
   def convert(from: From): Option[To]
@@ -231,7 +231,7 @@ It was brought to my attention after I published the initial version of this blo
 
 One such lazy collection in Scala is [Iterator](https://www.scala-lang.org/api/current/scala/collection/Iterator.html). We can create an iterator from the original `Seq[Foo]` simply by writing `seq.iterator`. The whole code needed to find a valid bar looks like this:
 
-```
+```scala
 def findFirstValidBar(seq: Seq[Foo]): Option[Bar] =
   seq.iterator
      .map(safeComplexConversion)
