@@ -705,6 +705,67 @@ test('generated article and book pages link local content images to their files'
   assert.ok(existsSync(join(output, 'assets/posts/example/figure.png')))
 })
 
+test('generated code blocks highlight each language without changing the surrounding prose', t => {
+  const dir = siteFixture(t)
+  mkdirSync(join(dir, 'assets/posts/example'), { recursive: true })
+  writeFileSync(join(dir, 'assets/posts/example/figure.png'), 'image')
+  post(dir, '2026-01-01-Code.md', 'Code', [
+    'Paragraph with <kbd>Ctrl</kbd>, `inlineCode` and [an internal link](/blog/).',
+    '',
+    '## Code heading',
+    '',
+    '![Figure](/assets/posts/example/figure.png)',
+    '',
+    '```scala\nval answer = 42\n```',
+    '',
+    '```java\npublic class Example {}\n```',
+    '',
+    '```bash\necho "hello"\n```',
+    '',
+    '```\nplain output\n```',
+  ].join('\n'))
+  const result = buildSite(dir)
+  assert.equal(result.status, 0, result.log)
+  const source = readFileSync(join(dir, '.output/public/blog/code/index.html'), 'utf8')
+  const nodes = htmlNodes(source)
+  const body = nodes.find(n => n.tagName === 'div' && (attr(n, 'class') || '').split(' ').includes('guide-body'))
+  const inBody = elements(body)
+  const blocks = inBody.filter(n => n.tagName === 'pre')
+  assert.deepEqual(blocks.map(n => (attr(n, 'class') || '').match(/language-([^ ]+)/)?.[1]), ['scala', 'java', 'bash', 'text'])
+  for (const block of blocks) {
+    assert.ok((attr(block, 'class') || '').split(' ').includes('code-block__pre'))
+    assert.ok((attr(block.parentNode, 'class') || '').split(' ').includes('code-block'))
+  }
+  for (const block of blocks.slice(0, 3)) {
+    assert.ok((attr(block, 'class') || '').split(' ').includes('shiki'))
+    const tokenClasses = new Set(elements(block).filter(n => n.tagName === 'span' && attr(n, 'class') && attr(n, 'class') !== 'line').map(n => attr(n, 'class')))
+    assert.ok(tokenClasses.size > 1, 'the grammar produces distinct token classes')
+  }
+  assert.ok(!(attr(blocks[3], 'class') || '').split(' ').includes('shiki'), 'an untagged output fence stays plain text')
+  const copyButtons = inBody.filter(n => n.tagName === 'button' && attr(n, 'aria-label') === 'Copy code to clipboard')
+  assert.equal(copyButtons.length, blocks.length)
+  for (const button of copyButtons) assert.ok(elements(button).some(n => n.tagName === 'svg'), 'the copy icon is rendered without JavaScript')
+  const highlightStyle = nodes.find(n => n.tagName === 'style' && text(n).includes('--shiki-light'))
+  assert.ok(highlightStyle && text(highlightStyle).includes('--shiki-dark'))
+  assert.doesNotMatch(source, /<Prose[A-Z]/)
+  assert.doesNotMatch(source, /ProseKbd|ProseNote/)
+  assert.ok(inBody.some(n => n.tagName === 'kbd' && text(n) === 'Ctrl'), 'native HTML keeps its tag instead of resolving to a removed component')
+  assert.doesNotMatch(source, /nuxt-ui-colors|--ui-/)
+  const root = nodes.find(n => attr(n, 'id') === '__nuxt')
+  assert.doesNotMatch(attr(root, 'class') || '', /\bisolate\b/)
+  const paragraph = inBody.find(n => n.tagName === 'p' && text(n).includes('Paragraph with'))
+  assert.equal(attr(paragraph, 'class'), undefined)
+  assert.equal(attr(inBody.find(n => n.tagName === 'code' && text(n) === 'inlineCode'), 'class'), undefined)
+  assert.equal(attr(inBody.find(n => n.tagName === 'a' && text(n) === 'an internal link'), 'href'), '/blog/')
+  const heading = inBody.find(n => n.tagName === 'h2' && text(n) === 'Code heading')
+  assert.equal(attr(heading, 'id'), 'code-heading')
+  assert.equal(heading.parentNode.tagName, 'div')
+  const image = inBody.find(n => n.tagName === 'img' && attr(n, 'alt') === 'Figure')
+  const imageLink = inBody.find(n => n.tagName === 'a' && elements(n).includes(image))
+  assert.equal(attr(imageLink, 'target'), '_blank')
+  assert.equal(attr(imageLink, 'rel'), 'noopener')
+})
+
 test('chapter extraction uses the most frequent level and nests by outline depth', () => {
   const h = (level, id, label = id) => ({ type: 'element', tag: `h${level}`, props: { id }, children: [{ type: 'text', value: label }] })
   const root = (...children) => ({ type: 'root', children })
