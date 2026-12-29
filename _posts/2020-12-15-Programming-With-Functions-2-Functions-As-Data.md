@@ -27,7 +27,7 @@ In Functional Programming, **functions are also data**. Data which tells us what
 
 In Imperative Programming to do that we would use a loop. We would create a new, mutable, empty collection at first, and then run a for loop for all cats in the original collection, and if they’re black we would put them in the new collection.
 
-```
+```scala
 var bagOfBlackCats = new Bag[Cat]()
 for (cat in bagOfCats) {
   if (cat.colour == Black) bagOfBlackCats.add(cat)
@@ -59,7 +59,7 @@ For a lot of values of `x` and `y`, the `div` function gives a proper result of 
 
 It doesn’t mean that partial functions are never useful. Sometimes we can use to our advantage the fact that they work only on a subset of possible input. One such popular case in Scala is the `collect` method in collections, also called `filterMap` in some other languages. It’s a shorthand for a common case where we first filter the original collection and then map the obtained subset to get a smaller collection of something else. Instead of having to first filter the whole collection and then map over the subset, we can use collect and provide it with a partial function which will work only for a subset of elements and it will map them. collect will ignore all elements which the partial function doesn’t work for.
 
-```
+```scala
 val blackCatNames1 =
   bagOfCats.filter(_.colour == Black).map(_.name)
 

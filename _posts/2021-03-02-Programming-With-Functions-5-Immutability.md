@@ -31,7 +31,7 @@ The Berliner pattern tells us that we don’t need to full-FP. Instead, we shoul
 
 I especially like that this pattern works for both new applications and when refactoring old ones. Back in the first episode I made this example of a code written in the imperative style:
 
-```
+```scala
 val bagOfBlackCats = new mutable.Bag[Cat]() // empty mutable collection
 for (cat in bagOfCats) {
   if (cat.colour == Black) bagOfBlackCats.add(cat) // initialization
@@ -44,7 +44,7 @@ In the imperative style of programming you will often find the following pattern
 
 Functional programming gives us ways to build useful value without the need for initial default values and temporary mutability. The data structure, even a very complex one, can be computed through extensive use of a higher-order function, and then assigned to a constant, preventing future modifications. If we need an updated version of it, we can simply create a new data structure instead of modifying the old one.
 
-```
+```scala
 val bagOfBlackCats = bagOfCats.filter(_.colour == Black)
 ```
 
@@ -74,7 +74,7 @@ But immutability is not there just to save us from unsafe operations. Consider t
 
 But if instead of variables you have constants, and if the function is pure — we will come back to what it means for a function to be pure in a moment — then the result will be always the same, and since the constants don’t change, it’s enough if you access them once, compute the result, remember it, and the next time you can just return what you remembered. Essentially, the function turns into another constant, only… its computation is **lazy**, meaning it’s not done when the constant is declared, but when it’s accessed for the first time.
 
-```
+```scala
 val cat = Cat(name = ..., age = ..., colour = ...)
 
 def changeCatColour(cat: Cat): Cat = async {
@@ -86,7 +86,7 @@ def changeCatColour(cat: Cat): Cat = async {
 
 but:
 
-```
+```scala
 val cat = Cat(name = ..., age = ..., colour = ...)
 val bestColour = Black // it is known
 ...
@@ -98,7 +98,7 @@ There’s no magic here. Under the hood, a lazy val is a wrapper over an uniniti
 
 This is not the actual code but it should give you some idea how it works:
 
-```
+```scala
 private var _bestColourCat = Option.empty[Cat]
 def bestColourCat: Cat = _bestColourCat match {
   case Some(_cat) => _cat

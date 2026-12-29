@@ -23,7 +23,7 @@ Please note the words I used: It does not mean that an expression cannot perform
 
 My first attempt at writing Scala after years of Java looked something like this:
 
-```
+```scala
 def foo(arg1: Something, arg2: SomethingElse): Foo = {
   statement1
   statement2
@@ -35,7 +35,7 @@ def foo(arg1: Something, arg2: SomethingElse): Foo = {
 
 That wasn’t really Scala, wasn’t it? Even if the definition of an expression is a bit fuzzy, this is absolutely not what I had in mind when I first mentioned expressions. Let’s start again. And let’s start small.
 
-```
+```scala
 def mul(x: Int, y: Int): Int = x * y
 
 def catColours(cats: Seq[Cat]): Set[Colour] = 
@@ -53,14 +53,14 @@ Expressions can be much more complicated than that but you should get the feelin
 
 Just as with pipes, when we connect expressions together and test that they work well, we can start treating them as one expression, and use them to form even more complex expressions. For example:
 
-```
+```scala
 def catColoursNoGinger(cats: Seq[Cat]): Set[Colour] = 
   catColours(cats).filter(_ != CatColour.Ginger)
 ```
 
 And then, if your language of choice supports expression syntax in constructs like if/else, match/case, and others, you can do some interesting stuff with it:
 
-```
+```scala
 sealed trait Action
 
 object Action {
@@ -93,7 +93,7 @@ You will quickly find out that the more expressions you write, the more expressi
 
 4\. And, lastly, if there is an expression that is just too complex and unreadable ➡️ split it into a few intermediate steps and save their results in values.
 
-```
+```scala
 def bathCat(cat: Cat): Try[Cat] = {
   def tryBathing(bath: Bath, safety: Safety, tryN: Int): Try[Cat] = {
     val catCaught = catchCat(cat, safety)

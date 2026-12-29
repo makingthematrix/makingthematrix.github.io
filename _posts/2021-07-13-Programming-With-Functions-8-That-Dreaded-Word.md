@@ -35,7 +35,7 @@ You can think of an `Option` as a collection that can have only either zero or o
 
 [![](/assets/posts/programming-with-functions-8-that-dreaded-word/programming_with_functions_8_2.png)](/assets/posts/programming-with-functions-8-that-dreaded-word/programming_with_functions_8_2.png)
 
-```
+```scala
 sealed trait TrollNumber
 case object One extends TrollNumber
 case object Two extends TrollNumber
@@ -47,7 +47,7 @@ In Terry Pratchett’s Discworld series trolls are a quartz-based form of life. 
 
 \[Trolls heads, by Matt Smith, from Lwiki, <https://wiki.lspace.org/User:Knmatt>, <https://creativecommons.org/licenses/by-nc-sa/4.0/> ]
 
-```
+```scala
 def partialTrollNumber(n: Int): TrollNumber = n match {
   case 1 => One
   case 2 => Two
@@ -67,7 +67,7 @@ def totalTrollNumber(n: Int): Option[TrollNumber] = n match {
 
 Then there is the `flatMap` method of the class `Option[A]`:
 
-```
+```scala
 def flatMap[B](f: (A) => Option[B]): Option[B]
 ```
 
@@ -75,7 +75,7 @@ You provide it with a function `f` which will take the element of the option and
 
 We can also chain those flat-maps together. The result of the first called function will be passed to the second one as an argument if the result is `Some`, then the result of the second one will be passed to the third one if it’s `Some`, and so on. In the end, we will get `Some(finalResult)` only if all consecutive function calls produce intermediate results. If even one of them will end up with `None`, the final result will be `None` as well.
 
-```
+```scala
 def foo(t: T): Option[X]
 def bar(x: X): Option[Y]
 def boo(y: Y): Option[Z]
@@ -87,7 +87,7 @@ And since an option can be treated as any other collection — after all, it’s
 
 And finally in Scala there is a special case: If you provide the `Option` constructor with null as the element, you will receive `None`, an empty option. You should never do it explicitly, but sometimes it may happen that you receive a `null` as a result of calling a third-party library written in Java. If you’re afraid that may happen, wrap the result of that call in an `Option` and put your own logic inside `Option.foreach`.
 
-```
+```scala
 val result = javaLib.getSomethingOrNull(bar)
 Option(result).foreach { res =>
   // will be executed only if result is NOT null
@@ -102,13 +102,13 @@ Sometimes, though, we would like to know a bit more about what happened. This is
 
 `Option` is certainly too simple for that, but that’s why there’s `Either`. In its generic form, `Either` is like a union of two values, but on steroids. An instance of `Either[A, B]` can contain only one element, but that element can be either of the type `A` or `B`. Similar to how `Option[A]` has two subclasses: `Some[A]` and `None`, `Either[A, B]` also have two: `Left[A]` and `Right[B]`. So every time we have a function
 
-```
+```scala
 def partialFoo(...): B
 ```
 
 which can throw an exception, we can transform it into
 
-```
+```scala
 def totalFoo(...): Either[A, B]
 ```
 
@@ -122,7 +122,7 @@ But wait, there’s more. And there’s a reason why I chose `B` as the type of 
 
 But if any of those chained functions produces an error, the processing stops at that link in the chain, by-passes all consecutive function calls and returns the error from the whole chain. That’s the beauty of using monadic Either for error handling: it has the advantage of handling exceptions in only one place, without all the mess which exceptions create.
 
-```
+```scala
 case class Error(msg: String)
 def makeX(t: T): Either[Error, X]
 def makeY(x: X): Either[Error, Y]
@@ -136,7 +136,7 @@ val result: Either[Error, Z] =
 
 In theory, the left part of `Either` could be used for anything. It’s only how the monadic rules were implemented that make it particularly suited for handling errors. And we use for it both the data itself — for example, as above, the error can consist of a text message describing the error — but also we can take advantage of the type system and create our hierarchy of errors. `Error` can be a trait, and then we can have classes of IO errors, network errors, invalid state errors, and so on. This is how the default Java hierarchy of exceptions works, and if we feel lazy, we can use that hierarchy instead of creating our own. For example:
 
-```
+```scala
 def petBlackCat(cat: Cat): Either[Throwable, Purr] = 
   if (cat.colour != Black) 
     Left(new IllegalArgumentException(“this is not a black cat”))

@@ -41,7 +41,7 @@ So, inheritance definitely has its place in programming. But I’d like to argue
 
 Imagine, for example, a `Kitten`… and a `Duckling`. They are both `Adorable`.
 
-```
+```scala
 abstract class Adorable {
   …
 }
@@ -54,7 +54,7 @@ class Duckling extends Duck
 
 As you can see, something is not right here. Even if they are adorable, it doesn’t mean that they both have a common ancestor that was the adorableness itself. The last common ancestor of cats and ducks was most probably [a small, definitely not adorable reptile](https://en.wikipedia.org/wiki/Archaeothyris), living some 350 million years ago. Them being adorable is not something they inherited. It’s a trait (a-ha!) they developed independently from each other. And on top of that, sometimes they lose it when they turn into adult animals. Being adorable is then more like something they can do (i.e. affect people with their cuteness) than something they are. More likely than having a class `Kitten` extending something adorable, we will have class `Kitten` extending `Cat` with the trait `Adorable`, and similarly we will have the class `Duckling` extending `Duck` with the trait `Adorable`.
 
-```
+```scala
 trait Adorable
 class Cat
 class Kitten extends Cat with Adorable
@@ -78,7 +78,7 @@ With inheritance, we tend to have this mental model that the superclass of sever
 
 With composition, it’s the opposite. Interfaces and traits tend to be small, light, and in comparison more independent from classes that implement them. Imagine we build an application with services and storages, and at some point, we want a service that will handle only `Adorable` data through any storage that can fetch it. To do that, we will create a trait `AdorableFetcher` and put it somewhere near the new service, together with the method `fetchAdorable`:
 
-```
+```scala
 trait Adorable
 trait AdorableFetcher[T <: Adorable] {
   def fetchAllAdorable: List[T]
@@ -87,7 +87,7 @@ trait AdorableFetcher[T <: Adorable] {
 
 Only after that, almost as if it was an afterthought, we will go to the storages and make some of them implement the `AdorableFetcher` trait so that in the future the service will know that it can use them to fetch adorable data.
 
-```
+```scala
 abstract class AbstractStorage[T] {  
   ...
 }
@@ -95,7 +95,7 @@ abstract class AbstractStorage[T] {
 
 So here we have an abstract class `AbstractStorage`, and a `KittenStorage` which extends `AbstractStorage[Cat]` with `AdorableFetcher` of kittens, and we will have an overridden method `fetchAllAdorable` that fetches all adorable kittens.
 
-```
+```scala
 class KittenStorage extends AbstractStorage[Cat] 
 with AdorableFetcher[Kitten] {  
   ...  
@@ -106,7 +106,7 @@ with AdorableFetcher[Kitten] {
 
 Then we have a class `DucklingStorage` that extends `AbstractStorage`, but of ducks this time, and it also implements an `AdorableFetcher` of a `Duckling`. Here we override `fetchAllAdorable` to fetch all ducklings.
 
-```
+```scala
 class DucklingStorage extends AbstractStorage[Duck]
 with AdorableFetcher[Duckling] {
   …
@@ -117,7 +117,7 @@ with AdorableFetcher[Duckling] {
 
 In the end, we will have the `AwwService` which is created with the `AdorableFetcher` of kittens, and the `AdorableFetcher` of ducklings. There we will have a method `allAdorable` that will fetch all adorable kittens and all adorable ducklings and it will return them all together. And also here is our method `aww` that will call the method `cutenessOverload` which comes from the trait `Adorable` and so we can call it on every adorable creature we can find.
 
-```
+```scala
 class AwwService(
   kittensFetcher:     AdorableFetcher[Kitten],
   ducklingsFetcher: AdorableFetcher[Duckling]
@@ -139,7 +139,7 @@ By using traits our service is no longer limited to work only with class hierarc
 
 In a more serious example, this ability is the basis for mocking classes in unit tests. A mock is an implementation of an interface that is… well, I would want to say *“fake”*, but it really is an implementation. It just doesn’t do what a real implementation is supposed to do. Instead, the mocking framework lets us build a simplified implementation in a way that we don’t even feel that we do it. And then we can create an instance of our tested service with all those storages substituted with their mocked counterparts. Every time the service will access a mocked storage and call one of its methods, it will not run the actual production code, but the implementation provided by the mocking framework. For example when we run a unit test with the following code …
 
-```
+```scala
 val mockedKittens = mock[AdorableFetcher[Kitten]]
 when(mockedKittens.fetchAllAdorable)
   .thenReturn(List(simba, nala))
@@ -149,7 +149,7 @@ when(mockedKittens.fetchAllAdorable)
 
 Similarly, `mockedDucklings` will be a mocked version of an `AdorableFetcher` of ducklings, and when we call `fetchAllAdorable` on mockedDucklings then a generated method will be used that will return a list of three ducklings: Huey, Dewey, and Louie.
 
-```
+```scala
 val mockedDucklings = mock[AdorableFetcher[Duckling]]
 when(mockedDucklings.fetchAllAdorable)
   .thenReturn(List(huey, dewey, louie))
@@ -159,13 +159,13 @@ when(mockedDucklings.fetchAllAdorable)
 
 And now we can create our very real `AwwService` which will never know that both fetchers we pass to it are not real storages of kittens and ducklings, but their mocked counterparts:
 
-```
+```scala
 val awwService = new AwwService(mockedKittens, mockedDucklings)
 ```
 
 Thanks to this, we can test the `AwwService`’s method `aww`. The code of `aww` is the same as in production (that’s the whole point; that’s what we want to test) but in turn, it will access our mocked implementations of `fetchAllAdorable`. In the end, we will get a list composed of our kittens and ducklings from the mocking code. Which will prove that the aww method works as it should. method works as it should.
 
-```
+```scala
 awwService.allAdorable 
   shouldEqual List(simba, nala, huey, dewey, louie)
 ```
@@ -178,7 +178,7 @@ Another advantage of this approach is that when you first sit down and design yo
 
 The second solution provides better separation of concerns, but, on the other hand, there is a disadvantage in that it can lead to code duplication. In many cases, an interface is going to be implemented in the same or a very similar way in several classes. But since those implementations are independent of each other, the code has to be repeated. One partial solution to this are default implementations of traits methods. The default implementations may then be overridden in the class which implements the trait, or they may be left as they are.
 
-```
+```scala
 trait MyIterator[T] {
   def next(): Option[T] // the only abstract method in the trait
 
@@ -192,7 +192,7 @@ trait MyIterator[T] {
 
 For example, the trait `MyIterator` will have only one abstract method, next, but it will have the default implementations of map and foreach which both use that next method. And then we can have a class, for example `MyComplexCollection`, that extends `MyIterator`, and it defines the next method:
 
-```
+```scala
 class MyComplexCollection[T] extends MyIterator[T] {
   override def next(): Option[T] = ...
 }
@@ -200,7 +200,7 @@ class MyComplexCollection[T] extends MyIterator[T] {
 
 And then we can have `MyOtherComplexCollection` that creates an iterator…
 
-```
+```scala
 class MyOtherComplexCollection[T] {
   def iterator: Iterator[T] = new MyIterator[T] { 
     override def next(): Option[T] = ... 
@@ -210,7 +210,7 @@ class MyOtherComplexCollection[T] {
 
 … and another that creates another iterator…
 
-```
+```scala
 class OhGodsNotAgainComplexCollection[T] {
   def iterator: Iterator[T] = new MyIterator[T] {
     override def next(): Option[T] = ...

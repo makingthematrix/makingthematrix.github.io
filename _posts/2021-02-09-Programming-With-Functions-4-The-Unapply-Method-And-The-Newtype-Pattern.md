@@ -19,13 +19,13 @@ You can think of the `unapply` method as the opposite of `apply`… d’oh. Say,
 
 A square is defined by the length of its side and only that:
 
-```
+```scala
 case class Square(a: Int)
 ```
 
 The case class automatically implements the apply method, so you can create a new square by writing:
 
-```
+```scala
 val aSquare = Square(1)
 ```
 
@@ -35,7 +35,7 @@ Since there is nothing left to know about squares you may imagine that the `Squa
 
 The `unapply` method works the other way. It is defined in the companion object, usually takes the instance of the associated class as its only argument, and returns an option of what’s inside the instance. In the simplest case, this will be just fields of the class: one, if there is only one field in the class, and otherwise a pair, a triple, a quadruple, and so on. The `Square` case class implements the unapply method for us, but if we wanted to write our own, it would look like that:
 
-```
+```scala
 class Square(a: Int)
 
 object Square {
@@ -46,7 +46,7 @@ object Square {
 
 I also added the `apply` method so you can better see how they are basically opposites. The only thing which stands out is that the unapply method returns an `Option`. Why? Because just like `apply`, `unapply` can be used to perform more complex operations before returning the “unpacked” result, and sometimes it can turn out that the expected result doesn’t match what we get. Unfortunately, to provide an example I have to go back to cats: we can `unapply` an instance of a `RealCat` and get its colour, but we can’t do it for unreal cats, like the Cheshire one:
 
-```
+```scala
 object Cat {
   def apply(colour: CatColour): Cat = RealCat(colour)
   def apply(): Cat = CheshireCat
@@ -70,25 +70,25 @@ Now, if our cat is for example a ginger cat (`RealCat(Ginger)`) we will be able 
 
 There’s also one more interesting thing you might have noticed: nowhere in those examples the `unapply` method is called explicitly. But it’s a bit more tricky than with the apply method where we simply used `X(...)` instead of `X.apply(...)`. In the case of `unapply` the explicit call would have to look something like:
 
-```
+```scala
 val catColour: Option[CatColour] = Cat.unapply(cat)
 ```
 
 and if we are absolutely sure that the cat has a colour then we may reduce it to:
 
-```
+```scala
 val Cat(catColour) = cat
 ```
 
 You can sometimes see statements like this used as a form of data conversion. In the statement:
 
-```
+```scala
 val B(data) = a 
 ```
 
 the entity `a` on the right is of the type `A`, and the object `B` has an `unapply` method declared as:
 
-```
+```scala
 B.unapply(a: A): Option[B]
 ```
 
@@ -98,7 +98,7 @@ Please note that it’s never enforced in the code that the `unapply` method wil
 
 Much more often `unapply` is left to be used implicitly by other constructs. You can see it everywhere in Scala: in `match/case`, in `map`, `flatMap`, `collect`, and so on. You can also see it in `for/yield` where it is used to declare that the execution will continue only if we successfully unwrap data at this point:
 
-```
+```scala
 for {
   …
   cat <- ...
@@ -121,7 +121,7 @@ Or maybe it’s not as bad, but, commonly, different programmers use slightly di
 
 There’s one simple trick to fix this: wrap those ugly instances into pretty classes of your own. Say, you receive the class `WeirdCat` from somewhere. `WeirdCat` does not extend your `sealed trait Cat` and instead of the cat colour’s field `colour` it used the Americanized version of the word, `color`. Yet, apart from those details, it almost fits. You would like to use those ugly cats and it would be great if you didn’t have to duplicate your code because of those small differences. Here’s where the newtype pattern can be of use:
 
-```
+```scala
 // from another module
 class WeirdCat(val color: Int) // 0 - Black, 1 - White
 
@@ -158,13 +158,13 @@ The weird cat will be wrapped in an instance of the class `CatInBox` which imple
 
 The newtype pattern was around for a long time but recently got much more popular because of Rust. Rust tries to marry functional programming and type safety with pretty low-level hacks and quite often programmers find themselves working with primitive types and still wanting to use pattern matching on them. Newtype is a way to do it. It became so common that Rust introduced an optimization: when a `struct` has only one field, the compiler will strip away the wrapper, so no additional memory will be wasted. In Kotlin the same can be achieved with the experimental `inline class`. In Scala it’s also possible, but not in every case. You can do it by making your wrapper class extend a special superclass, `AnyVal`:
 
-```
+```scala
 case class CatInBox(private val weirdCat: WeirdCat) extends AnyVal
 ```
 
 Unfortunately it means that you’re no longer allowed to mix in the `Cat` trait:
 
-```
+```scala
 case class CatInBox(private val weirdCat: WeirdCat) 
   extends AnyVal with Cat
 // illegal inheritance; superclass AnyVal is not a subclass 
